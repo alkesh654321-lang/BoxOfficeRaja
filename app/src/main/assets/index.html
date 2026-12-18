@@ -1086,10 +1086,10 @@ function tvAutoCard(){const t=tvc(),n=tvAutoList().length,a=t.auto||0,age=t.auto
  <div class="kv"><span>Films ready to play</span><b>${n}</b></div>${la&&aw()-la.w<3?`<div class="kv"><span>Last auto show</span><b>${la.n?esc(la.n)+' · TRP +'+la.j.toFixed(2):'No film was ready'}</b></div>`:''}${!n?'<p class="sub" style="color:var(--mg)">No film is ready right now. Pick a shorter age, wait for films to rest, or buy back TV rights.</p>':''}`:''}`}
 
 /* ================= ACCOUNTS: LEDGER, P&L, BALANCE SHEET, CHARTS ================= */
-const LEDN={bo:'Box office (your share)',rights:'Music, TV and OTT rights',ctr:'Films made for other studios',cinRev:'Raja Cinemas tickets and food',tvRev:'Raja TV ads',appRev:'Raja Play subscriptions',parkRev:'Theme park tickets',lib:'Film library',prize:'Target bonuses',
+const LEDN={bo:'Box office (your share)',rights:'Music, TV and OTT rights',ctr:'Films made for other studios',cinRev:'Raja Cinemas tickets and food',tvRev:'Raja TV ads',appRev:'Raja Play subscriptions',parkRev:'Theme park tickets',lib:'Film library',prize:'Target bonuses',spon:'Sponsor breaks (ads)',
  prod:'Film production',mkt:'Marketing campaigns',sal:'Star salaries and talent',train:'Star training',office:'Office running costs',cinCost:'Cinema running costs',tvCost:'TV channel costs',appCost:'Raja Play costs',parkCost:'Theme park costs',int:'Overdraft interest',other:'Events and one-off items',
  tax:'Tax (25%)',invS:'Offices and research',invE:'TV, app, park and school',invC:'Building and upgrading cinemas'};
-const REV=['bo','rights','ctr','cinRev','tvRev','appRev','parkRev','lib','prize'],COST=['prod','mkt','sal','train','office','cinCost','tvCost','appCost','parkCost','int'],INV=['invS','invE','invC'];
+const REV=['bo','rights','ctr','cinRev','tvRev','appRev','parkRev','lib','prize','spon'],COST=['prod','mkt','sal','train','office','cinCost','tvCost','appCost','parkCost','int'],INV=['invS','invE','invC'];
 function ldg(){if(!S.led)S.led={cur:{},c0:S.cash,from:S.wk,h:[],trpW:[],subW:[]};return S.led}
 function led(k,v){if(!v||!isFinite(v))return;const c=ldg().cur;c[k]=(c[k]||0)+v}
 function ledOther(L){L=L||ldg();const tracked=Object.values(L.cur).reduce((a,b)=>a+b,0);return (S.cash-L.c0)-tracked}
@@ -1169,6 +1169,20 @@ function vCharts(){const k=UI.ch||'worth',H=chHist(),cr0=curRow(),P0=pnl(cr0),rn
  ${k!=='mix'?`<div class="chips" style="margin-top:-4px">${[[10,'Last 10 years'],[0,'All years']].map(x=>`<button class="chip ${rng===x[0]?'on':''}" data-a="chr" data-v="${x[0]}" style="font-size:12px;padding:5px 10px">${x[1]}</button>`).join('')}</div>`:''}
  ${body}<p class="sub">${note}</p></div>`}
 function vEmpTabs(){const t=UI.et||'biz';return `<div class="chips" style="position:sticky;top:0;z-index:2">${[['biz','🏢 Businesses'],['ch','📈 Charts'],['pl','📒 Profit and loss'],['bs','🏦 Balance sheet']].map(x=>`<button class="chip ${t===x[0]?'on':''}" data-a="etab" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`}
+/* ================= ANDROID APP: ADS BRIDGE (only active inside the Play Store app) ================= */
+const hasAds=()=>typeof window.RajaAds!=='undefined';
+const SPON_GAP=13;
+function sponAmt(){return clamp(netWorth()*.015,.2*era(),20*era())}
+function sponLeft(){return S.adW==null?0:Math.max(0,SPON_GAP-(aw()-S.adW))}
+function sponCard(){if(!hasAds())return '';const left=sponLeft(),rdy=(()=>{try{return RajaAds.ready()}catch(e){return false}})();
+ return `<div class="card" style="border-color:rgba(242,201,76,.45)"><div class="row" style="align-items:center;gap:12px"><div style="font-size:30px">🎁</div><div style="flex:1"><b>Sponsor break</b><br><small class="sub">Watch a short ad and a brand pays Raja Films ${cr(sponAmt())}. Once every ${SPON_GAP} weeks.</small></div></div>
+ ${left?`<p class="sub" style="margin:6px 0 0">Next sponsor in ${left} week${left>1?'s':''}.</p>`:`<button class="btn" data-a="spon" ${rdy?'':'disabled style="opacity:.55"'}>${rdy?'▶ Watch ad · +'+cr(sponAmt()):'Loading ad…'}</button>`}</div>`}
+function sponGo(){if(!hasAds()||sponLeft())return;UI.adSpd=S.spd;setSpd(0);try{RajaAds.showRewarded('sponsor')}catch(e){toast('Ads are not available right now.')}}
+window.onAdReward=function(tag){if(tag==='sponsor'&&!sponLeft()){const v=sponAmt();S.cash+=v;led('spon',v);S.adW=aw();news('A sponsor pays '+cr(v)+' for an ad break.');toast('🎁 Sponsor paid '+cr(v)+'!');sfx('cash');save()}if(UI.adSpd)setSpd(UI.adSpd);UI.adSpd=0;render()};
+window.onAdFail=function(){toast('No reward this time. The ad did not finish or did not load.');if(UI.adSpd)setSpd(UI.adSpd);UI.adSpd=0;render()};
+window.onAdReady=function(){if(UI.tab==='studio'&&!UI.sheet)render()};
+function privCard(){if(!hasAds())return '';let req=false;try{req=RajaAds.privacyRequired()}catch(e){}
+ return `<div class="card"><b>Privacy and ads</b><br><small class="sub">This free game shows ads. Read how data is used in our privacy policy.</small><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><a class="btn alt" href="https://alkesh654321-lang.github.io/BoxOfficeRaja/privacy.html" style="text-decoration:none">Privacy policy</a>${req?'<button class="btn alt" data-a="adpriv">Ad choices</button>':''}</div></div>`}
 
 /* ================= UI HELPERS ================= */
 function poster(f,cls){const g=gG(f.gen),i=gI(f.ind),c=f.cast||{},hh=[gTal(c.hero),gTal(c.heroine)].filter(Boolean);return `<div class="pst ${cls||''}" style="background:linear-gradient(160deg,${g.col[0]},#120A24 95%)"><div class="sun" style="background:radial-gradient(circle,${g.col[1]},transparent 70%)"></div>${hh.length?`<div class="pfc">${hh.map(t=>face(t,64)).join('')}</div>`:''}<div class="pt">${esc(f.title)}</div><div class="pi">${i.l} · ${genName(f.gen,f.gen2)}</div></div>`}
@@ -1191,7 +1205,7 @@ function render(){if(!S)return;const n=$('app');
  morph($('tabs'),T.map(t=>`<button class="${UI.tab===t[0]?'on':''} ${t[0]==='lab'&&canBuyAny()?'dot':''}" data-a="tab" data-v="${t[0]}"><i>${t[1]}</i>${t[2]}</button>`).join(''))}
 function canBuyAny(){return GEN.some(g=>!S.un.gen.includes(g.id)&&S.rp>=g.rp)||TOP.some(t=>!S.un.top.includes(t.id)&&S.rp>=t.rp)}
 function vStudio(){let h='';
- h+=lvlCard();if(!S.films.length&&!S.prods.length)h+=`<div class="hero"><h1>Box Office Raja</h1><p>From a chawl office to the biggest studio in the world. Pick the right story, the right stars and the right Friday.</p></div>`;
+ h+=lvlCard();h+=sponCard();if(!S.films.length&&!S.prods.length)h+=`<div class="hero"><h1>Box Office Raja</h1><p>From a chawl office to the biggest studio in the world. Pick the right story, the right stars and the right Friday.</p></div>`;
  S.prods.forEach(p=>{const ph=phaseOf(p),i=gI(p.ind),g=gG(p.gen);h+=`<div class="card"><div class="prod">${poster(p)}<div style="display:flex;flex-direction:column;gap:7px"><h3>${esc(p.title)}</h3><span class="sub" style="margin:0">${i.n} · ${genName(p.gen,p.gen2)} · ${gT(p.top).n}</span>
   <div class="ph">${['Script','Shooting','Editing','Release'].map((x,k)=>`<span class="${k===ph?'on':k<ph?'dn':''}">${x}</span>`).join('')}</div><div class="bar"><i style="width:${p.done/p.wks*100}%"></i></div>
   <span class="sub" style="margin:0">${p.waiting?'Ready. Waiting for '+nextFest().n+' in '+nextFest().in+' weeks.':(p.wks-p.done)+' weeks to release'+(p.hold?' (then held for the next festival)':'')}</span></div></div></div>`});
@@ -1293,7 +1307,7 @@ function shReset(){return `<div class="row"><h2 style="flex:1">Start a new game?
  <div class="btns"><button class="btn alt" data-a="close">Keep playing</button><button class="btn rn" data-a="resetgo">Yes, start over</button></div>`}
 function shMenu(){return `<div class="row"><h2 style="flex:1">Studio</h2><button class="btn alt" data-a="close">✕</button></div><div class="lbl">Studio name</div><input type="text" id="sname" maxlength="24" value="${esc(S.name)}"><button class="btn" data-a="rename">Save name</button>
  <div class="card"><h3>How to play</h3><p class="sub">1. Make a film: choose an industry, genre and story, cast stars, set the budget mix.<br>2. Watch it shoot, handle drama on set, then release it on a Friday or a festival.<br>3. Learn from the verdict. Each film tells you what audiences liked.<br>4. Spend research points on new genres, cities and departments. Move to bigger studios.<br>5. Beat every rival studio, then conquer Hollywood.</p></div>
- <div class="card"><div class="row"><div style="flex:1"><b>Sound effects</b><br><small class="sub">Fanfares, drumrolls and cash registers.</small></div><button class="btn ${S.mute?'alt':''}" data-a="mute">${S.mute?'Off':'On'}</button></div></div>
+ ${privCard()}<div class="card"><div class="row"><div style="flex:1"><b>Sound effects</b><br><small class="sub">Fanfares, drumrolls and cash registers.</small></div><button class="btn ${S.mute?'alt':''}" data-a="mute">${S.mute?'Off':'On'}</button></div></div>
  <div class="card"><div class="row"><div style="flex:1"><b>Handle promotions automatically</b><br><small class="sub">First look, teaser and trailer choices are made for you. Fewer pop-ups.</small></div><button class="btn ${S.autoPromo?'':'alt'}" data-a="autop">${S.autoPromo?'On':'Off'}</button></div></div>
  <button class="btn alt" data-a="reset" style="color:var(--bad)">🔄 Restart the game</button>`}
 
@@ -1344,6 +1358,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
  else if(a==='tvauto'){tvc().auto=+v;save();render()}
  else if(a==='tvage'){tvc().autoAge=+v;save();render()}
  else if(a==='tvkeep'){tvc().keepP=+v;save();render()}
+ else if(a==='spon'){sponGo()}
+ else if(a==='adpriv'){try{RajaAds.privacyOptions()}catch(e){}}
  else if(a==='tvlib'){UI.sheet={k:'tvlib'};renderSheet()}
  else if(a==='tvair'){tvAir(v);render();renderSheet()}
  else if(a==='tvbuy'){tvBuy(v);render();renderSheet()}

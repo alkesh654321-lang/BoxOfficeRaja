@@ -3,3 +3,6 @@ build/
 app/build/
 local.properties
 .idea/
+upload.jks
+*.jks
+out/

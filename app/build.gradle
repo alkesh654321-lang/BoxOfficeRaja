@@ -1,16 +1,47 @@
 plugins { id 'com.android.application' }
+
+def env = System.getenv()
+def ksFile = file("${rootDir}/upload.jks")
+def hasKey = ksFile.exists() && env.KEYSTORE_PASSWORD
+
 android {
     namespace 'com.boxofficeraja.game'
-    compileSdk 34
+    compileSdk 36
     defaultConfig {
         applicationId 'com.boxofficeraja.game'
         minSdk 26
-        targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        targetSdk 36
+        // Every GitHub build gets a higher number automatically (Play needs this).
+        versionCode((env.GITHUB_RUN_NUMBER ?: '1').toInteger() + 100)
+        versionName "${APP_VERSION_NAME}." + (env.GITHUB_RUN_NUMBER ?: '0')
+        manifestPlaceholders = [admobAppId: ADMOB_APP_ID]
+        buildConfigField 'String', 'BANNER_ID', "\"${ADMOB_BANNER_ID}\""
+        buildConfigField 'String', 'REWARDED_ID', "\"${ADMOB_REWARDED_ID}\""
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        if (hasKey) {
+            upload {
+                storeFile ksFile
+                storePassword env.KEYSTORE_PASSWORD
+                keyAlias env.KEY_ALIAS ?: 'upload'
+                keyPassword env.KEY_PASSWORD ?: env.KEYSTORE_PASSWORD
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (hasKey) signingConfig signingConfigs.upload
+        }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+}
+
+dependencies {
+    implementation 'com.google.android.gms:play-services-ads:24.3.0'
+    implementation 'com.google.android.ump:user-messaging-platform:3.2.0'
 }
