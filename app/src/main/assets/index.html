@@ -1077,7 +1077,8 @@ function shTvr(s){const f=S.films.find(x=>x.id===s.id);if(!f)return '';const tv=
 /* ---- automatic movie nights on Raja TV ---- */
 function tvAutoList(){const t=tvc(),age=t.autoAge==null?3:t.autoAge;return S.films.filter(f=>f.final&&tvFree(f)&&S.yr-f.yr>=age&&!(f.tvL&&aw()-f.tvL<8)&&!(t.keepP===1&&tvFresh(f)))}
 const t0=()=>tvc().trp;
-function tvAuto(){const t=tvc();if(!empL('tv')||!t.auto)return;for(let i=0;i<t.auto;i++){const L=tvAutoList().sort((a,b)=>tvJump(b)-tvJump(a));if(!L.length){if(i===0)t.autoLast={n:null,w:aw()};break}tvAir(L[0].id,1)}}
+function tvrSweep(){S.films.forEach(f=>{if(f.satOff&&!f.satHold&&!UI.queue.some(q=>q.k==='tvr'&&q.id===f.id)&&!(UI.sheet&&UI.sheet.k==='tvr'&&UI.sheet.id===f.id))tvrSell({id:f.id})})}
+function tvAuto(){tvrSweep();const t=tvc();if(!empL('tv')||!t.auto)return;for(let i=0;i<t.auto;i++){const L=tvAutoList().sort((a,b)=>tvJump(b)-tvJump(a));if(!L.length){if(i===0)t.autoLast={n:null,w:aw()};break}tvAir(L[0].id,1)}}
 function tvAutoCard(){const t=tvc(),n=tvAutoList().length,a=t.auto||0,age=t.autoAge==null?3:t.autoAge,la=t.autoLast;
  return `<div class="lbl">🍿 Automatic movie nights</div><p class="sub" style="margin:0">Raja TV picks your best old film each time and plays it by itself. Each film rests 8 weeks between showings. More shows a week means each one lifts ratings a little less.</p>
  <div class="chips">${[[0,'Off'],[1,'1 a week'],[2,'2 a week'],[3,'3 a week']].map(x=>`<button class="chip ${a===x[0]?'on':''}" data-a="tvauto" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
