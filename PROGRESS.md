@@ -10,23 +10,23 @@ Owner: Alkesh (non-coder, builds games with Claude). Preferences for every futur
 
 ## Saffron Studio (the studio)
 - Name chosen: **Saffron Studio**. Logo: a saffron flower with "Saffron Studio" lettering, made by the owner with an AI image generator.
-- Every game opens with the Saffron Studio screen: logo, "presents", game name. It lasts about 2.6 s, is tap-to-skip, and shows once per app session (`sessionStorage` key `ss_splash_seen`).
+- Every game opens with the Saffron Studio screen: logo and "presents" only (the owner asked to remove the game name). It lasts about 2.6 s, is tap-to-skip, and shows once per app session (`sessionStorage` key `ss_splash_seen`).
 - Files are in `studio/`:
   - `saffron-logo-original.png`: the original image from the owner (1254×1254, black background)
   - `saffron-logo-transparent.png`: full logo with a see-through background (for dark backgrounds only)
   - `saffron-logo-1024.png`: full logo on black, 1024×1024
   - `saffron-flower-transparent.png`, `saffron-icon-512.png`: flower only (Play Console developer icon is 512×512)
   - `logo-splash.webp`: small version used inside the games (72 KB)
-  - `splash-template.html`: the opening-screen block. Paste it right after `<body>` and replace `__GAME__` (2 places) with the game name.
+  - `splash-template.html`: the opening-screen block. Paste it right after `<body>`. Nothing to change in it.
   - `test-splash.py`: checks the splash appears, disappears, can be skipped and gives no errors.
-- **For a new game:** paste the splash template after `<body>`, set the game name, and give it its own `localStorage` save key.
+- **For a new game:** paste the splash template after `<body>` and give it its own `localStorage` save key.
 
 ## Games at a glance
 | Game | Version | Play online | Android app ID | Save key |
 |---|---|---|---|---|
-| Friday Release: Studio Empire | 2.3 | https://claude.ai/artifact/XBcRwJBUvaUpqcs8ca6bjE | com.boxofficeraja.game | bor1 |
-| Bank Boss: Banking Tycoon (was Bank Chairman India) | 2.2 | https://claude.ai/artifact/JRdtumfDem74H6khtUCGB7 | com.bankchairman.india | bank1 |
-| Resale King: Car Dealer Tycoon (was Car Wala) | 2.2 | https://claude.ai/artifact/TNhvacZ8Xv2bwhxJ4wuxLk | com.saffronstudio.resaleking | pgb1 |
+| Friday Release: Studio Empire | 2.4 | https://claude.ai/artifact/XBcRwJBUvaUpqcs8ca6bjE | com.boxofficeraja.game | bor1 |
+| Bank Boss: Banking Tycoon (was Bank Chairman India) | 2.3 | https://claude.ai/artifact/JRdtumfDem74H6khtUCGB7 | com.bankchairman.india | bank1 |
+| Resale King: Car Dealer Tycoon (was Car Wala) | 2.3 (in progress) | https://claude.ai/artifact/TNhvacZ8Xv2bwhxJ4wuxLk | com.saffronstudio.resaleking | pgb1 |
 
 App IDs never change, even though the names did. That way installed apps update instead of installing twice.
 
@@ -120,6 +120,16 @@ Tests are in `dev/resale-king/tests`:
 - `play.py`, `look.py`: screenshots
 
 Older Car Wala APKs used another app ID (`com.puranigaadi.bazaar`). Uninstall that old app; Resale King is a new install.
+
+## Resale King art upgrade (in progress)
+The owner is sending AI images one at a time. Prompts were given for 11 images:
+1 icon, 2 title background, 3 Munshi ji, 4 Raju mistri, 5 Uncle, 6 Aunty, 7 Sardar ji, 8 young guy, 9 rival dealer, 10 Colonel, 11 Mumbai port banner.
+Style for all: "warm colourful flat illustration in a modern Indian poster style", portraits on plain light grey #E6E6E6.
+- Done:
+  - 1: icon. Car cut out onto a teal background; Android icon files are in car-android `drawable-*/ic_fg_art.png`.
+  - 2: title screen (`showTitle()`). The shop name is warped onto the painted signboard with `matrix3d`; the corners are in `BOARD` (measured on the 941×1672 picture).
+- Original images are kept in `dev/resale-king/art/`.
+- Build the APK only when all images are in.
 
 ## Ideas for later
 - Cloud save (owner said not now)

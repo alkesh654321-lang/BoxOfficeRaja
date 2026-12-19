@@ -1,7 +1,7 @@
 
 /* ================= v2.0: RESULTS DAY, BOARDROOM, SHARE CARD ================= */
-const V2_VER='2.2';
-const V2_NEW=[['2.2','New Saffron Studio logo on the opening screen.'],['2.1','New name: Bank Boss: Banking Tycoon, a Saffron Studio game. New studio opening screen (tap to skip).'],['2.0','Results Day: analysts publish an estimate every quarter and your results BEAT or MISS it, with share-price reactions and headlines. Boardroom decisions with consequences that come back later. Share your results as a card.']];
+const V2_VER='2.3';
+const V2_NEW=[['2.3','Cleaner Saffron Studio opening screen.'],['2.2','New Saffron Studio logo on the opening screen.'],['2.1','New name: Bank Boss: Banking Tycoon, a Saffron Studio game. New studio opening screen (tap to skip).'],['2.0','Results Day: analysts publish an estimate every quarter and your results BEAT or MISS it, with share-price reactions and headlines. Boardroom decisions with consequences that come back later. Share your results as a card.']];
 const rr=(a,b)=>a+Math.random()*(b-a);
 const inMain=()=>S&&!S.over&&!(S.me&&S.me.ret);
 
