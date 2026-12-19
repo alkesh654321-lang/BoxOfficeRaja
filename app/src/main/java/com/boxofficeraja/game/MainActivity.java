@@ -14,6 +14,7 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.window.OnBackInvokedDispatcher;
 
+import com.google.android.gms.ads.AdListener;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
@@ -36,6 +37,9 @@ public class MainActivity extends Activity {
     private boolean rewardLoading = false;
     private ConsentInformation consent;
     private final AtomicBoolean adsStarted = new AtomicBoolean(false);
+    private long adFreeUntil = 0;
+    private boolean bannerReady = false;
+    private final android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -119,10 +123,21 @@ public class MainActivity extends Activity {
         banner = new AdView(this);
         banner.setAdUnitId(BuildConfig.BANNER_ID);
         banner.setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(this, w));
+        banner.setAdListener(new AdListener() {
+            @Override public void onAdLoaded() { bannerReady = true; updateSlot(); }
+            @Override public void onAdFailedToLoad(LoadAdError e) { bannerReady = false; updateSlot(); }
+        });
         adSlot.removeAllViews();
         adSlot.addView(banner);
-        adSlot.setVisibility(View.VISIBLE);
+        adSlot.setVisibility(View.GONE); // only shown once an ad has really loaded
         banner.loadAd(new AdRequest.Builder().build());
+    }
+
+    /** Banner space is visible only when an ad is loaded and the player is not on an ad-free break. */
+    private void updateSlot() {
+        boolean free = System.currentTimeMillis() < adFreeUntil;
+        adSlot.setVisibility(bannerReady && !free ? View.VISIBLE : View.GONE);
+        if (banner != null) { if (free) banner.pause(); else banner.resume(); }
     }
 
     private void loadRewarded() {
@@ -160,6 +175,17 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Reward: hide the bottom banner for some minutes. */
+        @JavascriptInterface public void adFree(int minutes) {
+            runOnUiThread(() -> {
+                adFreeUntil = System.currentTimeMillis() + Math.max(1, Math.min(60, minutes)) * 60000L;
+                updateSlot();
+                ui.postDelayed(MainActivity.this::updateSlot, Math.max(1, Math.min(60, minutes)) * 60000L + 500);
+            });
+        }
+
+        @JavascriptInterface public long adFreeLeft() { return Math.max(0, adFreeUntil - System.currentTimeMillis()); }
+
         @JavascriptInterface public boolean privacyRequired() {
             return consent != null && consent.getPrivacyOptionsRequirementStatus()
                 == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;
@@ -174,6 +200,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
     @Override protected void onPause() { if (banner != null) banner.pause(); super.onPause(); web.onPause(); }
-    @Override protected void onResume() { super.onResume(); web.onResume(); if (banner != null) banner.resume(); }
+    @Override protected void onResume() { super.onResume(); web.onResume(); updateSlotSafe(); }
+    private void updateSlotSafe() { if (banner != null) updateSlot(); }
     @Override protected void onDestroy() { if (banner != null) banner.destroy(); super.onDestroy(); }
 }
