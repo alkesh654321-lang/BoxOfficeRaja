@@ -17,6 +17,7 @@ android {
         manifestPlaceholders = [admobAppId: ADMOB_APP_ID]
         buildConfigField 'String', 'BANNER_ID', "\"${ADMOB_BANNER_ID}\""
         buildConfigField 'String', 'REWARDED_ID', "\"${ADMOB_REWARDED_ID}\""
+        buildConfigField 'String', 'INTERSTITIAL_ID', "\"${ADMOB_INTERSTITIAL_ID}\""
     }
     buildFeatures { buildConfig true }
     signingConfigs {

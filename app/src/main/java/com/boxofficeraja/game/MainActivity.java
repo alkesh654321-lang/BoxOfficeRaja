@@ -21,6 +21,8 @@ import com.google.android.gms.ads.AdView;
 import com.google.android.gms.ads.FullScreenContentCallback;
 import com.google.android.gms.ads.LoadAdError;
 import com.google.android.gms.ads.MobileAds;
+import com.google.android.gms.ads.interstitial.InterstitialAd;
+import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
 import com.google.android.gms.ads.rewarded.RewardedAd;
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
 import com.google.android.ump.ConsentInformation;
@@ -39,6 +41,18 @@ public class MainActivity extends Activity {
     private final AtomicBoolean adsStarted = new AtomicBoolean(false);
     private long adFreeUntil = 0;
     private boolean bannerReady = false;
+    private boolean bannerShowing = false;
+    private InterstitialAd breakAdObj;
+    private boolean breakLoading = false;
+    private final long sessionStart = System.currentTimeMillis();
+    // ---- How often ads may appear (kept light so the game feels premium) ----
+    private static final int BANNER_PER_DAY = 2;               // short banner appearances per 24 hours
+    private static final long BANNER_SHOW_MS = 3 * 60_000L;     // each lasts 3 minutes
+    private static final long BANNER_GAP_MS = 3 * 3600_000L;    // at least 3 hours apart
+    private static final int BREAK_PER_DAY = 2;                // full-screen ads per 24 hours
+    private static final long BREAK_GAP_MS = 90 * 60_000L;      // at least 90 minutes apart
+    private static final long BREAK_GRACE_MS = 8 * 60_000L;     // never in the first 8 minutes of play
+    private static final long DAY = 24 * 3600_000L;
     private final android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
 
     @Override
@@ -114,6 +128,7 @@ public class MainActivity extends Activity {
         new Thread(() -> MobileAds.initialize(this, st -> runOnUiThread(() -> {
             loadBanner();
             loadRewarded();
+            loadBreak();
         }))).start();
     }
 
@@ -124,7 +139,7 @@ public class MainActivity extends Activity {
         banner.setAdUnitId(BuildConfig.BANNER_ID);
         banner.setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(this, w));
         banner.setAdListener(new AdListener() {
-            @Override public void onAdLoaded() { bannerReady = true; updateSlot(); }
+            @Override public void onAdLoaded() { bannerReady = true; tryBanner(); updateSlot(); }
             @Override public void onAdFailedToLoad(LoadAdError e) { bannerReady = false; updateSlot(); }
         });
         adSlot.removeAllViews();
@@ -136,8 +151,8 @@ public class MainActivity extends Activity {
     /** Banner space is visible only when an ad is loaded and the player is not on an ad-free break. */
     private void updateSlot() {
         boolean free = System.currentTimeMillis() < adFreeUntil;
-        adSlot.setVisibility(bannerReady && !free ? View.VISIBLE : View.GONE);
-        if (banner != null) { if (free) banner.pause(); else banner.resume(); }
+        adSlot.setVisibility(bannerReady && bannerShowing && !free ? View.VISIBLE : View.GONE);
+        if (banner != null) { if (free || !bannerShowing) banner.pause(); else banner.resume(); }
     }
 
     private void loadRewarded() {
@@ -146,6 +161,42 @@ public class MainActivity extends Activity {
         RewardedAd.load(this, BuildConfig.REWARDED_ID, new AdRequest.Builder().build(), new RewardedAdLoadCallback() {
             @Override public void onAdLoaded(RewardedAd ad) { rewarded = ad; rewardLoading = false; js("window.onAdReady&&onAdReady()"); }
             @Override public void onAdFailedToLoad(LoadAdError e) { rewarded = null; rewardLoading = false; }
+        });
+    }
+
+    private android.content.SharedPreferences prefs() { return getSharedPreferences("ads", MODE_PRIVATE); }
+    private java.util.List<Long> times(String key) {
+        java.util.List<Long> out = new java.util.ArrayList<>();
+        long now = System.currentTimeMillis();
+        for (String t : prefs().getString(key, "").split(",")) {
+            try { long v = Long.parseLong(t); if (now - v < DAY) out.add(v); } catch (Exception ignored) {}
+        }
+        return out;
+    }
+    private void addTime(String key) {
+        java.util.List<Long> l = times(key); l.add(System.currentTimeMillis());
+        StringBuilder b = new StringBuilder(); for (Long v : l) { if (b.length() > 0) b.append(','); b.append(v); }
+        prefs().edit().putString(key, b.toString()).apply();
+    }
+    private boolean allowed(String key, int perDay, long gap) {
+        java.util.List<Long> l = times(key);
+        if (l.size() >= perDay) return false;
+        long last = 0; for (Long v : l) last = Math.max(last, v);
+        return System.currentTimeMillis() - last >= gap;
+    }
+    private void tryBanner() {
+        if (!bannerReady || bannerShowing || System.currentTimeMillis() < adFreeUntil) return;
+        if (!allowed("banner", BANNER_PER_DAY, BANNER_GAP_MS)) return;
+        addTime("banner");
+        bannerShowing = true; updateSlot();
+        ui.postDelayed(() -> { bannerShowing = false; updateSlot(); }, BANNER_SHOW_MS);
+    }
+    private void loadBreak() {
+        if (breakLoading || breakAdObj != null) return;
+        breakLoading = true;
+        InterstitialAd.load(this, BuildConfig.INTERSTITIAL_ID, new AdRequest.Builder().build(), new InterstitialAdLoadCallback() {
+            @Override public void onAdLoaded(InterstitialAd ad) { breakAdObj = ad; breakLoading = false; }
+            @Override public void onAdFailedToLoad(LoadAdError e) { breakAdObj = null; breakLoading = false; }
         });
     }
 
@@ -184,6 +235,24 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Called by the game at a natural pause. Shows a full-screen ad only if the daily limits allow. */
+        @JavascriptInterface public boolean breakAd() {
+            if (breakAdObj == null) { runOnUiThread(MainActivity.this::loadBreak); return false; }
+            if (System.currentTimeMillis() - sessionStart < BREAK_GRACE_MS) return false;
+            if (System.currentTimeMillis() < adFreeUntil) return false;
+            if (!allowed("break", BREAK_PER_DAY, BREAK_GAP_MS)) return false;
+            addTime("break");
+            final InterstitialAd ad = breakAdObj; breakAdObj = null;
+            runOnUiThread(() -> {
+                ad.setFullScreenContentCallback(new FullScreenContentCallback() {
+                    @Override public void onAdDismissedFullScreenContent() { js("window.onBreakDone&&onBreakDone()"); loadBreak(); }
+                    @Override public void onAdFailedToShowFullScreenContent(com.google.android.gms.ads.AdError e) { js("window.onBreakDone&&onBreakDone()"); loadBreak(); }
+                });
+                ad.show(MainActivity.this);
+            });
+            return true;
+        }
+
         @JavascriptInterface public long adFreeLeft() { return Math.max(0, adFreeUntil - System.currentTimeMillis()); }
 
         @JavascriptInterface public boolean privacyRequired() {
@@ -200,7 +269,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
     @Override protected void onPause() { if (banner != null) banner.pause(); super.onPause(); web.onPause(); }
-    @Override protected void onResume() { super.onResume(); web.onResume(); updateSlotSafe(); }
+    @Override protected void onResume() { super.onResume(); web.onResume(); updateSlotSafe(); if (banner != null) tryBanner(); }
     private void updateSlotSafe() { if (banner != null) updateSlot(); }
     @Override protected void onDestroy() { if (banner != null) banner.destroy(); super.onDestroy(); }
 }
