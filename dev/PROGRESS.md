@@ -24,7 +24,7 @@ Owner: Alkesh (non-coder, builds games with Claude). Preferences for every futur
 ## Games at a glance
 | Game | Version | Play online | Android app ID | Save key |
 |---|---|---|---|---|
-| Friday Release: Studio Empire | 2.6 | https://claude.ai/artifact/XBcRwJBUvaUpqcs8ca6bjE | com.boxofficeraja.game | bor1 |
+| Friday Release: Studio Empire | 2.6.1 | https://claude.ai/artifact/XBcRwJBUvaUpqcs8ca6bjE | com.boxofficeraja.game | bor1 |
 | Bank Boss: Banking Tycoon (was Bank Chairman India) | 2.3 | https://claude.ai/artifact/JRdtumfDem74H6khtUCGB7 | com.bankchairman.india | bank1 |
 | Resale King: Car Dealer Tycoon (was Car Wala) | 2.4 | https://claude.ai/artifact/TNhvacZ8Xv2bwhxJ4wuxLk | com.saffronstudio.resaleking | pgb1 |
 
@@ -151,7 +151,7 @@ Style for all: "warm colourful flat illustration in a modern Indian poster style
   - Done: big moments grid (part24).
 - Phase 2: 22 genres (including Children's film `kid`) in 6 grids.
   - Done: grid 1 (act, rom, fam, com), grid 2 (thr, hor, soc, bio), grid 3 (spo, pat, myth, sci), grid 4 (dan, crm, mys, pol), grid 5 (mil, his, fan), grid 6 (sup, plus second versions of act, rom and com). The grid 5 Animation elephant was NOT used because it looks too close to a famous film elephant; it was replaced by a single tiger-cub image (`ani`). Patriotic, mythology, sci-fi and sports are never mirrored (`GA_NOFLIP`), so the tricolour order stays correct. Add a grid with `python3 art/addgrid.py grid.png g1,g2,g3,g4`; repeating a genre adds a variant.
-  - STILL MISSING: Children's film (`kid`). Grid 6 came back with a comedy instead, so `kid` keeps the old drawn poster. Ask for a single tall image: three schoolchildren chasing a kite in a village lane with a dog.
+  - Children's film (`kid`) added in v2.6.1 as a single image. All 22 genres now have art.
 - Phase 3: Empire grid (cinemas, Raja TV, Raja Play, theme park).
 - Stars keep their code-drawn faces, because there are hundreds of unique stars.
 
