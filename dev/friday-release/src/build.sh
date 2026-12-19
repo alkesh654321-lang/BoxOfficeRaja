@@ -1,1 +1,1 @@
-cat part1.html part2.js part3.js part5.js part6.js part7.js part8.js part9.js part10.js part11.js part12.js part13.js part14.js part15.js part16.js part17.js part18.js part19.js part20.js part21.js part22.js part4.js > index.html
+cat part1.html part2.js part3.js part5.js part6.js part7.js part8.js part9.js part10.js part11.js part12.js part13.js part14.js part15.js part16.js part17.js part18.js part19.js part20.js part21.js part22.js part23.js part4.js > index.html
