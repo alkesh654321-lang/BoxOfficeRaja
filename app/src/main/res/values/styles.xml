@@ -1,7 +1,7 @@
 <resources>
     <color name="ink">#1C1233</color>
     <color name="boot">#070200</color>
-    <color name="plate">#2A1C4A</color>
+    <color name="plate">#2D0C3B</color>
     <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/boot</item>
         <item name="android:statusBarColor">@android:color/transparent</item>

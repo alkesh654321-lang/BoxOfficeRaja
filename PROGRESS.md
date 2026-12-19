@@ -24,7 +24,7 @@ Owner: Alkesh (non-coder, builds games with Claude). Preferences for every futur
 ## Games at a glance
 | Game | Version | Play online | Android app ID | Save key |
 |---|---|---|---|---|
-| Friday Release: Studio Empire | 2.4 | https://claude.ai/artifact/XBcRwJBUvaUpqcs8ca6bjE | com.boxofficeraja.game | bor1 |
+| Friday Release: Studio Empire | 2.5 (in progress) | https://claude.ai/artifact/XBcRwJBUvaUpqcs8ca6bjE | com.boxofficeraja.game | bor1 |
 | Bank Boss: Banking Tycoon (was Bank Chairman India) | 2.3 | https://claude.ai/artifact/JRdtumfDem74H6khtUCGB7 | com.bankchairman.india | bank1 |
 | Resale King: Car Dealer Tycoon (was Car Wala) | 2.4 | https://claude.ai/artifact/TNhvacZ8Xv2bwhxJ4wuxLk | com.saffronstudio.resaleking | pgb1 |
 
@@ -46,7 +46,7 @@ App IDs never change, even though the names did. That way installed apps update 
 ## 1. Friday Release: Studio Empire (film studio tycoon), v2.3
 Sources: `dev/friday-release/src`. Build with:
 ```
-cat part1.html part2.js part3.js part5.js part6.js part7.js part8.js part9.js part10.js part11.js part12.js part13.js part14.js part15.js part16.js part17.js part18.js part19.js part20.js part4.js > index.html
+sh build.sh   # = cat part1.html part2.js ... part20.js part21.js part4.js > index.html
 ```
 
 What each part holds:
@@ -70,6 +70,7 @@ What each part holds:
 - part18: occupancy, partner deals
 - part19: guided first film, franchises, release calendar and clashes, share poster
 - part20: film wizard design, pinned film bar
+- part21: celebrations (v2.5). Canvas fireworks, confetti, coin shower, HOUSEFULL stamp, awards spotlights and crowd/dhol sounds. Hooked by wrapping `runReveal` for the `final` (film result) and `awards` (year review) windows; the strength follows the verdict.
 
 A later `function` with the same name replaces an earlier one; `tests/dedup.js` removes the dead copies.
 
@@ -137,6 +138,14 @@ Style for all: "warm colourful flat illustration in a modern Indian poster style
   - 2: title screen (`showTitle()`). The shop name is warped onto the painted signboard with `matrix3d`; the corners are in `BOARD` (measured on the 941×1672 picture).
 - Fonts: built-in Liberation Sans + Inter was tried and UNDONE at the owner's request. Resale King keeps Teko + Hind from Google Fonts. The font files stay in `studio/fonts/` in case they're wanted later.
 - Original images are kept in `dev/resale-king/art/`.
+
+## Friday Release art upgrade (in progress, v2.5)
+- Phase 1:
+  - Done: app icon (`dev/friday-release/art`, Android `drawable-*/ic_fg_art.png`, background `#2D0C3B`); celebration effects in code (part21).
+  - Waiting for: title screen background, studio levels 2×2 grid (chawl office, Andheri office, Film City studio, mega studio), big moments 2×2 grid (premiere, blockbuster crowd, awards stage, flop).
+- Phase 2: 21 genre artworks in 2×2 grids, used as film poster backgrounds and on the genre tiles.
+- Phase 3: Empire grid (cinemas, Raja TV, Raja Play, theme park).
+- Stars keep their code-drawn faces, because there are hundreds of unique stars.
 
 ## Ideas for later
 - Cloud save (owner said not now)

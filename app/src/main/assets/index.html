@@ -1222,8 +1222,8 @@ function privCard(){if(!hasAds())return '';let req=false;try{req=RajaAds.privacy
  return `<div class="card"><b>Privacy and ads</b><br><small class="sub">Friday Release has no banner or pop-up ads. The only ads are optional Sponsor breaks you choose to watch.</small><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><a class="btn alt" href="https://alkesh654321-lang.github.io/BoxOfficeRaja/privacy.html" style="text-decoration:none">Privacy policy</a>${req?'<button class="btn alt" data-a="adpriv">Ad choices</button>':''}</div><div class="row" style="align-items:center;margin-top:10px"><div style="flex:1"><b>Sponsor offers</b><br><small class="sub">${S.noSpon?'Off. You will never be offered an ad.':'On. An optional offer appears now and then.'}</small></div><button class="btn alt" data-a="sponsw">${S.noSpon?'Turn on':'Turn off'}</button></div></div>`}
 
 /* ---- version number and what's new ---- */
-const GAME_VER='2.4';
-const CHANGES=[['2.4','Cleaner Saffron Studio opening screen.'],['2.3','New Saffron Studio logo on the opening screen.'],['2.2','Friday Release is now a Saffron Studio game, with a new studio opening screen. Tap it to skip.'],['2.1','Beautiful new film-making screens: colourful genre and story tiles, industry tiles in each language’s script, and a pinned film bar that always shows your title, genre and story while you choose the cast and budget.'],['2.0','Release calendar and box-office clashes: fight or postpone. Film franchises with Part 2, 3, 4. Guided first film. Share your hit as a poster. The Friday Trade news page. Faster on budget phones; saves when you leave the app.'],['1.9','New name: Friday Release: Studio Empire. Your progress is kept.'],['1.8','Close the Sponsor break with ✕ (it comes back in 13 weeks), or switch sponsor offers off completely in ⚙️ settings.'],['1.7','No banner ads and no pop-up ads. The only ads are optional Sponsor breaks you choose to watch.'],['1.6','Far fewer ads: the bottom banner appears at most twice a day for 3 minutes, and a full-screen ad at most twice a day, only after a verdict, year end or awards.'],['1.5','Watching a sponsor ad hides the bottom banner for 15 minutes. The banner space no longer shows when no ad has loaded.'],['1.4','Sponsor break pays more as your studio level grows: from ₹20 lakh at level 1 to hundreds of crores at level 7.'],['1.3','Sponsor break shows only when an ad is ready. Version numbers and this "What\u2019s new" list.'],
+const GAME_VER='2.5';
+const CHANGES=[['2.5','Celebrations! Fireworks, confetti and a shower of coins when your film is a Hit, a HOUSEFULL stamp for Blockbusters, spotlights on awards night. New app icon.'],['2.4','Cleaner Saffron Studio opening screen.'],['2.3','New Saffron Studio logo on the opening screen.'],['2.2','Friday Release is now a Saffron Studio game, with a new studio opening screen. Tap it to skip.'],['2.1','Beautiful new film-making screens: colourful genre and story tiles, industry tiles in each language’s script, and a pinned film bar that always shows your title, genre and story while you choose the cast and budget.'],['2.0','Release calendar and box-office clashes: fight or postpone. Film franchises with Part 2, 3, 4. Guided first film. Share your hit as a poster. The Friday Trade news page. Faster on budget phones; saves when you leave the app.'],['1.9','New name: Friday Release: Studio Empire. Your progress is kept.'],['1.8','Close the Sponsor break with ✕ (it comes back in 13 weeks), or switch sponsor offers off completely in ⚙️ settings.'],['1.7','No banner ads and no pop-up ads. The only ads are optional Sponsor breaks you choose to watch.'],['1.6','Far fewer ads: the bottom banner appears at most twice a day for 3 minutes, and a full-screen ad at most twice a day, only after a verdict, year end or awards.'],['1.5','Watching a sponsor ad hides the bottom banner for 15 minutes. The banner space no longer shows when no ad has loaded.'],['1.4','Sponsor break pays more as your studio level grows: from ₹20 lakh at level 1 to hundreds of crores at level 7.'],['1.3','Sponsor break shows only when an ad is ready. Version numbers and this "What\u2019s new" list.'],
  ['1.2','Realistic cinema occupancy by city tier and season. Exclusive films use real seats. New partner deals with other studios.'],
  ['1.1','Ready for Google Play: banner and sponsor ads, ad consent, privacy policy, Android 16.'],
  ['1.0','First Android app: 210 cinema cities, TV reruns, TV rights choice, charts, profit and loss, balance sheet.']];
@@ -1426,6 +1426,62 @@ function styleStep(p){p.tone=p.tone||'bal';p.cert=p.cert||'UA';p.ing=p.ing||[];
  <div class="btns"><button class="btn alt" data-a="wback">← Back</button><button class="btn" data-a="wnext">Next: cast and crew →</button></div>`}
 function gen2Chips(p){if(!p.gen)return '';const tc=S.trend.combo;
  return `<div class="lbl">Mix with a second genre <small class="sub" style="font-weight:400">· optional</small></div><div class="ttiles"><button class="ttile ${!p.gen2?'on':''}" data-a="w" data-k="gen2" data-v=""><span>${gG(p.gen).e}</span><b>Pure ${gG(p.gen).n.toLowerCase()}</b><span class="fq"></span></button>${(()=>{const sc=g=>{const k=S.known['pr:'+pairK(p.gen,g)];return (tc&&pairK(tc[0],tc[1])===pairK(p.gen,g)?10:0)+(k==null?0:k+3)+(p.gen2===g?20:0)};const L=S.un.gen.filter(g=>g!==p.gen).sort((a,b)=>sc(b)-sc(a));return UI.mixAll?L:L.slice(0,5)})().map(g=>{const hot=tc&&pairK(tc[0],tc[1])===pairK(p.gen,g);return `<button class="ttile ${p.gen2===g?'on':''}" data-a="w" data-k="gen2" data-v="${g}"><span>${gG(g).e}</span><b>+ ${gG(g).n}${hot?' 🔥':''}${!mixPairUsed(p.gen,g)?' <small class="sub" style="font-weight:400">new</small>':''}</b>${fitMini(S.known['pr:'+pairK(p.gen,g)])}</button>`}).join('')}</div>${S.un.gen.length-1>5?`<button class="btn alt" data-a="mixall" style="padding:8px">${UI.mixAll?'Show fewer':'Show all '+(S.un.gen.length-1)+' genres to mix'}</button>`:''}`}
+
+/* ================= V2.5: CELEBRATIONS (fireworks, confetti, coin shower, Housefull) ================= */
+const FX={c:null,x:null,p:[],raf:0,dpr:1};
+const fxCalm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function fxCanvas(){if(FX.c&&FX.c.isConnected)return;const c=document.createElement('canvas');c.id='fxc';c.setAttribute('aria-hidden','true');
+ c.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147482000';document.body.appendChild(c);FX.c=c;FX.x=c.getContext('2d');fxSize()}
+function fxSize(){if(!FX.c)return;FX.dpr=Math.min(2,devicePixelRatio||1);FX.c.width=innerWidth*FX.dpr;FX.c.height=innerHeight*FX.dpr;FX.x.setTransform(FX.dpr,0,0,FX.dpr,0,0)}
+addEventListener('resize',fxSize);
+function fxLoop(){const x=FX.x,W=innerWidth,H=innerHeight;x.clearRect(0,0,W,H);x.globalCompositeOperation='lighter';
+ const add=[];
+ FX.p=FX.p.filter(p=>{p.t++;p.px=p.x;p.py=p.y;p.vy+=p.g;p.vx*=p.dr;p.vy*=p.dr;p.x+=p.vx;p.y+=p.vy;
+  if(p.k==='rocket'){x.strokeStyle='rgba(255,230,170,.9)';x.lineWidth=2;x.beginPath();x.moveTo(p.px,p.py+6);x.lineTo(p.x,p.y);x.stroke();
+   if(p.vy>=-1.2||p.t>p.life){burst(p.x,p.y,p.n,p.cols,add);fxPop(p.n);return false}return true}
+  const a=Math.max(0,1-p.t/p.life);if(a<=0||p.y>H+40)return false;
+  if(p.k==='spark'){x.strokeStyle=p.c;x.globalAlpha=a*.35;x.lineWidth=p.w*3;x.beginPath();x.moveTo(p.px-p.vx*2,p.py-p.vy*2);x.lineTo(p.x,p.y);x.stroke();x.globalAlpha=a;x.lineWidth=p.w;x.beginPath();x.moveTo(p.px-p.vx,p.py-p.vy);x.lineTo(p.x,p.y);x.stroke();
+   if(p.tw&&Math.random()<.3){x.fillStyle='#fff';x.fillRect(p.x-1,p.y-1,2,2)}}
+  else{x.globalCompositeOperation='source-over';x.globalAlpha=Math.min(1,a*1.6);x.save();x.translate(p.x,p.y);p.r+=p.vr;x.rotate(p.r);
+   if(p.k==='coin'){const s=Math.abs(Math.cos(p.t*.15));x.fillStyle='#F2C94C';x.beginPath();x.ellipse(0,0,8*s+1,8,0,0,7);x.fill();x.strokeStyle='#A8741A';x.lineWidth=1.5;x.stroke();
+    if(s>.5){x.fillStyle='#A8741A';x.font='bold 10px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('₹',0,1)}}
+   else{x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.t*.12)))}
+   x.restore();x.globalCompositeOperation='lighter'}
+  x.globalAlpha=1;return true});
+ FX.p.push(...add);
+ if(FX.p.length)FX.raf=requestAnimationFrame(fxLoop);else{FX.raf=0;x.clearRect(0,0,W,H)}}
+function fxGo(){fxCanvas();if(!FX.raf)FX.raf=requestAnimationFrame(fxLoop)}
+function burst(x,y,n,cols,out){const ring=Math.random()<.35;for(let i=0;i<n;i++){const a=Math.PI*2*i/n+Math.random()*.2,s=ring?4.2+Math.random()*.3:Math.random()*4.6+.8;
+ out.push({k:'spark',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,g:.045,dr:.985,t:0,life:65+Math.random()*35,c:cols[i%cols.length],w:Math.random()<.2?3:2.2,tw:Math.random()<.4})}}
+function rocket(cols,n){const W=innerWidth,H=innerHeight;const ty=H*(.12+Math.random()*.33),d=H+10-ty;FX.p.push({k:'rocket',x:W*(.15+Math.random()*.7),y:H+10,vx:(Math.random()-.5)*1.2,vy:-Math.sqrt(2*.11*d),g:.11,dr:1,t:0,life:200,n:n||70,cols})}
+function fireworks(cols,count,gap){if(fxCalm())return;for(let i=0;i<count;i++)setTimeout(()=>{rocket(cols,60+Math.random()*50|0);fxGo()},i*(gap||420)+Math.random()*160)}
+function confetti(cols,n){if(fxCalm())return;const W=innerWidth;for(let i=0;i<n;i++)FX.p.push({k:'conf',x:Math.random()*W,y:-20-Math.random()*200,vx:(Math.random()-.5)*2,vy:2+Math.random()*2.5,g:.03,dr:.99,t:0,life:200,c:cols[i%cols.length],w:6+Math.random()*4,h:9+Math.random()*6,r:Math.random()*6,vr:(Math.random()-.5)*.25});fxGo()}
+function coinShower(n){if(fxCalm())return;const W=innerWidth;for(let i=0;i<n;i++)FX.p.push({k:'coin',x:Math.random()*W,y:-30-Math.random()*400,vx:(Math.random()-.5)*1.4,vy:2.5+Math.random()*3,g:.06,dr:.995,t:0,life:220,r:0,vr:0});fxGo()}
+function housefull(txt){const d=document.createElement('div');d.className='hfs';d.setAttribute('role','status');d.textContent=txt||'HOUSEFULL';document.body.appendChild(d);setTimeout(()=>d.classList.add('out'),2300);setTimeout(()=>d.remove(),2900)}
+function spotlights(){if(fxCalm())return;const d=document.createElement('div');d.className='spl';d.innerHTML='<i></i><i></i>';document.body.appendChild(d);setTimeout(()=>d.remove(),3400)}
+/* sounds: pops, crowd cheer, dhol */
+function noiseBuf(sec){const b=AC.createBuffer(1,AC.sampleRate*sec,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+let popN=0;function fxPop(n){if(!S||S.mute||!AC||AC.state!=='running'||popN>5)return;popN++;setTimeout(()=>popN--,300);try{const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf(.5);f.type='lowpass';f.frequency.value=900+n*6;g.gain.setValueAtTime(.18,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.45);s.connect(f);f.connect(g);g.connect(AC.destination);s.start()}catch(e){}}
+function cheer(sec){if(!S||S.mute||!AC||AC.state!=='running')return;try{const t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf(sec);f.type='bandpass';f.frequency.value=1300;f.Q.value=.6;
+ g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.12,t+.35);g.gain.linearRampToValueAtTime(.08,t+sec*.6);g.gain.exponentialRampToValueAtTime(.001,t+sec);s.connect(f);f.connect(g);g.connect(AC.destination);s.start();
+ [0,.25,.5,.62,.75,1,1.25,1.37,1.5].forEach((d,i)=>tone(i%3==2?110:70,d,.18,'sine',.35))}catch(e){}}
+function celebrate(f){if(!f)return;const g=gG(f.gen)||{col:['#F2C94C','#fff']},cols=[g.col[0],g.col[1],'#F2C94C','#FFF6D8','#FF7A45'];
+ if(f.v>=6){housefull('ALL-TIME BLOCKBUSTER');fireworks(cols,12,380);coinShower(70);confetti(cols,90);cheer(3.2);setTimeout(()=>fireworks(cols,6,250),4600)}
+ else if(f.v>=5){housefull();fireworks(cols,8,420);coinShower(45);confetti(cols,60);cheer(2.6)}
+ else if(f.v>=4){fireworks(cols,5,480);coinShower(25);cheer(1.8)}
+ else if(f.v>=3){fireworks(cols,3,520);confetti(cols,40)}}
+const _runReveal=runReveal;runReveal=function(){_runReveal();const s=UI.sheet;if(!s)return;
+ if(s.k==='final'){const f=S.films.find(x=>x.id===s.id);clearTimeout(FX.t);FX.t=setTimeout(()=>celebrate(f),550)}
+ else if(s.k==='awards'){clearTimeout(FX.t);FX.t=setTimeout(()=>{spotlights();confetti(['#F2C94C','#FFF6D8','#E8B04B','#C9A0FF'],80)},500)}};
+(function(){const st=document.createElement('style');st.textContent=`
+.hfs{position:fixed;left:50%;top:34%;z-index:2147482500;transform:translate(-50%,-50%) rotate(-10deg);font:900 clamp(30px,9vw,52px)/1 var(--dsp);letter-spacing:.06em;color:#E23B2E;background:rgba(255,246,226,.94);border:5px solid #E23B2E;outline:2px solid #E23B2E;outline-offset:4px;border-radius:10px;padding:10px 18px 6px;text-align:center;max-width:88vw;box-shadow:0 10px 40px rgba(0,0,0,.45);animation:hfs .42s cubic-bezier(.2,1.5,.4,1) both;pointer-events:none}
+.hfs.out{transition:opacity .5s,transform .5s;opacity:0;transform:translate(-50%,-60%) rotate(-10deg) scale(.9)}
+@keyframes hfs{from{transform:translate(-50%,-50%) rotate(-10deg) scale(3);opacity:0}}
+.spl{position:fixed;inset:0;z-index:2147481900;pointer-events:none;overflow:hidden}
+.spl i{position:absolute;bottom:-10%;width:60vw;height:140vh;background:linear-gradient(to top,rgba(255,236,170,.32),rgba(255,236,170,0) 85%);clip-path:polygon(45% 100%,55% 100%,100% 0,0 0);transform-origin:50% 100%;animation:spl 3.3s ease-in-out both}
+.spl i:first-child{left:-10vw;--a:-28deg;--b:18deg}.spl i:last-child{right:-10vw;--a:28deg;--b:-18deg}
+@keyframes spl{0%{opacity:0;transform:rotate(var(--a))}15%{opacity:1}50%{transform:rotate(var(--b))}85%{opacity:1}100%{opacity:0;transform:rotate(var(--a))}}
+@media (prefers-reduced-motion:reduce){.hfs{animation:none}}`;document.head.appendChild(st)})();
 
 /* ================= UI HELPERS ================= */
 function poster(f,cls){const g=gG(f.gen),i=gI(f.ind),c=f.cast||{},hh=[gTal(c.hero),gTal(c.heroine)].filter(Boolean);return `<div class="pst ${cls||''}" style="background:linear-gradient(160deg,${g.col[0]},#120A24 95%)"><div class="sun" style="background:radial-gradient(circle,${g.col[1]},transparent 70%)"></div>${hh.length?`<div class="pfc">${hh.map(t=>face(t,64)).join('')}</div>`:''}<div class="pt">${esc(f.title)}</div><div class="pi">${i.l} · ${genName(f.gen,f.gen2)}</div></div>`}
