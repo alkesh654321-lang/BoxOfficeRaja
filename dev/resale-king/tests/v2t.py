@@ -8,7 +8,7 @@ async def main():
         await pg.goto('file://'+F);await pg.evaluate("localStorage.clear()");await pg.reload();await pg.wait_for_timeout(500);await pg.evaluate("hideTitle()");await pg.evaluate("hideTitle()")
         print('new player sheet:',await pg.evaluate("UI.sheet&&UI.sheet.k"))
         await pg.evaluate("()=>{const c=S.market.slice().sort((a,b)=>a.ask-b.ask)[0];buy(c.id,c.ask);const k=S.cars[0];setPrice(k.id,r500(value(k)*0.95));UI.sheet=null;render()}")
-        for i in range(10):
+        for i in range(30):
             await pg.evaluate("()=>{UI.sheet=null;nextDay();UI.sheet=null;render()}")
             if await pg.evaluate("S.offers.length"):break
         await pg.evaluate("()=>{UI.tab='garage';render()}")
