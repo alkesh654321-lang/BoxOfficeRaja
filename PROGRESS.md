@@ -24,7 +24,7 @@ Owner: Alkesh (non-coder, builds games with Claude). Preferences for every futur
 ## Games at a glance
 | Game | Version | Play online | Android app ID | Save key |
 |---|---|---|---|---|
-| Friday Release: Studio Empire | 2.7.1 | https://claude.ai/artifact/XBcRwJBUvaUpqcs8ca6bjE | com.boxofficeraja.game | bor1 |
+| Friday Release: Studio Empire | 2.8 | https://claude.ai/artifact/XBcRwJBUvaUpqcs8ca6bjE | com.boxofficeraja.game | bor1 |
 | Bank Boss: Banking Tycoon (was Bank Chairman India) | 2.3 | https://claude.ai/artifact/JRdtumfDem74H6khtUCGB7 | com.bankchairman.india | bank1 |
 | Resale King: Car Dealer Tycoon (was Car Wala) | 2.4 | https://claude.ai/artifact/TNhvacZ8Xv2bwhxJ4wuxLk | com.saffronstudio.resaleking | pgb1 |
 
@@ -70,6 +70,7 @@ What each part holds:
 - part18: occupancy, partner deals
 - part19: guided first film, franchises, release calendar and clashes, share poster
 - part20: film wizard design, pinned film bar
+- part27: Cinemas tab (v2.8). Empire sub-tab `UI.et='cin'` with `vCinemas()`: summary, best and weakest branch, Group by (tier, circuit, state, none) and Sort by (profit, loss, fullest, name) dropdowns, All/Profit/Loss filter, This year/Last year switch (`UI.cy`). Rows open the branch window (`bdet`), and circuits moved here. In part8 the Businesses cinema card now shows a button to this tab instead of the long list.
 - part26: Empire pictures (v2.7). `EART` holds cin, tv, ott and park; `vEmp` is wrapped to put `empPic` above each business card (dimmed with a lock until owned), and `buyEmp` and the first `openBranch` show `empMoment`. The film school (`school`) was added in v2.7.1.
 - part25: genre artwork (v2.6). `GA[genre]` holds a list of 2:3 artworks, set as CSS variables `--ga-<genre>`. `poster()` is wrapped to use the art, with star names on top and the title at the bottom; each film gets a variant, mirror and crop from a hash of its id. Genre tiles get the art through `.gtile[data-v=...]` CSS. Grids are cut with `art/slice.py`.
 - part24: big moment pictures (v2.5). Premiere on the opening (`rel`) window, a cheering crowd on Hit+ results, an empty hall on flops, the awards stage on awards night. Done by wrapping `shRel`, `shFinal` and `shAwards`.
