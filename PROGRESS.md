@@ -54,8 +54,13 @@ Results Day (analyst estimate, live profit-vs-estimate bar, BEAT/IN LINE/MISSED 
 ### Tests
 `fuzz.py` (old save + 30 random quarters) · `v2.py` (8 quarters with boardroom choices) · `perf.py` · `look.py`, `tabs.py`, `q.py`, `shot2.py` screenshots.
 
+### Android app
+- Project folder `bank-android/` in this repo, app ID `com.bankchairman.india`, version in `bank-android/gradle.properties`.
+- Copy the built `index.html` to `bank-android/app/src/main/assets/index.html` and push: workflow `bank.yml` builds it and puts `BankChairmanIndia.apk` on the Releases page (tags `bank-build-N`).
+- No ads. Uses the same fixed test key, so new APKs install as updates.
+
 ### Ideas for later
-Android app (same way as Friday Release) · guided first quarter · more boardroom dilemmas · results-day speech choices.
+Play Store release · guided first quarter · more boardroom dilemmas · results-day speech choices.
 
 ## How to resume
 Tell Claude: "Continue from PROGRESS.md in my BoxOfficeRaja repo." Claude can read this folder (`dev/`) from GitHub, rebuild both games and carry on.
