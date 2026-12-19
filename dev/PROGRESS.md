@@ -70,6 +70,7 @@ What each part holds:
 - part18: occupancy, partner deals
 - part19: guided first film, franchises, release calendar and clashes, share poster
 - part20: film wizard design, pinned film bar
+- part22: title screen (v2.5). `showTitle()` runs at start; the latest film's title goes on the cinema marquee (`.mqb`, auto-shrinks), and the title disappears on tap.
 - part21: celebrations (v2.5). Canvas fireworks, confetti, coin shower, HOUSEFULL stamp, awards spotlights and crowd/dhol sounds. Hooked by wrapping `runReveal` for the `final` (film result) and `awards` (year review) windows; the strength follows the verdict.
 
 A later `function` with the same name replaces an earlier one; `tests/dedup.js` removes the dead copies.
@@ -142,7 +143,8 @@ Style for all: "warm colourful flat illustration in a modern Indian poster style
 ## Friday Release art upgrade (in progress, v2.5)
 - Phase 1:
   - Done: app icon (`dev/friday-release/art`, Android `drawable-*/ic_fg_art.png`, background `#2D0C3B`); celebration effects in code (part21).
-  - Waiting for: title screen background, studio levels 2×2 grid (chawl office, Andheri office, Film City studio, mega studio), big moments 2×2 grid (premiere, blockbuster crowd, awards stage, flop).
+  - Done: title screen (part22).
+  - Waiting for: studio levels 2×2 grid (chawl office, Andheri office, Film City studio, mega studio), big moments 2×2 grid (premiere, blockbuster crowd, awards stage, flop).
 - Phase 2: 21 genre artworks in 2×2 grids, used as film poster backgrounds and on the genre tiles.
 - Phase 3: Empire grid (cinemas, Raja TV, Raja Play, theme park).
 - Stars keep their code-drawn faces, because there are hundreds of unique stars.

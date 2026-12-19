@@ -227,7 +227,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(
 
 addEventListener('pagehide',()=>{try{save()}catch(e){}});document.addEventListener('freeze',()=>{try{save()}catch(e){}});
 /* ================= START ================= */
-if(!load())fresh();S.spd=0;render();nextSheet();
+if(!load())fresh();S.spd=0;render();nextSheet();showTitle();
 </script>
 </body>
 </html>
