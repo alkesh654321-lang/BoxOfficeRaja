@@ -150,7 +150,7 @@ Style for all: "warm colourful flat illustration in a modern Indian poster style
   - Done: offices grid (part23).
   - Done: big moments grid (part24).
 - Phase 2: 22 genres (including Children's film `kid`) in 6 grids.
-  - Done: grid 1 (act, rom, fam, com), grid 2 (thr, hor, soc, bio), grid 3 (spo, pat, myth, sci), grid 4 (dan, crm, mys, pol), grid 5 (mil, his, fan). The grid 5 Animation elephant was NOT used because it looks too close to a famous film elephant; a replacement single image (tiger cub) was requested. Patriotic, mythology, sci-fi and sports are never mirrored (`GA_NOFLIP`), so the tricolour order stays correct. Add a grid with `python3 art/addgrid.py grid.png g1,g2,g3,g4`; repeating a genre adds a variant.
+  - Done: grid 1 (act, rom, fam, com), grid 2 (thr, hor, soc, bio), grid 3 (spo, pat, myth, sci), grid 4 (dan, crm, mys, pol), grid 5 (mil, his, fan). The grid 5 Animation elephant was NOT used because it looks too close to a famous film elephant; it was replaced by a single tiger-cub image (`ani`). Patriotic, mythology, sci-fi and sports are never mirrored (`GA_NOFLIP`), so the tricolour order stays correct. Add a grid with `python3 art/addgrid.py grid.png g1,g2,g3,g4`; repeating a genre adds a variant.
   - Grid 6 bottom right = Children's film (instead of a second comedy).
 - Phase 3: Empire grid (cinemas, Raja TV, Raja Play, theme park).
 - Stars keep their code-drawn faces, because there are hundreds of unique stars.
