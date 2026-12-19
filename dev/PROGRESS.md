@@ -128,6 +128,7 @@ Style for all: "warm colourful flat illustration in a modern Indian poster style
 - Done:
   - 1: icon. Car cut out onto a teal background; Android icon files are in car-android `drawable-*/ic_fg_art.png`.
   - 2: title screen (`showTitle()`). The shop name is warped onto the painted signboard with `matrix3d`; the corners are in `BOARD` (measured on the 941×1672 picture).
+- Fonts: the owner liked Liberation Sans Bold for titles and Inter for text, so both are built into Resale King (`studio/fonts/fonts.css`, families `RKDisplay` and `RKBody`, about 140 KB). Google Fonts was removed, so the game looks the same offline. Both fonts are free (SIL Open Font License). Reuse them in other games if wanted.
 - Original images are kept in `dev/resale-king/art/`.
 - Build the APK only when all images are in.
 

@@ -5,7 +5,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch();pg=await b.new_page(viewport={'width':390,'height':844})
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
-        await pg.goto('file://'+F);await pg.evaluate("localStorage.clear()");await pg.reload();await pg.wait_for_timeout(500)
+        await pg.goto('file://'+F);await pg.evaluate("localStorage.clear()");await pg.reload();await pg.wait_for_timeout(500);await pg.evaluate("hideTitle()");await pg.evaluate("hideTitle()")
         print('new player sheet:',await pg.evaluate("UI.sheet&&UI.sheet.k"))
         await pg.evaluate("()=>{const c=S.market.slice().sort((a,b)=>a.ask-b.ask)[0];buy(c.id,c.ask);const k=S.cars[0];setPrice(k.id,r500(value(k)*0.95));UI.sheet=null;render()}")
         for i in range(10):
@@ -20,7 +20,7 @@ async def main():
         await pg.click('[data-a=close]');await pg.evaluate("document.getElementById('mn').scrollTop=99999");await pg.wait_for_timeout(200);await pg.screenshot(path='s4.png')
         # old save (v1, no alb/ver)
         old=json.loads(await pg.evaluate("JSON.stringify(S)"));[old.pop(k,None) for k in ['alb','albDone','ver']];old['day']=40
-        await pg.evaluate("s=>localStorage.setItem('pgb1',s)",json.dumps(old));await pg.reload();await pg.wait_for_timeout(500)
+        await pg.evaluate("s=>localStorage.setItem('pgb1',s)",json.dumps(old));await pg.reload();await pg.wait_for_timeout(500);await pg.evaluate("hideTitle()")
         print('old player sheet:',await pg.evaluate("UI.sheet&&UI.sheet.k"));await pg.screenshot(path='s5.png')
         # sheet image size check
         await pg.evaluate("()=>{UI.sheet={k:'list',id:S.market[0].id};render()}");print('icar h',await pg.evaluate("document.querySelector('.sheet .icar').getBoundingClientRect().height"))

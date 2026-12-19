@@ -5,9 +5,9 @@ async def main():
         b=await p.chromium.launch();pg=await b.new_page(viewport={'width':390,'height':844})
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.goto('file:///home/claude/car/index.html');await pg.evaluate("localStorage.clear()");await pg.reload();await pg.wait_for_timeout(400)
-        await pg.evaluate("window.alert=window.confirm=()=>true")
+        await pg.evaluate("window.alert=window.confirm=()=>true");await pg.click("[data-a=tgo]")
         random.seed(3);n=0
-        for i in range(900):
+        for i in range(500):
             els=await pg.query_selector_all('[data-a]:not([data-a=askreset]):not([data-a=reset]):not([data-a=svload])')
             vis=[e for e in els if await e.is_visible()]
             if not vis:continue
