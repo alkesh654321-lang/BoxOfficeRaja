@@ -133,6 +133,7 @@ Style for all: "warm colourful flat illustration in a modern Indian poster style
   - 9: rival dealer. Taunts on the Bazaar rival card (`rivalSays`); shown in grey after a buyout.
   - 10: Colonel, for Colonel Bedi, Thakur saheb and Collector Singhania. The real-looking army cap badge was painted over with a plain red patch, to avoid using official military insignia.
   - 11: Mumbai port banner at the top of the Import tab (`PORT_BG`).
+  - Grid A (one 2×2 image, cut into four): South Indian gentleman `@south`, Gujarati businessman `@biz`, Goan lady `@goan`, college girl `@girl`. Grid B (shopkeeper bhai, lawyer, delivery rider, driver) is still to come.
   - 2: title screen (`showTitle()`). The shop name is warped onto the painted signboard with `matrix3d`; the corners are in `BOARD` (measured on the 941×1672 picture).
 - Fonts: built-in Liberation Sans + Inter was tried and UNDONE at the owner's request. Resale King keeps Teko + Hind from Google Fonts. The font files stay in `studio/fonts/` in case they're wanted later.
 - Original images are kept in `dev/resale-king/art/`.
