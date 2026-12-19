@@ -26,7 +26,7 @@ Owner: Alkesh (non-coder, builds games with Claude). Preferences for every futur
 |---|---|---|---|---|
 | Friday Release: Studio Empire | 2.4 | https://claude.ai/artifact/XBcRwJBUvaUpqcs8ca6bjE | com.boxofficeraja.game | bor1 |
 | Bank Boss: Banking Tycoon (was Bank Chairman India) | 2.3 | https://claude.ai/artifact/JRdtumfDem74H6khtUCGB7 | com.bankchairman.india | bank1 |
-| Resale King: Car Dealer Tycoon (was Car Wala) | 2.3 (in progress) | https://claude.ai/artifact/TNhvacZ8Xv2bwhxJ4wuxLk | com.saffronstudio.resaleking | pgb1 |
+| Resale King: Car Dealer Tycoon (was Car Wala) | 2.3 | https://claude.ai/artifact/TNhvacZ8Xv2bwhxJ4wuxLk | com.saffronstudio.resaleking | pgb1 |
 
 App IDs never change, even though the names did. That way installed apps update instead of installing twice.
 
@@ -121,7 +121,7 @@ Tests are in `dev/resale-king/tests`:
 
 Older Car Wala APKs used another app ID (`com.puranigaadi.bazaar`). Uninstall that old app; Resale King is a new install.
 
-## Resale King art upgrade (in progress)
+## Resale King art upgrade (done in v2.3)
 The owner is sending AI images one at a time. Prompts were given for 11 images:
 1 icon, 2 title background, 3 Munshi ji, 4 Raju mistri, 5 Uncle, 6 Aunty, 7 Sardar ji, 8 young guy, 9 rival dealer, 10 Colonel, 11 Mumbai port banner.
 Style for all: "warm colourful flat illustration in a modern Indian poster style", portraits on plain light grey #E6E6E6.
@@ -132,10 +132,10 @@ Style for all: "warm colourful flat illustration in a modern Indian poster style
   - 5–8: customers (uncle, aunty, sardar, young). `faceKey(name)` picks the face from the name; sellers get a big portrait in the car window (`bigBust`), and buyers a face circle on offers.
   - 9: rival dealer. Taunts on the Bazaar rival card (`rivalSays`); shown in grey after a buyout.
   - 10: Colonel, for Colonel Bedi, Thakur saheb and Collector Singhania. The real-looking army cap badge was painted over with a plain red patch, to avoid using official military insignia.
+  - 11: Mumbai port banner at the top of the Import tab (`PORT_BG`).
   - 2: title screen (`showTitle()`). The shop name is warped onto the painted signboard with `matrix3d`; the corners are in `BOARD` (measured on the 941×1672 picture).
 - Fonts: built-in Liberation Sans + Inter was tried and UNDONE at the owner's request. Resale King keeps Teko + Hind from Google Fonts. The font files stay in `studio/fonts/` in case they're wanted later.
 - Original images are kept in `dev/resale-king/art/`.
-- Build the APK only when all images are in.
 
 ## Ideas for later
 - Cloud save (owner said not now)
