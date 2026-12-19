@@ -24,7 +24,7 @@ Owner: Alkesh (non-coder, builds games with Claude). Preferences for every futur
 ## Games at a glance
 | Game | Version | Play online | Android app ID | Save key |
 |---|---|---|---|---|
-| Friday Release: Studio Empire | 2.6.1 | https://claude.ai/artifact/XBcRwJBUvaUpqcs8ca6bjE | com.boxofficeraja.game | bor1 |
+| Friday Release: Studio Empire | 2.7 | https://claude.ai/artifact/XBcRwJBUvaUpqcs8ca6bjE | com.boxofficeraja.game | bor1 |
 | Bank Boss: Banking Tycoon (was Bank Chairman India) | 2.3 | https://claude.ai/artifact/JRdtumfDem74H6khtUCGB7 | com.bankchairman.india | bank1 |
 | Resale King: Car Dealer Tycoon (was Car Wala) | 2.4 | https://claude.ai/artifact/TNhvacZ8Xv2bwhxJ4wuxLk | com.saffronstudio.resaleking | pgb1 |
 
@@ -70,6 +70,7 @@ What each part holds:
 - part18: occupancy, partner deals
 - part19: guided first film, franchises, release calendar and clashes, share poster
 - part20: film wizard design, pinned film bar
+- part26: Empire pictures (v2.7). `EART` holds cin, tv, ott and park; `vEmp` is wrapped to put `empPic` above each business card (dimmed with a lock until owned), and `buyEmp` and the first `openBranch` show `empMoment`. Film school (`school`) still needs a single image; add it to `EART.school` when it arrives.
 - part25: genre artwork (v2.6). `GA[genre]` holds a list of 2:3 artworks, set as CSS variables `--ga-<genre>`. `poster()` is wrapped to use the art, with star names on top and the title at the bottom; each film gets a variant, mirror and crop from a hash of its id. Genre tiles get the art through `.gtile[data-v=...]` CSS. Grids are cut with `art/slice.py`.
 - part24: big moment pictures (v2.5). Premiere on the opening (`rel`) window, a cheering crowd on Hit+ results, an empty hall on flops, the awards stage on awards night. Done by wrapping `shRel`, `shFinal` and `shAwards`.
 - part23: office art (v2.5). `officeArt(i)` shows the 4 office pictures (`OFFICE_ART`, crop offsets `OFF_T`). The studio name is warped onto the mega-studio tower sign (`HQ_SIGN`, `fitHQ` after each render). Used in the level card, the level-up window and the Research studio card (with a 'Next' teaser); `officeMoment` celebrates a move.
@@ -152,7 +153,7 @@ Style for all: "warm colourful flat illustration in a modern Indian poster style
 - Phase 2: 22 genres (including Children's film `kid`) in 6 grids.
   - Done: grid 1 (act, rom, fam, com), grid 2 (thr, hor, soc, bio), grid 3 (spo, pat, myth, sci), grid 4 (dan, crm, mys, pol), grid 5 (mil, his, fan), grid 6 (sup, plus second versions of act, rom and com). The grid 5 Animation elephant was NOT used because it looks too close to a famous film elephant; it was replaced by a single tiger-cub image (`ani`). Patriotic, mythology, sci-fi and sports are never mirrored (`GA_NOFLIP`), so the tricolour order stays correct. Add a grid with `python3 art/addgrid.py grid.png g1,g2,g3,g4`; repeating a genre adds a variant.
   - Children's film (`kid`) added in v2.6.1 as a single image. All 22 genres now have art.
-- Phase 3: Empire grid (cinemas, Raja TV, Raja Play, theme park).
+- Phase 3: Empire grid done in v2.7 (cinemas, Raja TV, Raja Play, theme park). The film school single image is still to come.
 - Stars keep their code-drawn faces, because there are hundreds of unique stars.
 
 ## Ideas for later
