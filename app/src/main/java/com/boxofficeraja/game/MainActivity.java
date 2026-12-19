@@ -45,7 +45,10 @@ public class MainActivity extends Activity {
     private InterstitialAd breakAdObj;
     private boolean breakLoading = false;
     private final long sessionStart = System.currentTimeMillis();
-    // ---- How often ads may appear (kept light so the game feels premium) ----
+    // ---- Ad policy: premium. Only ads the player chooses (Sponsor break). ----
+    // Set these to true to switch banner / full-screen ads back on later.
+    private static final boolean USE_BANNER = false;
+    private static final boolean USE_BREAKS = false;
     private static final int BANNER_PER_DAY = 2;               // short banner appearances per 24 hours
     private static final long BANNER_SHOW_MS = 3 * 60_000L;     // each lasts 3 minutes
     private static final long BANNER_GAP_MS = 3 * 3600_000L;    // at least 3 hours apart
@@ -126,9 +129,9 @@ public class MainActivity extends Activity {
     private void startAds() {
         if (adsStarted.getAndSet(true)) return;
         new Thread(() -> MobileAds.initialize(this, st -> runOnUiThread(() -> {
-            loadBanner();
+            if (USE_BANNER) loadBanner();
             loadRewarded();
-            loadBreak();
+            if (USE_BREAKS) loadBreak();
         }))).start();
     }
 
@@ -237,6 +240,7 @@ public class MainActivity extends Activity {
 
         /** Called by the game at a natural pause. Shows a full-screen ad only if the daily limits allow. */
         @JavascriptInterface public boolean breakAd() {
+            if (!USE_BREAKS) return false;
             if (breakAdObj == null) { runOnUiThread(MainActivity.this::loadBreak); return false; }
             if (System.currentTimeMillis() - sessionStart < BREAK_GRACE_MS) return false;
             if (System.currentTimeMillis() < adFreeUntil) return false;
