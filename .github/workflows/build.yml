@@ -30,20 +30,20 @@ jobs:
         run: |
           mkdir -p out
           gradle assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk out/BoxOfficeRaja.apk
+          cp app/build/outputs/apk/debug/app-debug.apk out/FridayRelease.apk
           if [ "$SIGNED" = "1" ]; then
             gradle bundleRelease assembleRelease --no-daemon
-            cp app/build/outputs/bundle/release/app-release.aab out/BoxOfficeRaja-PlayStore.aab
-            cp app/build/outputs/apk/release/app-release.apk out/BoxOfficeRaja-release.apk
+            cp app/build/outputs/bundle/release/app-release.aab out/FridayRelease-PlayStore.aab
+            cp app/build/outputs/apk/release/app-release.apk out/FridayRelease-release.apk
           fi
           rm -f upload.jks
       - uses: actions/upload-artifact@v4
         with:
-          name: BoxOfficeRaja
+          name: FridayRelease
           path: out/*
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: Box Office Raja build ${{ github.run_number }}
-          body: ${{ env.SIGNED == '1' && 'BoxOfficeRaja-PlayStore.aab = upload this to Google Play. BoxOfficeRaja.apk = install on your phone for testing.' || 'Test build. BoxOfficeRaja.apk = install on your phone. (Play Store file appears once the upload key is added.)' }}
+          name: Friday Release build ${{ github.run_number }}
+          body: ${{ env.SIGNED == '1' && 'FridayRelease-PlayStore.aab = upload this to Google Play. FridayRelease.apk = install on your phone for testing.' || 'Test build. FridayRelease.apk = install on your phone. (Play Store file appears once the upload key is added.)' }}
           files: out/*
