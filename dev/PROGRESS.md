@@ -70,6 +70,7 @@ What each part holds:
 - part18: occupancy, partner deals
 - part19: guided first film, franchises, release calendar and clashes, share poster
 - part20: film wizard design, pinned film bar
+- part25: genre artwork (v2.6, in progress). `GA[genre]` holds a list of 2:3 artworks, set as CSS variables `--ga-<genre>`. `poster()` is wrapped to use the art, with star names on top and the title at the bottom; each film gets a variant, mirror and crop from a hash of its id. Genre tiles get the art through `.gtile[data-v=...]` CSS. Grids are cut with `art/slice.py`.
 - part24: big moment pictures (v2.5). Premiere on the opening (`rel`) window, a cheering crowd on Hit+ results, an empty hall on flops, the awards stage on awards night. Done by wrapping `shRel`, `shFinal` and `shAwards`.
 - part23: office art (v2.5). `officeArt(i)` shows the 4 office pictures (`OFFICE_ART`, crop offsets `OFF_T`). The studio name is warped onto the mega-studio tower sign (`HQ_SIGN`, `fitHQ` after each render). Used in the level card, the level-up window and the Research studio card (with a 'Next' teaser); `officeMoment` celebrates a move.
 - part22: title screen (v2.5). `showTitle()` runs at start; the latest film's title goes on the cinema marquee (`.mqb`, auto-shrinks), and the title disappears on tap.
@@ -148,7 +149,9 @@ Style for all: "warm colourful flat illustration in a modern Indian poster style
   - Done: title screen (part22).
   - Done: offices grid (part23).
   - Done: big moments grid (part24).
-- Phase 2: 21 genre artworks in 2×2 grids, used as film poster backgrounds and on the genre tiles.
+- Phase 2: 22 genres (including Children's film `kid`) in 6 grids.
+  - Done: grid 1 (act, rom, fam, com).
+  - Grid 6 bottom right = Children's film (instead of a second comedy).
 - Phase 3: Empire grid (cinemas, Raja TV, Raja Play, theme park).
 - Stars keep their code-drawn faces, because there are hundreds of unique stars.
 
