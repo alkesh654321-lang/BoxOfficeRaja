@@ -1,5 +1,5 @@
 <resources>
-    <color name="vault">#0B2A26</color>
+    <color name="vault">#070200</color>
     <color name="plate">#103A34</color>
     <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/vault</item>

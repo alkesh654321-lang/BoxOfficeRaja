@@ -1,4 +1,4 @@
-name: Build Bank Chairman APK
+name: Build Bank Boss APK
 on:
   push:
     branches: [main]
@@ -24,10 +24,10 @@ jobs:
       - name: Build
         run: |
           gradle assembleDebug --no-daemon
-          mkdir -p out && cp app/build/outputs/apk/debug/app-debug.apk out/BankChairmanIndia.apk
+          mkdir -p out && cp app/build/outputs/apk/debug/app-debug.apk out/BankBoss.apk
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: bank-build-${{ github.run_number }}
-          name: Bank Chairman India build ${{ github.run_number }}
-          body: BankChairmanIndia.apk = install on your phone.
-          files: bank-android/out/BankChairmanIndia.apk
+          name: Bank Boss build ${{ github.run_number }}
+          body: BankBoss.apk = install on your phone.
+          files: bank-android/out/BankBoss.apk

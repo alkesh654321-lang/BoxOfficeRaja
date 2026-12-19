@@ -1,0 +1,33 @@
+name: Build Resale King APK
+on:
+  push:
+    branches: [main]
+    paths: ['car-android/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: car-android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Build
+        run: |
+          gradle assembleDebug --no-daemon
+          mkdir -p out && cp app/build/outputs/apk/debug/app-debug.apk out/ResaleKing.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: car-build-${{ github.run_number }}
+          name: Resale King build ${{ github.run_number }}
+          body: ResaleKing.apk = install on your phone.
+          files: car-android/out/ResaleKing.apk
