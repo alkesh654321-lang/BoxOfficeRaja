@@ -129,6 +129,7 @@ Style for all: "warm colourful flat illustration in a modern Indian poster style
   - 1: icon. Car cut out onto a teal background; Android icon files are in car-android `drawable-*/ic_fg_art.png`.
   - 3: Munshi ji. Background removed (`art/cutout.py`); a face circle in his button and every `bust()`, and a big portrait in his advice window. Portraits live in `PORT` (name → face/full); add more people the same way.
   - 4: Raju mistri. Shows the inspection verdict (`rajuSays`), heads the repair bill, and appears on the "Hire Raju mistri" card.
+  - 5–8: customers (uncle, aunty, sardar, young). `faceKey(name)` picks the face from the name; sellers get a big portrait in the car window (`bigBust`), and buyers a face circle on offers.
   - 2: title screen (`showTitle()`). The shop name is warped onto the painted signboard with `matrix3d`; the corners are in `BOARD` (measured on the 941×1672 picture).
 - Fonts: built-in Liberation Sans + Inter was tried and UNDONE at the owner's request. Resale King keeps Teko + Hind from Google Fonts. The font files stay in `studio/fonts/` in case they're wanted later.
 - Original images are kept in `dev/resale-king/art/`.
