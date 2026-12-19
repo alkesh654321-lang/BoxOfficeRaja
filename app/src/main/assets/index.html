@@ -452,7 +452,7 @@ function tick(){if(UI.sheet||S.over)return;
   if(p.done>=p.wks){if(p.hold&&!FEST.some(f=>f[0]===S.wk)){p.waiting=1;return}const f=release(p);UI.queue.push({k:'rel',id:f.id});if(f.satOff)UI.queue.push({k:'tvr',id:f.id})}});
  [...S.runs].forEach(r=>{const f=S.films.find(x=>x.id===r.id);if(r.i<f.weeks.length){const g=f.weeks[r.i];const sh=g*(f.excl==='cin'?1.3:f.dist===2?0:f.dist?.3:.45);S.cash+=sh;led('bo',sh);S.totBO+=g;S.yr0.bo+=g;if(f.ind!=='hw')S.yr0.boIn=(S.yr0.boIn||0)+g;else S.yr0.boW=(S.yr0.boW||0)+g;r.i++;f.wi=r.i}if(r.i>=f.weeks.length){S.runs=S.runs.filter(x=>x!==r);finishRun(f)}});
  S.rivals.forEach(v=>{v.yrBO+=v.str*era()*rnd(.4,1.6)*(1+(S.yr-1995)*.03)});
- bizTick();dealTick();tvAuto();rosterTick();ctrTick();rivalWeek();maybeIndEvent();achCheck();
+ bizTick();dealTick();tvAuto();sponWatch();rosterTick();ctrTick();rivalWeek();maybeIndEvent();achCheck();
  const fe=FEST.find(f=>f[0]===S.wk);if(fe)news(fe[1]+' week! Cinemas are packed. '+pick(S.rivals).n+' has a big release out.');
  else if(R()<.05){const rv=pick(S.rivals),st=pick(S.tal.filter(t=>t.role==='hero'&&t.sp>5&&!t.busy)||[]);if(st)news(rv.n+' signs '+st.n+' for its next film.')}
  {const nl=studioLvl();if(nl>(S.lvl||1)){S.lvl=nl;UI.queue.push({k:'lvl',l:nl});news(S.name+' is now a '+LVL[nl-1].toLowerCase()+'!')}}
@@ -1175,15 +1175,26 @@ const hasAds=()=>typeof window.RajaAds!=='undefined';
 const SPON_GAP=13;
 function sponAmt(){return clamp(netWorth()*.015,.2*era(),20*era())}
 function sponLeft(){return S.adW==null?0:Math.max(0,SPON_GAP-(aw()-S.adW))}
-function sponCard(){if(!hasAds())return '';const left=sponLeft(),rdy=(()=>{try{return RajaAds.ready()}catch(e){return false}})();
+function sponCard(){if(!hasAds())return '';const left=sponLeft(),rdy=(()=>{try{return RajaAds.ready()}catch(e){return false}})();if(left||!rdy)return '';
  return `<div class="card" style="border-color:rgba(242,201,76,.45)"><div class="row" style="align-items:center;gap:12px"><div style="font-size:30px">🎁</div><div style="flex:1"><b>Sponsor break</b><br><small class="sub">Watch a short ad and a brand pays Raja Films ${cr(sponAmt())}. Once every ${SPON_GAP} weeks.</small></div></div>
  ${left?`<p class="sub" style="margin:6px 0 0">Next sponsor in ${left} week${left>1?'s':''}.</p>`:`<button class="btn" data-a="spon" ${rdy?'':'disabled style="opacity:.55"'}>${rdy?'▶ Watch ad · +'+cr(sponAmt()):'Loading ad…'}</button>`}</div>`}
 function sponGo(){if(!hasAds()||sponLeft())return;UI.adSpd=S.spd;setSpd(0);try{RajaAds.showRewarded('sponsor')}catch(e){toast('Ads are not available right now.')}}
 window.onAdReward=function(tag){if(tag==='sponsor'&&!sponLeft()){const v=sponAmt();S.cash+=v;led('spon',v);S.adW=aw();news('A sponsor pays '+cr(v)+' for an ad break.');toast('🎁 Sponsor paid '+cr(v)+'!');sfx('cash');save()}if(UI.adSpd)setSpd(UI.adSpd);UI.adSpd=0;render()};
 window.onAdFail=function(){toast('No reward this time. The ad did not finish or did not load.');if(UI.adSpd)setSpd(UI.adSpd);UI.adSpd=0;render()};
 window.onAdReady=function(){if(UI.tab==='studio'&&!UI.sheet)render()};
+let sponWas=false;function sponWatch(){if(!hasAds())return;let r=false;try{r=RajaAds.ready()}catch(e){}const ok=r&&!sponLeft();if(ok&&!sponWas&&UI.tab==='studio'&&!UI.sheet)render();sponWas=ok}
 function privCard(){if(!hasAds())return '';let req=false;try{req=RajaAds.privacyRequired()}catch(e){}
  return `<div class="card"><b>Privacy and ads</b><br><small class="sub">This free game shows ads. Read how data is used in our privacy policy.</small><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><a class="btn alt" href="https://alkesh654321-lang.github.io/BoxOfficeRaja/privacy.html" style="text-decoration:none">Privacy policy</a>${req?'<button class="btn alt" data-a="adpriv">Ad choices</button>':''}</div></div>`}
+
+/* ---- version number and what's new ---- */
+const GAME_VER='1.3';
+const CHANGES=[['1.3','Sponsor break shows only when an ad is ready. Version numbers and this "What\u2019s new" list.'],
+ ['1.2','Realistic cinema occupancy by city tier and season. Exclusive films use real seats. New partner deals with other studios.'],
+ ['1.1','Ready for Google Play: banner and sponsor ads, ad consent, privacy policy, Android 16.'],
+ ['1.0','First Android app: 210 cinema cities, TV reruns, TV rights choice, charts, profit and loss, balance sheet.']];
+function verCard(){return `<div class="card"><div class="row" style="align-items:center"><b style="flex:1">What\u2019s new</b><span class="tag g">Version ${GAME_VER}</span></div>${CHANGES.slice(0,4).map(c=>`<div class="kv" style="align-items:flex-start;gap:10px"><span style="flex:0 0 auto;color:var(--gd2)"><b>v${c[0]}</b></span><small style="text-align:left;flex:1">${c[1]}</small></div>`).join('')}</div>`}
+function verCheck(){try{const v=localStorage.getItem('bor_ver');if(v!==GAME_VER){localStorage.setItem('bor_ver',GAME_VER);if(v)setTimeout(()=>toast('Updated to version '+GAME_VER+'. See What\u2019s new in \u2699\ufe0f'),1500)}}catch(e){}}
+setTimeout(verCheck,800);
 
 /* ================= CINEMA OCCUPANCY v2 + PARTNER DEALS ================= */
 // --- season and market heat: every cinema shows the whole industry's films, so halls breathe with the calendar ---
@@ -1381,7 +1392,7 @@ function shReset(){return `<div class="row"><h2 style="flex:1">Start a new game?
  <div class="btns"><button class="btn alt" data-a="close">Keep playing</button><button class="btn rn" data-a="resetgo">Yes, start over</button></div>`}
 function shMenu(){return `<div class="row"><h2 style="flex:1">Studio</h2><button class="btn alt" data-a="close">✕</button></div><div class="lbl">Studio name</div><input type="text" id="sname" maxlength="24" value="${esc(S.name)}"><button class="btn" data-a="rename">Save name</button>
  <div class="card"><h3>How to play</h3><p class="sub">1. Make a film: choose an industry, genre and story, cast stars, set the budget mix.<br>2. Watch it shoot, handle drama on set, then release it on a Friday or a festival.<br>3. Learn from the verdict. Each film tells you what audiences liked.<br>4. Spend research points on new genres, cities and departments. Move to bigger studios.<br>5. Beat every rival studio, then conquer Hollywood.</p></div>
- ${privCard()}<div class="card"><div class="row"><div style="flex:1"><b>Sound effects</b><br><small class="sub">Fanfares, drumrolls and cash registers.</small></div><button class="btn ${S.mute?'alt':''}" data-a="mute">${S.mute?'Off':'On'}</button></div></div>
+ ${verCard()}${privCard()}<div class="card"><div class="row"><div style="flex:1"><b>Sound effects</b><br><small class="sub">Fanfares, drumrolls and cash registers.</small></div><button class="btn ${S.mute?'alt':''}" data-a="mute">${S.mute?'Off':'On'}</button></div></div>
  <div class="card"><div class="row"><div style="flex:1"><b>Handle promotions automatically</b><br><small class="sub">First look, teaser and trailer choices are made for you. Fewer pop-ups.</small></div><button class="btn ${S.autoPromo?'':'alt'}" data-a="autop">${S.autoPromo?'On':'Off'}</button></div></div>
  <button class="btn alt" data-a="reset" style="color:var(--bad)">🔄 Restart the game</button>`}
 
