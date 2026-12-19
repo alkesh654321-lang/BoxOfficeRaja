@@ -96,6 +96,7 @@ public class MainActivity extends Activity {
         });
         web.setBackgroundColor(0xFF1C1233);
         web.addJavascriptInterface(new AdBridge(), "RajaAds");
+        web.addJavascriptInterface(new ShareBridge(), "RajaShare");
         if (savedInstanceState == null) web.loadUrl("file:///android_asset/index.html");
         else web.restoreState(savedInstanceState);
 
@@ -266,6 +267,31 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public void privacyOptions() {
             runOnUiThread(() -> UserMessagingPlatform.showPrivacyOptionsForm(MainActivity.this, err -> {}));
+        }
+    }
+
+    /** Lets the game share a poster image through the phone's normal share menu. */
+    class ShareBridge {
+        @JavascriptInterface public void image(String base64Png, String text) {
+            runOnUiThread(() -> {
+                try {
+                    java.io.File dir = new java.io.File(getCacheDir(), "share");
+                    dir.mkdirs();
+                    java.io.File f = new java.io.File(dir, "friday-release.png");
+                    try (java.io.FileOutputStream o = new java.io.FileOutputStream(f)) {
+                        o.write(android.util.Base64.decode(base64Png, android.util.Base64.DEFAULT));
+                    }
+                    android.net.Uri uri = androidx.core.content.FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", f);
+                    android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_SEND);
+                    i.setType("image/png");
+                    i.putExtra(android.content.Intent.EXTRA_STREAM, uri);
+                    i.putExtra(android.content.Intent.EXTRA_TEXT, text);
+                    i.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(android.content.Intent.createChooser(i, "Share your poster"));
+                } catch (Exception e) {
+                    js("toast('Could not share the poster.')");
+                }
+            });
         }
     }
 
