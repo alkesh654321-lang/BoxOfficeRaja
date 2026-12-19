@@ -2,6 +2,7 @@ name: Build APK
 on:
   push:
     branches: [main]
+    paths-ignore: ['bank-android/**','dev/**','PROGRESS.md','.github/workflows/bank.yml']
   workflow_dispatch:
 permissions:
   contents: write

@@ -1,0 +1,18 @@
+plugins { id 'com.android.application' }
+def env = System.getenv()
+android {
+    namespace 'com.bankchairman.india'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.bankchairman.india'
+        minSdk 26
+        targetSdk 36
+        versionCode((env.GITHUB_RUN_NUMBER ?: '1').toInteger() + 100)
+        versionName "${APP_VERSION_NAME}"
+    }
+    signingConfigs {
+        // Fixed TEST key (public, not secret) so every test build installs as an update.
+        debug { storeFile file('debug.keystore'); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android' }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
