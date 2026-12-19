@@ -24,7 +24,7 @@ Owner: Alkesh (non-coder, builds games with Claude). Preferences for every futur
 ## Games at a glance
 | Game | Version | Play online | Android app ID | Save key |
 |---|---|---|---|---|
-| Friday Release: Studio Empire | 2.5 (in progress) | https://claude.ai/artifact/XBcRwJBUvaUpqcs8ca6bjE | com.boxofficeraja.game | bor1 |
+| Friday Release: Studio Empire | 2.5 | https://claude.ai/artifact/XBcRwJBUvaUpqcs8ca6bjE | com.boxofficeraja.game | bor1 |
 | Bank Boss: Banking Tycoon (was Bank Chairman India) | 2.3 | https://claude.ai/artifact/JRdtumfDem74H6khtUCGB7 | com.bankchairman.india | bank1 |
 | Resale King: Car Dealer Tycoon (was Car Wala) | 2.4 | https://claude.ai/artifact/TNhvacZ8Xv2bwhxJ4wuxLk | com.saffronstudio.resaleking | pgb1 |
 
@@ -70,6 +70,7 @@ What each part holds:
 - part18: occupancy, partner deals
 - part19: guided first film, franchises, release calendar and clashes, share poster
 - part20: film wizard design, pinned film bar
+- part24: big moment pictures (v2.5). Premiere on the opening (`rel`) window, a cheering crowd on Hit+ results, an empty hall on flops, the awards stage on awards night. Done by wrapping `shRel`, `shFinal` and `shAwards`.
 - part23: office art (v2.5). `officeArt(i)` shows the 4 office pictures (`OFFICE_ART`, crop offsets `OFF_T`). The studio name is warped onto the mega-studio tower sign (`HQ_SIGN`, `fitHQ` after each render). Used in the level card, the level-up window and the Research studio card (with a 'Next' teaser); `officeMoment` celebrates a move.
 - part22: title screen (v2.5). `showTitle()` runs at start; the latest film's title goes on the cinema marquee (`.mqb`, auto-shrinks), and the title disappears on tap.
 - part21: celebrations (v2.5). Canvas fireworks, confetti, coin shower, HOUSEFULL stamp, awards spotlights and crowd/dhol sounds. Hooked by wrapping `runReveal` for the `final` (film result) and `awards` (year review) windows; the strength follows the verdict.
@@ -141,12 +142,12 @@ Style for all: "warm colourful flat illustration in a modern Indian poster style
 - Fonts: built-in Liberation Sans + Inter was tried and UNDONE at the owner's request. Resale King keeps Teko + Hind from Google Fonts. The font files stay in `studio/fonts/` in case they're wanted later.
 - Original images are kept in `dev/resale-king/art/`.
 
-## Friday Release art upgrade (in progress, v2.5)
+## Friday Release art upgrade (Phase 1 done in v2.5)
 - Phase 1:
   - Done: app icon (`dev/friday-release/art`, Android `drawable-*/ic_fg_art.png`, background `#2D0C3B`); celebration effects in code (part21).
   - Done: title screen (part22).
   - Done: offices grid (part23).
-  - Waiting for: big moments 2×2 grid (premiere, blockbuster crowd, awards stage, flop).
+  - Done: big moments grid (part24).
 - Phase 2: 21 genre artworks in 2×2 grids, used as film poster backgrounds and on the genre tiles.
 - Phase 3: Empire grid (cinemas, Raja TV, Raja Play, theme park).
 - Stars keep their code-drawn faces, because there are hundreds of unique stars.
