@@ -119,7 +119,7 @@ function aiTick(){Object.keys(S.heat).forEach(k=>S.heat[k]*=.985);
  if(S.rboom&&S.wk<=S.rboom)S.owned.forEach(h=>{if(h.state==='rent')S.cash+=Math.round(h.rent*.15)});
  if(S.vip&&S.wk<=S.vip.until){const h=S.owned.find(h=>h.state==='sale'&&h.nb===S.vip.nb&&COMP.filter(c=>h.q[c.k]===2).length>=3);if(h){h.offers.push({id:nid(),who:'A famous actress ⭐',amt:r500(h.price*1.15),wk:S.wk});S.vip=null;paper('Star buys in '+gNB(h.nb).n,'The actress fell for your luxury finishes at '+h.addr+'.','Her offer is 15% over your asking price.','🎬')}}
  if(S.danny)S.cash-=S.danny.w;
- dirTick();storyTick();if(S.nem&&R()<.08)nemTaunt(0)}
+ promTick();dirTick();storyTick();if(S.nem&&R()<.08)nemTaunt(0)}
 
 /* ---------- your right-hand (assistant) ---------- */
 let AVA={key:'',tips:[]};
@@ -167,3 +167,12 @@ const cleanName=v=>String(v||'').replace(/[<>&"'`]/g,'').trim().slice(0,14);
 function vAsName(){return `<div class="card"><h3>🤝 Your right-hand</h3><p class="sub">The one who finds you deals and warns you about rivals. Give them a name.</p><input id="asn" class="tin" maxlength="14" value="${esc(asN())}" aria-label="Name of your right-hand" placeholder="Ava"></div>`}
 document.addEventListener('input',e=>{if(e.target.id==='asn'&&S){S.asst=S.asst||{};S.asst.n=cleanName(e.target.value)||'Ava';save()}});
 document.addEventListener('change',e=>{if(e.target.id==='asn'&&S){render()}});
+
+/* ---------- promise tracking (v2.7.1) ---------- */
+const promLeft=h=>h.promUntil?Math.max(0,h.promUntil-S.wk):0;
+const promOn=h=>!!h.promUntil&&S.wk<h.promUntil;
+function promTag(h){if(!h.promUntil)return '';return promOn(h)?`<span class="tag ylw">🤝 Promise: ${promLeft(h)} wk left</span>`:'<span class="tag grn">✅ Promise kept</span>'}
+function vProm(h){if(!h.promUntil)return '';const who=esc((h.seller||'the seller').split(' ')[0]),done=20-promLeft(h);
+ if(!promOn(h))return `<div class="note good">✅ <b>Promise kept.</b> You looked after ${who}'s home for 20 weeks. You're free to sell it whenever you like.</div>`;
+ return `<div class="card prom"><div class="row"><b style="flex:1">🤝 Your promise to ${who}</b><small class="sub">week ${done} of 20</small></div><div class="bar"><i style="width:${done/20*100}%;background:var(--tape)"></i></div><p class="sub">Keep it as a family home (renting is fine). <b>${promLeft(h)} week${promLeft(h)!==1?'s':''} left</b>, until week ${h.promUntil}. Selling before then breaks the promise, and the newspaper will hear about it.</p></div>`}
+function promTick(){S.owned.forEach(h=>{if(h.promUntil&&!h.promOk&&S.wk>=h.promUntil){h.promOk=1;addInf(h.nb,2);paper('Promise kept','You kept '+(h.seller||'the seller').split(' ')[0]+'\'s home as a family home for 20 weeks.','Your name in '+gNB(h.nb).n+' grows. You can sell '+h.addr+' any time now.','🤝')}})}
