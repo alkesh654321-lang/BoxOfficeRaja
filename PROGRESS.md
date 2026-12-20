@@ -170,15 +170,16 @@ Style for all: "warm colourful flat illustration in a modern Indian poster style
 - Phase 3: Empire grid done in v2.7 (cinemas, Raja TV, Raja Play, theme park). The film school was added in v2.7.1. **The Friday Release art upgrade is COMPLETE.**
 - Stars keep their code-drawn faces, because there are hundreds of unique stars.
 
-## 4. House flipping tycoon (NEW, v1.0, working title, for US/EU/AU players)
-Sources: `dev/flip-tycoon/src` (head.html, engine.js, art.js, ui.js). Build with `sh build.sh`; it adds the Saffron splash from `studio/splash-template.html`. Save key `flip1`.
-- Loop: buy a run-down house (inspect, haggle, or bid at auction), plan the renovation for 9 parts (repair, remodel or luxury), crews work week by week (hidden problems can surprise you), then the before/after reveal slider, then sell (offers, staging) or rent out.
-- 6 areas: Rust Row, Maple Heights, Old Town, Lakeside, Hillcrest, Ocean Drive. Luxury only pays in rich areas (`lux` factor). Renovation costs scale with area (`lab`).
-- 6 ranks unlock areas. Crews (`CREWC`), faster tools, bank loans at purchase plus a credit line against your houses (`creditLeft`, `borrow`). Events, goals, achievements. Currency choice: USD, EUR, GBP, AUD (m² for the non-USD ones).
-- House pictures are drawn in code (`art.js` `houseSVG`), condition-aware (tarp roof, boarded windows, weeds, cracks; pools and solar panels for luxury).
-- Economy check (`tests/econ.py`): smart plans give about 20–30% ROI per flip. Bot (`tests/bot.py`): rank 1 around week 25, rank 2 around week 60.
-- NAME NOT CHOSEN: "Flip Street" is taken ("Flip Street Empire" exists), so offer the owner new names.
-- Next: name choice, AI art (title screen, icon, characters), APK project (copy car-android), later an iOS build.
+## 4. Curb Appeal: Property Tycoon (v2.0, for US/EU/AU players)
+Name: "Curb Appeal" (picked by Claude with the owner's full creative freedom; no game with that name found; easy to change). Old working title "Flip Street" was taken.
+Sources: `dev/flip-tycoon/src` (head.html, engine.js, world.js, build.js, art.js, ui.js, city.js). Build with `sh build.sh` (adds the Saffron splash). Save key `flip1` (v1 saves migrate via `mig()`). Backups in `dev/flip-tycoon/` (v1.0 and v2.0 html).
+- Loop: buy a run-down house (inspect, haggle, or bid at auction), plan the renovation for 9 parts, crews work week by week, then the before/after reveal, then sell or rent.
+- v2.0 (`world.js`): 5 rivals (`RIVALS`: Okafor Twins, Dana Whitlock, Sophie Lindqvist, Victoria Vance, Big Rick Calloway). They mark listings (👀), buy them, counter your offers, bid at auctions, make offers on your houses, and grow on a Rich List (logistic growth to `cap`). Passing one shows a `pass` sheet.
+- House stories (`STORIES`), lucky finds after renovations (`FINDS`), newspaper events ("The Curb Chronicle", `paper()`), 3 contracts at a time (`CT`, `cprog()`), an off-market tip once per real day (`dailyTip`), 6 staff with 3 levels (`STAFF`, wages `SAL`), area influence (`INFL`, adds 1/3/5% to offers), save backup codes.
+- Construction (`build.js`): land plots from rank 2; 7 building types (`BT`) unlock by rank; 20% deposit, then weekly bills where the bank pays 55-65%; work pauses without cash. Finished: sell to an investor or keep for weekly income (hotel is seasonal). Buildings are drawn in code (`drawB`, `bldSVG`).
+- City tab (`city.js`): skyline of your buildings, map with your pins and rival pins, Rich List, influence bars.
+- 7 ranks (Legend at 25M). Bot (`tests/bot.py`): best run reaches rank 5 around week 220 and passes 4 rivals; Rick is the endgame.
+- Next: AI art (title screen, icon, rival portraits, staff portraits), APK project (copy car-android), later iOS.
 
 ## Ideas for later
 - Cloud save (owner said not now)

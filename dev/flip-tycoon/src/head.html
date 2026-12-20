@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1C2321">
-<title>Flip Street: Property Tycoon</title>
+<title>Curb Appeal: Property Tycoon</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -25,8 +25,8 @@ header{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:
 .stat small{display:block;color:#9FAAA5;font-size:11.5px}.stat b{font:700 16px/1.2 var(--dsp)}
 .stat b.neg{color:#FF8A7E}
 main{flex:1;padding:12px 12px 96px;display:flex;flex-direction:column;gap:12px}
-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;z-index:6;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-nav button{background:none;border:0;padding:6px 2px;border-radius:10px;font:600 12px/1.2 var(--bd);color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;z-index:6;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{background:none;border:0;padding:6px 1px;border-radius:10px;font:600 11.5px/1.2 var(--bd);color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
 nav button i{font-style:normal;font-size:21px;line-height:1}
 nav button.on{color:var(--ink);background:var(--lawn2)}
 nav button .bd{position:absolute;top:2px;right:18%;background:var(--sold);color:#fff;border-radius:9px;font:700 11px/1 var(--bd);padding:3px 6px}
@@ -93,6 +93,42 @@ h3{margin:0;font:800 17px/1.2 var(--dsp)}
 .bidlog{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13.5px;max-height:150px;overflow:auto;display:flex;flex-direction:column-reverse;gap:3px}
 input[type=range]{width:100%;accent-color:var(--lawn);height:30px}
 .focus:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--tape);outline-offset:2px}
+/* v2 */
+.tag.rv{background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c)}
+.note.story{background:#F3EEFA;border-color:#D9CCEF}
+.note.rvn{background:color-mix(in srgb,var(--c) 10%,#fff);border-color:color-mix(in srgb,var(--c) 40%,#fff)}
+.stb{position:absolute;left:10px;top:10px;background:#fff;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;font-size:18px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.sec{font-size:15px;color:var(--ink2);margin:4px 2px -4px}
+.con{gap:4px}.ct{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #EEF0EC;font-size:14px}
+.ct b{font-weight:600}.ct>b.pos{font:800 14px/1 var(--dsp)}.ct .bar{margin-top:5px;height:5px}.ct.dn{opacity:.55}.ct.dn div b{text-decoration:line-through}
+.card.lock{background:#F4F5F2;border-style:dashed}
+.stf{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #EEF0EC}
+.stf .av{width:40px;height:40px;border-radius:12px;background:var(--lawn2);display:grid;place-items:center;font-size:21px}
+.stf small{display:block;color:var(--mu);font-size:12.5px;line-height:1.35}
+.btn.sm{min-height:40px;padding:7px 10px;font-size:13px;line-height:1.15;min-width:84px}.btn.sm small{display:block;font-weight:600;font-size:11.5px;opacity:.85}
+.lnk{background:none;border:0;padding:2px 0;color:var(--sold);font-size:12px;font-weight:600;text-decoration:underline}
+.map svg,.skyw svg{width:100%;height:auto;display:block}.map{border-radius:12px;overflow:hidden}
+.skyw{border-radius:10px;overflow:hidden;margin:-4px -4px 0}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--ink2)}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.rl{display:grid;grid-template-columns:22px 36px 1fr auto;gap:10px;align-items:center;background:none;border:0;border-top:1px solid #EEF0EC;padding:9px 4px;text-align:left;width:100%}
+.rl.me{background:var(--lawn2);border-radius:10px;border-top-color:transparent}
+.rl .rk{font:800 16px/1 var(--dsp);color:var(--mu);text-align:center}.rl .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:18px}
+.rl .nm small{display:block;color:var(--mu);font-size:12px}.rl>b{font:800 15px/1 var(--dsp)}
+.rava{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-size:40px;margin:0 auto 8px;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.vs{height:12px;border-radius:6px;background:#D9DCD6;overflow:hidden;margin:4px 0 2px}.vs i{display:block;height:100%;background:var(--lawn)}
+.inf{padding:6px 0}.inf .bar{margin-top:5px}.star{color:#C9960C;letter-spacing:1px}
+.kv.bt{padding:6px 0;border-top:1px solid #EEF0EC;align-items:center}.kv.bt.lk{opacity:.5}
+.opt.bto[disabled]{opacity:.45}.opt.bto small b{font-weight:700}
+.hero.tall{aspect-ratio:16/11}
+.paper{background:#F6F2E8;border:1px solid #D9D1BE;border-radius:6px;padding:14px 16px 16px;box-shadow:0 8px 20px rgba(0,0,0,.12);text-align:center;font-family:Georgia,'Times New Roman',serif}
+.paper .mast{display:flex;justify-content:space-between;align-items:center;border-bottom:3px double #2B2620;padding-bottom:6px;margin-bottom:10px;font-size:11px;color:#5A5145}
+.paper .mast b{font:700 21px/1 Georgia,serif;color:#1F1B16}
+.paper .pic2{font-size:46px;line-height:1.1}.paper h2{font:700 25px/1.12 Georgia,serif;margin:6px 0}
+.paper p{margin:0 0 10px;color:#4A4238;font-size:15px}.paper .eff{font:700 14px/1.35 var(--bd);background:#1F1B16;color:#FFF3C9;border-radius:8px;padding:8px 10px}
+textarea{width:100%;font:13px/1.35 ui-monospace,Menlo,monospace;border:1.5px solid var(--line);border-radius:10px;padding:8px;background:#fff;color:var(--ink);resize:vertical;word-break:break-all}
+.cft{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.cft i{position:absolute;top:-20px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
