@@ -7,7 +7,7 @@
    - seller personalities with memory, promises
    - neighbourhood gentrification & saturation
    - story engine with recurring characters
-   - Ava, the AI assistant
+   - your right-hand (assistant the player names)
    ===================================================================== */
 const NB0=Object.fromEntries(NB.map(n=>[n.id,{ppsf:n.ppsf,dem:n.dem}]));
 const CITY_A=['Bramble','Silver','Harbor','Oak','Cedar','North','Fair','Stone','Bright','Ash','Willow','Crown','Juniper','Copper','Kings','Hollow','Elder','Sterling'];
@@ -91,16 +91,17 @@ function storyAct(s,a){const A=S.arcs,k=s.arc+':'+a;
  return null}
 
 /* ---------- game director ---------- */
-const AVA_ID={av:'AI',col:'#1C2321',who:'Ava',role:'Your AI assistant'};
+const asN=()=>(S.asst&&S.asst.n)||'Ava',asL=()=>asN().charAt(0).toUpperCase();
+const asID=()=>({av:asL(),col:'#1C2321',who:asN(),role:'Your right-hand'});
 function dirTick(){const d=S.dir;d.ex=Math.max(0,d.ex-4);const w=netWorth();d.peak=Math.max(d.peak||0,w);if((d.cd||0)>S.wk||S.wk<6)return;
  const lastSale=S.log[0]?S.log[0].wk:0,L=richList(),struggling=(S.wk>10&&S.cash<8000&&S.wk-lastSale>12&&!S.owned.some(h=>h.state==='sale'&&(h.offers||[]).length))||(S.wk>20&&w<d.peak*.7),top=L[0].id==='me'&&L[1]&&w>L[1].w*1.4;
  if(struggling){d.cd=S.wk+10;rescue();return}
  if(top&&R()<.3){d.cd=S.wk+8;challenge();return}
  if(d.ex<22){d.cd=S.wk+5;spotlight()}}
 function rescue(){const r=R();
- if(r<.45){const n=unlockedNB()[0],h=genHouse(n.id,{wreck:1});h.story=null;h.vb=0;h.iss=[];h.ask=r500(value(h,1)*.68);h.mot=1;h.tip=1;h.pers='desperate';S.market.unshift(h);tell('ava',0,Object.assign({t:`Things look tight, so I went looking. A desperate owner in ${n.n} will take about 32% under value for ${h.addr}. It's a wreck, but a cheap one. This could turn things around.`,ops:[['Show me','see'],['Later','ok']],id:h.id,force:1},AVA_ID))}
- else if(r<.75&&S.debt>0){S.grace=S.wk+6;tell('ava',0,Object.assign({t:`I talked to the bank. Because you've always paid on time, they'll refund your interest for the next 6 weeks. Use the breathing room.`,ops:[['Thanks, Ava','ok']],force:1},AVA_ID))}
- else{const h=S.owned.find(h=>h.state==='sale');if(h){const amt=r500(Math.max(h.price*.99,trueValue(h)));h.offers.push({id:nid(),who:pick(FIRST)+' '+pick(LAST),amt,wk:S.wk});tell('ava',0,Object.assign({t:`I found a serious buyer for ${h.addr}. They've offered ${money(amt)}. Take a look.`,ops:[['See the offer','mine'],['Later','ok']],id:h.id,force:1},AVA_ID))}else{S.grace=S.wk+6;tell('ava',0,Object.assign({t:`Money is tight. I got the bank to refund your interest for 6 weeks. Buy a cheap house, fix it, and get a sale going.`,ops:[['Thanks, Ava','ok']],force:1},AVA_ID))}}}
+ if(r<.45){const n=unlockedNB()[0],h=genHouse(n.id,{wreck:1});h.story=null;h.vb=0;h.iss=[];h.ask=r500(value(h,1)*.68);h.mot=1;h.tip=1;h.pers='desperate';S.market.unshift(h);tell('ava',0,Object.assign({t:`Things look tight, so I went looking. A desperate owner in ${n.n} will take about 32% under value for ${h.addr}. It's a wreck, but a cheap one. This could turn things around.`,ops:[['Show me','see'],['Later','ok']],id:h.id,force:1},asID()))}
+ else if(r<.75&&S.debt>0){S.grace=S.wk+6;tell('ava',0,Object.assign({t:`I talked to the bank. Because you've always paid on time, they'll refund your interest for the next 6 weeks. Use the breathing room.`,ops:[['Thanks, '+asN(),'ok']],force:1},asID()))}
+ else{const h=S.owned.find(h=>h.state==='sale');if(h){const amt=r500(Math.max(h.price*.99,trueValue(h)));h.offers.push({id:nid(),who:pick(FIRST)+' '+pick(LAST),amt,wk:S.wk});tell('ava',0,Object.assign({t:`I found a serious buyer for ${h.addr}. They've offered ${money(amt)}. Take a look.`,ops:[['See the offer','mine'],['Later','ok']],id:h.id,force:1},asID()))}else{S.grace=S.wk+6;tell('ava',0,Object.assign({t:`Money is tight. I got the bank to refund your interest for 6 weeks. Buy a cheap house, fix it, and get a sale going.`,ops:[['Thanks, '+asN(),'ok']],force:1},asID()))}}}
 function spotlight(){const k=pstyleK(),ns=unlockedNB();let t='';
  if(k==='bar'){for(let i=0;i<3;i++)S.market.push(genHouse(pick(ns).id,{wreck:1}));t='A storm just hit. Three wrecked houses came onto the Market at once. You love a bargain. Go and look.'}
  else if(k==='lux'){const nb=ns[ns.length-1];S.vip={nb:nb.id,until:S.wk+12};t=`A famous actress is house-hunting in ${nb.n}. If you list a house there with 3 or more luxury upgrades in the next 12 weeks, she'll make a big offer.`}
@@ -108,7 +109,7 @@ function spotlight(){const k=pstyleK(),ns=unlockedNB();let t='';
  else if(k==='dev'&&S.lv>=2){const p=genPlot(pick(ns).id);p.lot=Math.round(p.lot*1.6/1000)*1000;p.ask=r500(p.lot*gNB(p.nb).ppsf*S.mkt[p.nb]*.11*.75);p.mega=1;S.plots.unshift(p);t=`The city is selling a huge plot at ${p.addr} cheaply to get it built on. Perfect for you.`}
  else if(k==='gam'){const h=genHouse(pick(ns).id,{auction:1,wreck:1});h.story='hoard';h.ask=r500(value(h,1)*.5);S.market.unshift(h);t='A mystery auction: a hoarder\'s house, sold as seen, starting at half its value. Could be treasure, could be a money pit.'}
  else{if(S.nem&&R()<.5){nemTaunt(1);return}dealsTick(1);return}
- tell('ava',0,Object.assign({t,ops:[['Let\'s go','ok']],force:1},AVA_ID))}
+ tell('ava',0,Object.assign({t,ops:[['Let\'s go','ok']],force:1},asID()))}
 function challenge(){const id=S.nem||(RVA().slice().sort((a,b)=>rvState(b.id).w-rvState(a.id).w)[0]||{}).id;if(!id)return;const r=gRV(id),nb=favNB()||unlockedNB()[0].id;S.war={id,nb,until:S.wk+6};heatAdd(id,2);
  tell('war',0,{av:r.e,col:r.col,who:r.n,role:'Rival · '+r.st,t:`"You're getting too big for this town." ${r.n} declares a bidding war in ${gNB(nb).n}. For 6 weeks they'll chase every house there. Buy fast or lose them.`,ops:[['Game on','ok']],force:1})}
 
@@ -120,7 +121,7 @@ function aiTick(){Object.keys(S.heat).forEach(k=>S.heat[k]*=.985);
  if(S.danny)S.cash-=S.danny.w;
  dirTick();storyTick();if(S.nem&&R()<.08)nemTaunt(0)}
 
-/* ---------- Ava, the AI assistant ---------- */
+/* ---------- your right-hand (assistant) ---------- */
 let AVA={key:'',tips:[]};
 function evalDeal(h){const y={...h,c:{...h.c},q:{...h.q},iss:h.iss.map(i=>({...i}))};let cost=0;
  COMP.forEach(c=>{let best=null;[0,1,2].forEach(L=>{if(!planOK(h,c.k,L))return;const z={...y,c:{...y.c},q:{...y.q},iss:y.iss.map(i=>({...i}))};z.c[c.k]=L===0?Math.max(z.c[c.k],77):L===2?100:95;if(L)z.q[c.k]=Math.max(z.q[c.k],L);z.iss.forEach(s=>{if(s.c===c.k)s.fixed=1});const g=value(z)-value(y)-taskCost(h,c.k,L);if(g>0&&(!best||g>best.g))best={L,g}});
@@ -145,11 +146,11 @@ function avaTips(){const key=[S.wk,S.market.length,Math.round(S.cash/2000),S.own
  const fav=favNB();if(fav&&S.trend[fav])add(30,'🎨',`Buyers in ${gNB(fav).n}, your favourite area, want ${gDSG(S.trend[fav]).n.toLowerCase()} homes right now.`,'nb',fav);
  if(S.nem)add(20,'😈',`${esc(gRV(S.nem).n)} has made you their nemesis${fav?' and is hunting in '+gNB(fav).n:''}.`,'rival',S.nem);
  T.sort((a,b)=>b.s-a.s);AVA={key,tips:T.slice(0,3)};return AVA.tips}
-function vAva(){const T=avaTips();return `<div class="card ava"><div class="row"><span class="aav">AI</span><div style="flex:1"><b>Ava</b><small class="sub"> · your AI assistant</small></div></div>${T.length?T.map(t=>`<button class="tip" data-a="${t.a}" data-v="${t.v}"><span class="ti">${t.ic}</span><span>${t.t}</span><i>›</i></button>`).join(''):'<p class="sub">All good here. Tap Next week and I\'ll keep watching.</p>'}</div>`}
+function vAva(){const T=avaTips();return `<div class="card ava"><div class="row"><span class="aav">${esc(asL())}</span><div style="flex:1"><b>${esc(asN())}</b><small class="sub"> · your right-hand</small></div></div>${T.length?T.map(t=>`<button class="tip" data-a="${t.a}" data-v="${t.v}"><span class="ti">${t.ic}</span><span>${t.t}</span><i>›</i></button>`).join(''):'<p class="sub">All good here. Tap Next week and I\'ll keep watching.</p>'}</div>`}
 function vProfile(){const k=pstyleK(),p=PSTY[k],fav=favNB(),n=S.nem&&gRV(S.nem);
  return `<div class="card"><h3>🧠 How ${esc(S.city.n)} sees you</h3><div class="row"><div class="pav">${p.ic}</div><div style="flex:1"><b>${p.n}</b><p class="sub">${p.d}</p></div></div>
  <div class="kv"><span>Favourite area</span><b>${fav?gNB(fav).n:'Not yet'}</b></div><div class="kv"><span>Nemesis</span><b>${n?n.e+' '+esc(n.n):'None yet'}</b></div>
- <p class="sub">Ava, your rivals and the market all learn from how you play. Your rivals copy what works for you.</p></div>`}
+ <p class="sub">${esc(asN())}, your rivals and the market all learn from how you play. Your rivals copy what works for you.</p></div>`}
 
 /* ---------- sheets & clicks ---------- */
 function shStory(s){return `<div class="story ${s.msg?'msg':''}"><div class="row"><span class="sav" style="background:${s.col||'#1C2321'}">${s.av}</span><div><b>${esc(s.who)}</b><small>${esc(s.role||'')}</small></div></div><div class="bub">${esc(s.t)}</div></div><div class="btns">${s.ops.slice().reverse().map((o,i)=>`<button class="btn ${i===s.ops.length-1?'go':'alt'}" data-a="sto" data-v="${o[1]}">${esc(o[0])}</button>`).join('')}</div>`}
@@ -158,3 +159,9 @@ function v22click(a,v,s){
  if(a==='promise'){const h=S.market.find(x=>x.id===s.id);if(h){h.prom=1;delete h.counter;toast('🤝 '+h.seller.split(' ')[0]+' smiles. The price just got softer.')}renderSheet();return 1}
  if(a==='evict'){const h=S.owned.find(x=>x.id==v);if(h&&h.state==='rent'&&S.wk-h.rented<26&&R()<.5){S.bad={nb:h.nb,until:S.wk+6};tell('j',8,{av:'📰',col:'#5A5145',who:S.cast.jour,role:'Reporter, The Curb Chronicle',t:`"Family evicted after just ${S.wk-h.rented} weeks." ${S.cast.jour.split(' ')[0]} wrote about your tenants at ${h.addr}. Buyers in ${gNB(h.nb).n} will offer a little less for a while.`,ops:[['Fair enough','ok']],force:1})}return 0}
  return 0}
+
+/* ---------- name your right-hand ---------- */
+const cleanName=v=>String(v||'').replace(/[<>&"'`]/g,'').trim().slice(0,14);
+function vAsName(){return `<div class="card"><h3>🤝 Your right-hand</h3><p class="sub">The one who finds you deals and warns you about rivals. Give them a name.</p><input id="asn" class="tin" maxlength="14" value="${esc(asN())}" aria-label="Name of your right-hand" placeholder="Ava"></div>`}
+document.addEventListener('input',e=>{if(e.target.id==='asn'&&S){S.asst=S.asst||{};S.asst.n=cleanName(e.target.value)||'Ava';save()}});
+document.addEventListener('change',e=>{if(e.target.id==='asn'&&S){render()}});
