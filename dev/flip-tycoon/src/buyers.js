@@ -62,7 +62,7 @@ function bestFinal(h){if(h.bf===S.wk)return;h.bf=S.wk;let drop=0;h.offers.forEac
  h.offers=h.offers.filter(o=>!o.gone);toast('📣 Best and final offers are in'+(drop?'. '+drop+' buyer'+(drop>1?'s':'')+' dropped out.':'!'));sfx('fanfare')}
 
 /* offers view */
-function vOffers(h,inv){const O=(h.offers||[]).slice().sort((a,b)=>b.amt-a.amt),bb=O.filter(o=>o.b).length;let s='';if(promOn(h)&&O.length)s+=`<div class="note bad">⚠️ Accepting an offer now breaks your promise (${promLeft(h)} week${promLeft(h)!==1?'s':''} left).</div>`;
+function vOffers(h,inv){const O=(h.offers||[]).slice().sort((a,b)=>b.amt-a.amt),bb=O.filter(o=>o.b).length;let s='';if(promOn(h)&&O.length)s+=`<div class="note bad">⚠️ Accepting an offer now breaks your promise (${wkT(promLeft(h))} left, ⏱ ${rt(promLeft(h))}).</div>`;
  if(O.length){if(bb>=2&&h.bf!==S.wk)s+=`<button class="btn alt" data-a="bfinal" data-v="${h.id}">📣 Ask everyone for their best and final offer</button>`;
   s+=O.map(o=>{const p=o.amt-agentFee(o.amt)-inv,b=o.b,P=b&&BP[b.k];
    return `<div class="bo ${o.ok?'ok':''}">${b?`<div class="row"><span class="bav">${P.ic}</span><div style="flex:1"><b>${esc(o.who)}</b><small class="sub">${P.n}</small></div><div class="fit" style="--f:${b.f}"><b>${b.f}%</b><small>fit</small></div></div>

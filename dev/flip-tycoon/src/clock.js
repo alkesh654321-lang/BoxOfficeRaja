@@ -25,4 +25,8 @@ document.addEventListener('visibilitychange',()=>{CLK.last=performance.now();clk
 function vClock(){const on=CLK.on;return `<div class="clk"><div class="cbtn">${[0,1].map(n=>`<button data-a="spd" data-v="${n}" class="${on===n?'on':''}${!on&&n===1&&S.wk<6?' hint':''}" aria-label="${SPD_LBL[n]}">${ICO[n]}</button>`).join('')}</div></div>`}
 function clkClick(a,v){if(a==='spd'){setSpeed(Math.min(1,+v));render();return 1}return 0}
 
-const dur=n=>n<=12?n+' week'+(n!==1?'s':''):n<104?'about '+Math.round(n/4.33)+' months':'about '+(Math.round(n/52*2)/2)+' years';
+function rt(n){const s=Math.round(n*SPD[1]/1000);if(s<60)return s+' sec';const m=Math.round(s/60);if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;return h+' h'+(r?' '+r+' min':'')}
+const rtc=n=>`<span class="rt">⏱ ${rt(n)}</span>`;
+const wkT=n=>n+' week'+(n!==1?'s':'');
+const dur0=n=>n<=12?wkT(n):n<104?'about '+Math.round(n/4.33)+' months':'about '+(Math.round(n/52*2)/2)+' years';
+const dur=n=>dur0(n)+' '+rtc(n);

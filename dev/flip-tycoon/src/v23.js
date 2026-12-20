@@ -63,7 +63,7 @@ function duelEnd(res){const d=S.duel,x=rvState(d.rv),r=gRV(d.rv);S.duel=null;
  else{S.cash-=d.bet;x.w+=d.bet;heatAdd(d.rv,1);news('⚔️ You lost your duel against '+r.n+'. −'+money(d.bet)+'.');
   tell('duelres',0,{av:r.e,col:r.col,who:r.n,role:'Duel won',t:`${r.n} won the duel and takes ${money(d.bet)}. ${pick(r.say)}`,ops:[['Next time','ok']],force:1})}}
 function vDuel(){const d=S.duel;if(!d)return '';duelProg();const r=gRV(d.rv),left=d.until-S.wk,tot=d.k==='profit'?Math.max(1,d.c,d.rc):d.n;
- return `<div class="card duel" style="--c:${r.col}"><div class="row"><span class="sav sm" style="background:${r.col}">${r.e}</span><div style="flex:1"><b>⚔️ Duel with ${esc(r.n)}</b><small class="sub">${left} week${left!==1?'s':''} left · winner takes ${money(d.bet)}</small></div></div><p class="sub">${esc(duelText(d))}</p>
+ return `<div class="card duel" style="--c:${r.col}"><div class="row"><span class="sav sm" style="background:${r.col}">${r.e}</span><div style="flex:1"><b>⚔️ Duel with ${esc(r.n)}</b><small class="sub">${wkT(left)} left ${rtc(left)} · winner takes ${money(d.bet)}</small></div></div><p class="sub">${esc(duelText(d))}</p>
  <div class="dv"><small>You</small><div class="bar"><i style="width:${Math.min(100,Math.max(0,d.c)/tot*100)}%;background:var(--lawn)"></i></div><b>${d.k==='profit'?money(d.c):d.c}</b></div>${d.k!=='area'?`<div class="dv"><small>${esc(sh1(r))}</small><div class="bar"><i style="width:${Math.min(100,d.rc/tot*100)}%;background:${r.col}"></i></div><b>${d.k==='profit'?money(d.rc):d.rc}</b></div>`:''}</div>`}
 
 /* ---------- oversupply: too many new buildings in one area ---------- */
