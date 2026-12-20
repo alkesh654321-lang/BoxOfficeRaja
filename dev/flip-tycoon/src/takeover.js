@@ -8,7 +8,7 @@ function xferHouse(h){const st=h.st;
  if(st==='reno'&&h.P){Object.entries(h.P).forEach(([k,l])=>{h.c[k]=l===0?Math.max(h.c[k],77):l===2?100:95;if(l)h.q[k]=Math.max(h.q[k],l)});(h.iss||[]).forEach(i=>i.fixed=1)}
  const tv=trueValue(h);Object.assign(h,{paid:r500(tv),spent:0,held:0,bought:S.wk,before:{c:{...h.c},q:{...h.q}},offers:[],tasks:[],plan:{},views:[],loan:h.loan||0});
  if(st==='rent'){h.state='rent';h.rent=rentFor(h);h.rented=S.wk}else{h.state='own';if(st==='sale'||st==='reno')h.renoDone=1}
- ['st','P','ow','ls','left','price','rc','bw','earned','rv','fire','gone'].forEach(k=>delete h[k]);S.owned.push(h);return st==='rent'?'rent':h.renoDone?'ready':'raw'}
+ ['st','P','ow','ls','left','price','rcost','bw','earned','rv','fire','gone'].forEach(k=>delete h[k]);S.owned.push(h);return st==='rent'?'rent':h.renoDone?'ready':'raw'}
 function xferBld(b){const T=gBT(b.t);if(!T)return null;const n=gNB(b.nb),lot=Math.max(4000,Math.round(b.cost/(n.ppsf*T.cr)/T.far));
  const d={id:nid(),nb:b.nb,lot,addr:b.addr||addr(),seed:b.seed||ri(1,9999),land:r500(b.cost*.12),m0:S.mkt[b.nb],spent:r500(b.paid||b.cost),loan:b.loan||0,held:0,t:b.t,ql:0,ab:0,bought:S.wk};
  if(b.st==='build')Object.assign(d,{state:'build',cost:b.cost,paid:b.paid,wk:b.wk,prog:b.prog,pause:0});else{Object.assign(d,{state:'done',cost:b.cost,paid:b.cost});devOffers(d)}
@@ -39,3 +39,9 @@ function shTakeover(s){const o=s.o,L=[];
  <div class="card center"><small class="sub">Your net worth ${o.gain>=0?'grew by':'changed by'}</small><div class="big ${o.gain>=0?'pos':'neg'}">${o.gain>=0?'+':''}${money(o.gain,false)}</div>${o.price?`<small class="sub">You paid ${money(o.price)} for a company worth about ${money(o.worth)}.</small>`:''}</div>
  <div class="btns"><button class="btn alt" data-a="close">Done</button><button class="btn go" data-a="tvmine">See my new properties</button></div>`}
 function tvClick(a){if(a==='tvmine'){UI.sheet=null;UI.tab='mine';renderSheet();render();scrollTo(0,0);nextQueue();return 1}return 0}
+
+/* ---------- repair houses whose colours were lost (v2.9.2) ---------- */
+const okCol=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);
+function fixHouseCols(h){if(!h)return;if(!okCol(h.rc))h.rc=pick(ROOFC);if(!okCol(h.col))h.col=pick(COLORS);if(!okCol(h.trim))h.trim=pick(TRIM)}
+function repairAll(){(S.owned||[]).forEach(fixHouseCols);(S.market||[]).forEach(fixHouseCols);(S.rv||[]).forEach(x=>(x.props||[]).forEach(fixHouseCols));(S.gal||[]).forEach(fixHouseCols)}
+const _houseSVG=houseSVG;houseSVG=function(h,o){fixHouseCols(h);return _houseSVG(h,o)};

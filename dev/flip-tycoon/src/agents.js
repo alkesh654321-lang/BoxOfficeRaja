@@ -35,7 +35,7 @@ function agCanPay(x,price,cost){return x.cash+price*.65>=price+closing(price)+co
 
 /* ---------- transactions ---------- */
 function agTake(x,h,price,how){const cl=closing(price),e=agEval(x,h,price),need=price+cl+e.cost,loan=Math.max(0,Math.min(price*.65,need-x.cash+price*.02));if(x.cash+loan<need)return 0;
- x.cash+=loan-price-cl;x.debt+=loan;h.loan=loan;h.paid=price;h.spent=cl;h.st='buy';h.P=e.P;h.rc=e.cost;h.ow=x.id;h.bw=S.wk;delete h.rv;delete h.tip;
+ x.cash+=loan-price-cl;x.debt+=loan;h.loan=loan;h.paid=price;h.spent=cl;h.st='buy';h.P=e.P;h.rcost=e.cost;h.ow=x.id;h.bw=S.wk;delete h.rv;delete h.tip;
  x.props.push(h);x.buys++;if(how!==undefined)x.mb=(x.mb||0)+1;agLog(x,'Bought '+h.addr+' ('+gNB(h.nb).n+') for '+money(price)+(how?' '+how:''));return 1}
 function agStartReno(x,h){const c=Object.entries(h.P||{}).reduce((a,[k,l])=>a+baseCost(h,k,l),0);if(x.cash<c){const b=Math.min(c-x.cash+1000,Math.max(0,agValue(x)*.6-x.debt));x.cash+=b;x.debt+=b;h.loan=(h.loan||0)+b}
  if(x.cash<c)return;x.cash-=c;h.spent+=c;h.st='reno';h.left=Math.max(1,Math.ceil(Object.values(h.P||{}).reduce((a,l)=>a+taskWk(l),0)*sizeF(h)))}
