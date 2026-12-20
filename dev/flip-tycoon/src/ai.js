@@ -139,7 +139,7 @@ function avaTips(){const key=[S.wk,S.lmkOn?S.lmkOn.k:'',S.market.length,Math.rou
  S.owned.filter(h=>h.state==='sale'&&S.wk-h.listed>=4&&!(h.offers||[]).length&&h.price>trueValue(h)*1.03).slice(0,1).forEach(h=>add(76,'📉',`No offers on ${esc(h.addr)} for ${S.wk-h.listed} weeks. I'd ask about ${money(r500(trueValue(h)))}.`,'sellp',h.id));
  if(S.owned.filter(h=>h.state==='own'||h.state==='reno').length<=S.crews){let best=null;S.market.filter(h=>!h.auc).forEach(h=>{const e=evalDeal(h);if(e.cash<=S.cash+maxLoan(e.buy)&&(!best||e.p>best.p))best=e});
   if(best&&best.p>0)add(70,'🏆',`Best deal I can see: <b>${esc(best.h.addr)}</b> in ${gNB(best.h.nb).n}. Offer about ${money(best.buy)}, renovate, and sell for about ${money(best.v)}. Profit around <b>${money(best.p)}</b>${best.h.insp?'':' if there are no hidden problems'}.`,'open',best.h.id);
-  else if(!best)add(40,'🔎','Nothing on the Market fits your budget right now. New houses arrive every week.','next','')}
+  else if(!best)add(40,'🔎','Nothing on the Market fits your budget right now. New houses arrive every week.','tab','market')}
  if(S.lmkOn){const L=gLM(S.lmkOn.k);add(S.cash+S.lmkOn.price*.5>S.lmkOn.price*1.02?72:35,L.ic,`A ${RAR[L.r].n.toLowerCase()} landmark is for sale: the ${L.n.toLowerCase()} for ${money(S.lmkOn.price)}. Only ${S.lmkOn.until-S.wk} week${S.lmkOn.until-S.wk!==1?'s':''} before a rival grabs it.`,'lmk',L.k)}
  const c=S.con.find(c=>!c.done&&c.n>1&&c.c/c.n>=.5);if(c)add(55,'📋',`You're close on a contract: ${esc(ctText(c))}. Reward ${money(c.rew)}.`,'tab','market');
  if(S.lv>=2&&!S.dev.length&&S.plots.length&&S.cash>S.plots[0].ask*1.5)add(50,'🏗️','You have cash sitting idle. A building project could grow it faster than flips.','plot',S.plots[0].id);
@@ -148,7 +148,7 @@ function avaTips(){const key=[S.wk,S.lmkOn?S.lmkOn.k:'',S.market.length,Math.rou
  if(fav&&S.trend[fav])add(30,'🎨',`Buyers in ${gNB(fav).n}, your favourite area, want ${gDSG(S.trend[fav]).n.toLowerCase()} homes right now.`,'nb',fav);
  if(S.nem)add(20,'😈',`${esc(gRV(S.nem).n)} has made you their nemesis${fav?' and is hunting in '+gNB(fav).n:''}.`,'rival',S.nem);
  T.sort((a,b)=>b.s-a.s);AVA={key,tips:T.slice(0,3)};return AVA.tips}
-function vAva(){const T=avaTips();return `<div class="card ava"><div class="row"><span class="aav">${esc(asL())}</span><div style="flex:1"><b>${esc(asN())}</b><small class="sub"> · your right-hand</small></div></div>${T.length?T.map(t=>`<button class="tip" data-a="${t.a}" data-v="${t.v}"><span class="ti">${t.ic}</span><span>${t.t}</span><i>›</i></button>`).join(''):'<p class="sub">All good here. Tap Next week and I\'ll keep watching.</p>'}</div>`}
+function vAva(){const T=avaTips();return `<div class="card ava"><div class="row"><span class="aav">${esc(asL())}</span><div style="flex:1"><b>${esc(asN())}</b><small class="sub"> · your right-hand</small></div></div>${T.length?T.map(t=>`<button class="tip" data-a="${t.a}" data-v="${t.v}"><span class="ti">${t.ic}</span><span>${t.t}</span><i>›</i></button>`).join(''):'<p class="sub">All good here. Press play and I\'ll keep watching.</p>'}</div>`}
 function vProfile(){const k=pstyleK(),p=PSTY[k],fav=favNB(),n=S.nem&&gRV(S.nem);
  return `<div class="card"><h3>🧠 How ${esc(S.city.n)} sees you</h3><div class="row"><div class="pav">${p.ic}</div><div style="flex:1"><b>${p.n}</b><p class="sub">${p.d}</p></div></div>
  <div class="kv"><span>Favourite area</span><b>${fav?gNB(fav).n:'Not yet'}</b></div><div class="kv"><span>Nemesis</span><b>${n?n.e+' '+esc(n.n):'None yet'}</b></div>

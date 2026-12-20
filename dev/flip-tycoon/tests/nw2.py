@@ -10,7 +10,7 @@ async def main():
         fails=0;musts=0;shots=0;t0=time.time();sheets={}
         for i in range(120):
             wk=await pg.evaluate("S.wk")
-            try:await pg.locator('header [data-a=next]').tap(timeout=1200)
+            try:await pg.evaluate('advanceWeek()')
             except Exception as e:fails+=1;continue
             await pg.wait_for_timeout(30)
             k=await pg.evaluate("UI.sheet&&(UI.sheet.k+(UI.sheet.must?'!':''))")

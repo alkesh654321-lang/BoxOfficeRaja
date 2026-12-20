@@ -4,7 +4,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch();pg=await b.new_page(viewport={'width':390,'height':844});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.add_init_script("sessionStorage.setItem('ss_splash_seen','1')")
-        await pg.goto('file:///home/claude/flip/index.html');await pg.evaluate("localStorage.clear()");await pg.reload();await pg.wait_for_timeout(300)
+        await pg.goto('file:///home/claude/flip/index.html');await pg.evaluate("localStorage.clear()");await pg.reload();await pg.wait_for_timeout(300);await pg.evaluate('()=>{SPD[1]=40;setSpeed(1)}')
         random.seed(5);n=0
         for i in range(700):
             els=await pg.query_selector_all('[data-a]:not([data-a=askreset]):not([data-a=reset]):not([data-a=scrim])')

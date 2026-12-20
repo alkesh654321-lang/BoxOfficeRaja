@@ -19,7 +19,7 @@ async def main():
         await pg.evaluate("document.querySelector('.bo')&&document.querySelector('.bo').scrollIntoView()");await pg.wait_for_timeout(150);await pg.screenshot(path='d2.png')
         r=[]
         for i in range(6):
-            await pg.locator('header [data-a=next]').tap();await pg.wait_for_timeout(120)
+            await pg.evaluate('advanceWeek()');await pg.wait_for_timeout(120)
             r.append(await pg.evaluate("[S.wk,(D.offs||[]).map(o=>Math.round(o.amt/1000)+'/'+Math.round(o.max/1000)).join(' '),D.ask&&Math.round(D.ask/1000),UI.sheet&&UI.sheet.k]"))
         print(r)
         await pg.screenshot(path='d3.png')

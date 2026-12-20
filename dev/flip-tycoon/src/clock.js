@@ -22,7 +22,7 @@ function clkLoop(now){const dt=Math.min(500,now-(CLK.last||now));CLK.last=now;
  CLK.t=(CLK.t+1)%15;if(!CLK.t)clkPaint();requestAnimationFrame(clkLoop)}
 requestAnimationFrame(clkLoop);
 document.addEventListener('visibilitychange',()=>{CLK.last=performance.now();clkPaint()});
-function vClock(){const on=CLK.on;return `<div class="clk"><div class="cbtn">${[0,1,2,3].map(n=>`<button data-a="spd" data-v="${n}" class="${on===n?'on':''}${!on&&n===1&&S.wk<6?' hint':''}" aria-label="${SPD_LBL[n]}">${ICO[n]}</button>`).join('')}</div>${on?'':'<button class="next" data-a="next" aria-label="Skip one week">+1 week</button>'}</div>`}
-function clkClick(a,v){if(a==='spd'){setSpeed(+v);if(+v)toast(SPD_LBL[+v]+' speed');render();return 1}return 0}
+function vClock(){const on=CLK.on;return `<div class="clk"><div class="cbtn">${[0,1].map(n=>`<button data-a="spd" data-v="${n}" class="${on===n?'on':''}${!on&&n===1&&S.wk<6?' hint':''}" aria-label="${SPD_LBL[n]}">${ICO[n]}</button>`).join('')}</div></div>`}
+function clkClick(a,v){if(a==='spd'){setSpeed(Math.min(1,+v));render();return 1}return 0}
 
 const dur=n=>n<=12?n+' week'+(n!==1?'s':''):n<104?'about '+Math.round(n/4.33)+' months':'about '+(Math.round(n/52*2)/2)+' years';

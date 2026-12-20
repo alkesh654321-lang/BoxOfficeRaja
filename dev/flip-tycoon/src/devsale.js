@@ -23,7 +23,7 @@ function vDevSale(d,inv){if(d.state==='build')return '';const v=devValue(d),O=(d
   <div class="price">${money(o.amt,false)}</div><small class="sub">Profit after the 2% fee ${pr>=0?'+':''}${money(pr)}</small>
   <div class="btns"><button class="btn go" data-a="dacc" data-v="${d.id}:${o.id}">Accept</button>${o.ok?'':`<button class="btn alt" data-a="dctro" data-v="${o.id}">Counter</button>`}<button class="btn alt" data-a="ddec" data-v="${d.id}:${o.id}">Decline</button></div>
   ${UI.ctr===o.id?`<div class="ctr"><small class="sub">Ask for more:</small><div class="btns"><button class="btn sm alt" data-a="dctr" data-v="${d.id}:${o.id}:0.03">+3%</button><button class="btn sm alt" data-a="dctr" data-v="${d.id}:${o.id}:0.06">+6%</button><button class="btn sm alt" data-a="dctr" data-v="${d.id}:${o.id}:ask">${d.ask?'My asking price':'+10%'}</button></div></div>`:''}</div>`}).join('');
- else s+='<div class="note">No investor offers this week. Tap Next week, or lower your asking price.</div>';
+ else s+='<div class="note">No investor offers yet. Investors look every week. A lower asking price brings them faster.</div>';
  return s}
 function dsClick(a,v,s){
  if(a==='dlist'){const d=S.dev.find(x=>x.id==v),el=$('dpr');if(d&&el){d.ask=+el.value;d.offs=(d.offs||[]).filter(o=>o.amt>=d.ask*.85);toast('🏷️ Asking price set: '+money(d.ask,false)+'.');save()}renderSheet();return 1}

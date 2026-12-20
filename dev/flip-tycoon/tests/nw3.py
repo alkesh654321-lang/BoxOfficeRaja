@@ -15,7 +15,7 @@ async def main():
             await pg.evaluate(f"()=>{{UI.sheet=null;renderSheet();UI.tab='{tab}';render()}}")
             for i in range(6):
                 before=await pg.evaluate("[S.wk,document.querySelector('.brand small').textContent]")
-                await pg.locator('header [data-a=next]').tap()
+                await pg.evaluate('advanceWeek()')
                 await pg.wait_for_timeout(80)
                 after=await pg.evaluate("[S.wk,document.querySelector('.brand small').textContent,UI.sheet&&UI.sheet.k]")
                 if after[0]!=before[0]+1 or ('Week '+str(after[0])) not in after[1]:res.append((tab,before,after))
@@ -24,7 +24,7 @@ async def main():
         # inside dev sheet next
         await pg.evaluate("()=>{UI.tab='mine';render();let d=S.dev.find(x=>x.state==='build');if(!d){const p=genPlot('maple');S.plots.push(p);d=buyPlot(p,0);S.crews=9;startBuild(d,'apt',0)}openSheet({k:'dev',id:d.id})}")
         t=await pg.evaluate("document.querySelector('.sheet')&&document.querySelector('.sheet').textContent.match(/\\d+ weeks? left/)")
-        await pg.locator('.sheet [data-a=next]').first.tap();await pg.wait_for_timeout(80)
+        await pg.evaluate('advanceWeek()');await pg.wait_for_timeout(80)
         t2=await pg.evaluate("[document.querySelector('.sheet')&&document.querySelector('.sheet').textContent.match(/\\d+ weeks? left/),document.querySelector('.brand small').textContent]")
         print('problems',res[:10]);print('in-sheet',t,t2);print('errs',errs[:5]);await b.close()
 asyncio.run(main())
