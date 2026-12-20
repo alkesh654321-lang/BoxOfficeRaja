@@ -68,9 +68,7 @@ function shDev(s){const d=S.dev.find(x=>x.id===s.id);if(!d)return head('Sold')+'
  if(d.state==='plot')b+=`<button class="btn go" data-a="bplan" data-v="${d.id}">🏗️ Plan a building</button>`;
  if(d.state==='build'){const left=d.wk-d.prog,bill=Math.round((d.cost-d.paid)/Math.max(1,left)),own=bill-Math.round(bill*constrLTV());
   b+=`<div class="card"><h3>Construction</h3><div class="bar"><i style="width:${d.prog/d.wk*100}%;background:var(--tape)"></i></div><p class="sub">${left} week${left!==1?'s':''} left. Weekly bill ${money(bill)}, your share ${money(own)}.</p>${d.pause?`<div class="note bad">⏸️ Work is paused. You need ${money(own,false)} in cash for this week's bill.</div>${creditLeft()>=own-S.cash+1000?`<button class="btn alt" data-a="borrow" data-v="${r500(own-S.cash+2000)}">🏦 Borrow ${money(r500(own-S.cash+2000))} to restart work</button>`:''}`:''}<button class="btn" data-a="next">Next week ▸</button></div>`}
- if(d.off&&d.state!=='build'){const o=d.off,pr=o.amt-r500(o.amt*.02)-inv+(d.earned||0);
-  if(d.state==='done')b+=`<div class="note good">🎉 Finished! Sell it to an investor, or keep it and collect ${money(devInc(d))} a week.</div>`;
-  b+=`<div class="card"><h3>${d.state==='plot'?'Sell the land':'Investor offer'}</h3><div class="opt"><b>${esc(o.who)}</b><small>Profit after the 2% fee ${pr>=0?'+':''}${money(pr)}</small><span class="c">${money(o.amt,false)}</span></div><div class="btns"><button class="btn go" data-a="dsell" data-v="${d.id}">Accept</button>${d.state==='done'?`<button class="btn" data-a="dkeep" data-v="${d.id}">Keep it · ${money(devInc(d))}/wk</button>`:''}</div><p class="sub">Investors make new offers every week or two.</p></div>`}
+ b+=vDevSale(d,inv);
  if(d.state==='rent')b+=`<div class="card"><div class="kv"><span>Income</span><b class="pos">${money(devInc(d))}/week</b></div>${gBT(d.t).sea?'<p class="sub">Hotel income rises in summer and falls in winter.</p>':''}<p class="sub">You can still sell it to an investor at any time. Buildings with tenants sell for a little more.</p></div>`;
  return b}
 function shRival(s){const r=gRV(s.id),x=rvState(s.id),me=netWorth(),pct=Math.round(me/(me+x.w)*100);

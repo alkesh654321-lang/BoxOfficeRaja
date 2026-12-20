@@ -41,14 +41,14 @@ function dealsTick(f){if(S.wk<8||(!f&&(S.dealWk>S.wk-5||R()>.09)))return;const D
  if(k==='tipoff'){x.nb=pick(unlockedNB()).id;x.amt=r500(Math.max(5000,netWorth()*.01))}
  if(k==='rivalsell'){const r=pick(RVA()),L=unlockedNB().filter(n=>rvFits(r,n.id));if(!L.length)return;x.rv=r.id;x.nb=pick(L).id}
  if(k==='rivalsell'&&!x.nb)return;queue(x)}
-function dealText(x){const r=x.rv&&gRV(x.rv);return ({
- mansion:['🏰','A billionaire must sell fast',`${x.who&&x.who[0].toUpperCase()+x.who.slice(1)} is leaving the country and wants a quiet sale of a big house in ${gNB(x.nb||'hill').n}, about 18% under value. Only you are being asked.`,'See the house','No thanks'],
- buyout:['💼','Someone wants your whole empire',`${x.who} offers ${money(x.amt)} for every house and building you own that is not under construction. That is 5% above what they are worth. Your cash stays yours, and your loans get paid off.`,'Sell everything','Keep my empire'],
- plotbid:['🏗️','Someone wants your land',`${x.who} offers ${money(x.amt)} for your plot at ${x.id&&(S.dev.find(d=>d.id===x.id)||{}).addr}. That is well above its value.`,'Sell the land','Keep it'],
- film:['🎬','A film studio wants your house',`A studio will pay ${money(x.amt)} to film a movie at ${x.id&&(S.owned.find(h=>h.id===x.id)||{}).addr} this week. Film crews are not always careful with gardens.`,'Say yes','Say no'],
- chain:['🏨','A big chain wants your building',`${x.who} offers ${money(x.amt)} for your ${x.id&&gBT((S.dev.find(d=>d.id===x.id)||{t:'hotel'}).t).n.toLowerCase()}. That is 16% above what it is worth.`,'Sell it','Keep it'],
- tipoff:['🕵️','A tip from city hall',`A planner says a new metro line is coming to ${gNB(x.nb||'rust').n}. Pay ${money(x.amt)} for the details and you can buy before prices rise. Tips like this are right about 7 times in 10.`,'Pay for the tip','Ignore it'],
- rivalsell:['🤝',r?r.n+' needs cash':'A rival needs cash',r?`${r.e} ${r.n} is short of money and will sell you a freshly renovated house in ${gNB(x.nb||'rust').n} for 10% under value. Ready to sell or rent the same day.`:'','Buy it','No deal']})[x.d]}
+function dealText(x){const r=x.rv&&gRV(x.rv),dv=x.id&&S.dev.find(d=>d.id===x.id),hs=x.id&&S.owned.find(h=>h.id===x.id);const T={
+ mansion:()=>['🏰','A billionaire must sell fast',`${x.who&&x.who[0].toUpperCase()+x.who.slice(1)} is leaving the country and wants a quiet sale of a big house in ${gNB(x.nb||'hill').n}, about 18% under value. Only you are being asked.`,'See the house','No thanks'],
+ buyout:()=>['💼','Someone wants your whole empire',`${x.who} offers ${money(x.amt)} for every house and building you own that is not under construction. That is 5% above what they are worth. Your cash stays yours, and your loans get paid off.`,'Sell everything','Keep my empire'],
+ plotbid:()=>['🏗️','Someone wants your land',`${x.who} offers ${money(x.amt)} for your plot at ${dv?dv.addr:'your land'}. That is well above its value.`,'Sell the land','Keep it'],
+ film:()=>['🎬','A film studio wants your house',`A studio will pay ${money(x.amt)} to film a movie at ${hs?hs.addr:'your house'} this week. Film crews are not always careful with gardens.`,'Say yes','Say no'],
+ chain:()=>['🏨','A big chain wants your building',`${x.who} offers ${money(x.amt)} for your ${dv&&dv.t?gBT(dv.t).n.toLowerCase():'building'}. That is 16% above what it is worth.`,'Sell it','Keep it'],
+ tipoff:()=>['🕵️','A tip from city hall',`A planner says a new metro line is coming to ${gNB(x.nb||'rust').n}. Pay ${money(x.amt)} for the details and you can buy before prices rise. Tips like this are right about 7 times in 10.`,'Pay for the tip','Ignore it'],
+ rivalsell:()=>['🤝',r?r.n+' needs cash':'A rival needs cash',r?`${r.e} ${r.n} is short of money and will sell you a freshly renovated house in ${gNB(x.nb||'rust').n} for 10% under value. Ready to sell or rent the same day.`:'','Buy it','No deal']};const f=T[x.d];return f?f():['💼','An offer','Someone wants to do business with you.','OK','No']}
 function dealAccept(x){
  if(x.d==='mansion'){const h=genHouse(x.nb);COMP.forEach(c=>h.c[c.k]=Math.max(h.c[c.k],ri(55,80)));h.sq=Math.round(h.sq*1.5/10)*10;h.story=null;h.vb=0;h.tip=1;h.ask=r500(value(h,1)*.82);h.mot=1;h.billion=1;S.market.unshift(h);h.seen=1;return {k:'list',id:h.id}}
  if(x.d==='buyout'){let tot=0;S.owned.slice().forEach(h=>{S.debt=Math.max(0,S.debt-(h.loan||0));S.owned=S.owned.filter(y=>y!==h);addInf(h.nb,1)});S.dev.filter(d=>d.state!=='build').forEach(d=>{S.debt=Math.max(0,S.debt-(d.loan||0));S.dev=S.dev.filter(y=>y!==d)});
