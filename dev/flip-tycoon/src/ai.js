@@ -62,7 +62,7 @@ const _sell=sell;sell=function(h,o){const broke=h.promUntil&&S.wk<h.promUntil,nb
 const _rentOut=rentOut;rentOut=function(h){_rentOut(h);S.prof.nb[h.nb]=(S.prof.nb[h.nb]||0)+.5};
 const _designDone=designDone;designDone=function(h){_designDone(h);const g=S.gent[h.nb]||0;if(g<.15){S.gent[h.nb]=g+.004;bump(h.nb,1.004);if(Math.floor((g+.004)/.04)>Math.floor(g/.04))paper('Your work is changing '+gNB(h.nb).n,'Renovated homes are lifting the whole street. Cafes are moving in.','Prices in '+gNB(h.nb).n+' are up '+Math.round((g+.004)*100)+'% thanks to you.','☕')}};
 const _startReno2=startReno;startReno=function(h){_startReno2(h);if(h.state==='reno'&&S.danny&&h.left>1&&R()<.4){h.left--;h.total--;news('🧰 '+S.cast.handy.split(' ')[0]+' found a shortcut. '+h.addr+' will finish a week early.')}};
-const satur=nb=>Math.max(0,S.owned.filter(h=>h.nb===nb&&h.state==='sale').length-1)*.08;
+let satur=nb=>Math.max(0,S.owned.filter(h=>h.nb===nb&&h.state==='sale').length-1)*.08;
 const offMod=nb=>(S.bad&&S.bad.nb===nb&&S.wk<S.bad.until?-.04:0)+(S.rum&&S.wk<S.rum?-.05:0);
 
 /* ---------- story engine ---------- */
@@ -144,7 +144,8 @@ function avaTips(){const key=[S.wk,S.lmkOn?S.lmkOn.k:'',S.market.length,Math.rou
  const c=S.con.find(c=>!c.done&&c.n>1&&c.c/c.n>=.5);if(c)add(55,'📋',`You're close on a contract: ${esc(ctText(c))}. Reward ${money(c.rew)}.`,'tab','market');
  if(S.lv>=2&&!S.dev.length&&S.plots.length&&S.cash>S.plots[0].ask*1.5)add(50,'🏗️','You have cash sitting idle. A building project could grow it faster than flips.','plot',S.plots[0].id);
  if(S.war&&S.wk<S.war.until)add(65,'⚔️',`${esc(gRV(S.war.id).n)} is chasing every house in ${gNB(S.war.nb).n} for ${S.war.until-S.wk} more weeks.`,'nb',S.war.nb);
- const fav=favNB();if(fav&&S.trend[fav])add(30,'🎨',`Buyers in ${gNB(fav).n}, your favourite area, want ${gDSG(S.trend[fav]).n.toLowerCase()} homes right now.`,'nb',fav);
+ const fav=favNB();if(fav&&rvListings(fav)>=2)add(45,'🏘️',`Rivals have ${rvListings(fav)} renovated houses for sale in ${gNB(fav).n}. Buyers have choice there, so price yours sharply.`,'nb',fav);
+ if(fav&&S.trend[fav])add(30,'🎨',`Buyers in ${gNB(fav).n}, your favourite area, want ${gDSG(S.trend[fav]).n.toLowerCase()} homes right now.`,'nb',fav);
  if(S.nem)add(20,'😈',`${esc(gRV(S.nem).n)} has made you their nemesis${fav?' and is hunting in '+gNB(fav).n:''}.`,'rival',S.nem);
  T.sort((a,b)=>b.s-a.s);AVA={key,tips:T.slice(0,3)};return AVA.tips}
 function vAva(){const T=avaTips();return `<div class="card ava"><div class="row"><span class="aav">${esc(asL())}</span><div style="flex:1"><b>${esc(asN())}</b><small class="sub"> · your right-hand</small></div></div>${T.length?T.map(t=>`<button class="tip" data-a="${t.a}" data-v="${t.v}"><span class="ti">${t.ic}</span><span>${t.t}</span><i>›</i></button>`).join(''):'<p class="sub">All good here. Tap Next week and I\'ll keep watching.</p>'}</div>`}

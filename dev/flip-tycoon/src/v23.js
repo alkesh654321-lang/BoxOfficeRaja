@@ -47,13 +47,13 @@ function duelText(d){const r=gRV(d.rv);return ({steal:`Snatch ${d.n} houses ${sh
  profit:`Make more profit than ${sh1(r)} over the next 12 weeks.`,area:`Be the first to own ${d.n} properties in ${gNB(d.nb).n}. ${sh1(r)} is buying there too. You have 10 weeks.`,flips:`Be the first to sell ${d.n} houses. You have 10 weeks.`})[d.k]}
 function duelOffer(){if(S.duel||S.wk<12||(S.duelWk||0)>S.wk-10||R()>.14)return;const me=Math.max(60000,netWorth()),c=RVA().filter(r=>{const w=rvState(r.id).w;return w<me*4&&w>me*.2});const r=c.find(x=>x.id===S.nem)||pick(c);if(!r)return;
  const x=rvState(r.id),k=pick(['steal','profit','area','flips']),nb=favNB()||pick(unlockedNB()).id,have=S.owned.filter(h=>h.nb===nb).length+S.dev.filter(q=>q.nb===nb).length;
- const d={rv:r.id,k,nb,bet:r500(Math.max(5000,me*.05)),c:0,rc:0,until:S.wk+(k==='profit'?12:10),p0:S.profit,w0:x.w,f0:S.flips,s0:S.stat.steal,b0:x.buys,a0:have,n:k==='steal'?2:k==='area'?Math.max(3,have+2):k==='flips'?3:0};
+ const d={rv:r.id,k,nb,bet:r500(Math.max(5000,me*.05)),c:0,rc:0,until:S.wk+(k==='profit'?12:10),p0:S.profit,w0:x.w,f0:S.flips,s0:S.stat.steal,b0:x.mb||0,a0:have,n:k==='steal'?2:k==='area'?Math.max(3,have+2):k==='flips'?3:0};
  if(tell('duel',0,{av:r.e,col:r.col,who:r.n,role:'Rival · '+r.st,t:`"Let's make this interesting." ${duelText(d)} Winner takes ${money(d.bet)} from the loser.`,ops:[['Accept the duel','yes'],['Not now','no']],duel:d}))S.duelWk=S.wk}
 function duelProg(){const d=S.duel;if(!d)return;const x=rvState(d.rv);if(!x)return;
  if(d.k==='profit'){d.c=Math.round(S.profit-d.p0);d.rc=Math.round(Math.max(0,x.w-d.w0)*.55)}
  else if(d.k==='area')d.c=S.owned.filter(h=>h.nb===d.nb).length+S.dev.filter(q=>q.nb===d.nb).length;
  else if(d.k==='flips')d.c=S.flips-d.f0;
- else if(d.k==='steal'){d.c=S.stat.steal-d.s0;d.rc=x.buys-d.b0}}
+ else if(d.k==='steal'){d.c=S.stat.steal-d.s0;d.rc=(x.mb||0)-d.b0}}
 function duelTick(){const d=S.duel;if(!d)return;if(!rvState(d.rv)||S.acq.some(a=>a.id===d.rv)){S.duel=null;return}
  if(d.k==='area'&&R()<.17)d.rc++;if(d.k==='flips'&&R()<.2)d.rc++;duelProg();
  let res=null;if(d.k!=='profit'){if(d.c>=d.n)res='win';else if(d.rc>=d.n)res='lose'}if(!res&&S.wk>=d.until)res=d.k==='profit'?(d.c>d.rc?'win':'lose'):'lose';if(res)duelEnd(res)}
@@ -93,7 +93,7 @@ function dramaAct(s,v){
 /* ---------- weekly tick, clicks ---------- */
 function v23Tick(){duelOffer();duelTick();dramaTick()}
 function v23click(a,v,s){
- if(a==='sto'&&s&&(s.arc==='duel'||s.arc==='her'||s.arc==='sab'||s.arc==='duelres')){if(s.arc==='duel'&&v==='yes'){S.duel=s.duel;S.duel.until=S.wk+(s.duel.k==='profit'?12:10);S.duel.p0=S.profit;S.duel.f0=S.flips;S.duel.s0=S.stat.steal;S.duel.b0=rvState(s.duel.rv).buys;S.duel.w0=rvState(s.duel.rv).w;news('⚔️ Duel on with '+gRV(s.duel.rv).n+'.')}
+ if(a==='sto'&&s&&(s.arc==='duel'||s.arc==='her'||s.arc==='sab'||s.arc==='duelres')){if(s.arc==='duel'&&v==='yes'){S.duel=s.duel;S.duel.until=S.wk+(s.duel.k==='profit'?12:10);S.duel.p0=S.profit;S.duel.f0=S.flips;S.duel.s0=S.stat.steal;S.duel.b0=rvState(s.duel.rv).mb||0;S.duel.w0=rvState(s.duel.rv).w;news('⚔️ Duel on with '+gRV(s.duel.rv).n+'.')}
   if(s.arc==='her'||s.arc==='sab')dramaAct(s,v);UI.sheet=null;renderSheet();render();nextQueue();save();return 1}
  if(a==='scen'){setScen(v);UI.sheet={k:'welcome'};renderSheet();render();return 1}
  if(a==='gal'){openSheet({k:'gal',id:+v});return 1}
