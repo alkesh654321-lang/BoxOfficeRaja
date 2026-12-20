@@ -15,16 +15,16 @@ const rvFits=(r,nb)=>!r.nbs||r.nbs.includes(nb);
 function rivalsInit(){return RIVALS.map(r=>({id:r.id,w:r.w0,buys:0,pins:[]}))}
 function rvPin(x,nb,b){x.pins.unshift({nb,s:ri(1,9999),b:b||0});x.pins=x.pins.slice(0,7)}
 function rivalsTick(){
- S.rv.forEach(x=>{const r=gRV(x.id);x.w=Math.max(r.w0*.5,x.w+x.w*r.g*(1-x.w/r.cap)*(.4+R()*1.2));
+ S.rv.forEach(x=>{if(S.acq.some(a=>a.id===x.id))return;const r=gRV(x.id);x.w=Math.max(r.w0*.5,x.w+x.w*r.g*(1-x.w/r.cap)*(.4+R()*1.2));
   if(x.w>1.5e6&&R()<.02){const nb=pick(NB.filter(n=>rvFits(r,n.id)&&n.lv<=S.lv+2)||NB);if(nb){rvPin(x,nb.id,1);news(r.e+' '+r.n+' broke ground on a new building in '+nb.n+'.')}}});
  if(S.wk<4)return;
  S.market.forEach(h=>{if(h.auc||h.tip)return;
   if(h.rv){if(S.wk>h.rvWk&&R()<.5){const x=rvState(h.rv),r=gRV(h.rv);h.gone=1;x.buys++;rvPin(x,h.nb);news(r.e+' '+r.n+' bought '+h.addr+' for '+money(h.rvAmt)+'.');if(h.seen)queue({k:'lost',rv:r.id,addr:h.addr,amt:h.rvAmt})}}
-  else if(R()<.07){const c=RIVALS.filter(r=>rvFits(r,h.nb));if(c.length){const r=pick(c);h.rv=r.id;h.rvWk=S.wk;h.rvAmt=r500(Math.min(h.ask,sellerFloor(h)+h.ask*(.015+R()*.04)))}}});
+  else if(R()<.07){const c=RVA().filter(r=>rvFits(r,h.nb));if(c.length){const r=pick(c);h.rv=r.id;h.rvWk=S.wk;h.rvAmt=r500(Math.min(h.ask,sellerFloor(h)+h.ask*(.015+R()*.04)))}}});
  S.market=S.market.filter(h=>!h.gone)}
-function richList(){return S.rv.map(x=>{const r=gRV(x.id);return {id:x.id,n:r.n,e:r.e,col:r.col,st:r.st,w:x.w}}).concat([{id:'me',n:'You',e:'⭐',col:'#2E7D4F',st:LV[S.lv].n,w:netWorth()}]).sort((a,b)=>b.w-a.w)}
-function passCheck(){const me=netWorth();S.rv.forEach(x=>{if(me>x.w&&!S.passed.includes(x.id)){S.passed.push(x.id);queue({k:'pass',rv:x.id});news('⭐ You passed '+gRV(x.id).n+' on the Rich List.')}})}
-function rvTaunt(){if(R()<.35){const r=pick(RIVALS.filter(r=>!S.passed.includes(r.id))||RIVALS);if(r)news(r.e+' '+r.n+': '+pick(r.say))}}
+function richList(){return S.rv.filter(x=>!S.acq.some(a=>a.id===x.id)).map(x=>{const r=gRV(x.id);return {id:x.id,n:r.n,e:r.e,col:r.col,st:r.st,w:x.w}}).concat([{id:'me',n:'You',e:'⭐',col:'#2E7D4F',st:LV[S.lv].n,w:netWorth()}]).sort((a,b)=>b.w-a.w)}
+function passCheck(){const me=netWorth();S.rv.forEach(x=>{if(!S.acq.some(a=>a.id===x.id)&&me>x.w&&!S.passed.includes(x.id)){S.passed.push(x.id);queue({k:'pass',rv:x.id});news('⭐ You passed '+gRV(x.id).n+' on the Rich List.')}})}
+function rvTaunt(){if(R()<.35){const r=pick(RVA().filter(r=>!S.passed.includes(r.id)));if(r)news(r.e+' '+r.n+': '+pick(r.say))}}
 
 /* ================= v2: house stories ================= */
 const STORIES=[
@@ -83,7 +83,7 @@ function event(){if(S.wk<3||R()>.17)return;const n=pick(unlockedNB()),sale=S.own
   [act?.8:0,()=>{S.owned.forEach(h=>{if(h.state==='reno'){h.left++;h.total++}});S.dev.forEach(d=>{if(d.state==='build')d.wk++});paper('Builders walk out','A city-wide strike stops work on building sites.','All your projects take 1 more week.','🦺')}],
   [.6,()=>{S.cm={m:1.15,until:S.wk+6};paper('Lumber prices soar','A mill fire sends timber and steel prices up.','New renovations and builds cost 15% more for 6 weeks.','🪵')}],
   [S.owned.length?.7:0,()=>{const h=pick(S.owned),c=r500(trueValue(h)*.006+1500);S.cash+=c;news('🎬 A film crew paid '+money(c)+' to shoot a scene at '+h.addr+'.')}],
-  [S.wk>20?.5:0,()=>{const x=pick(S.rv.filter(x=>x.w>gRV(x.id).w0*1.2)||[]);if(!x)return;const r=gRV(x.id);x.w*=.7;const nbs=unlockedNB().filter(n=>rvFits(r,n.id));for(let i=0;i<2;i++){const h=genHouse((pick(nbs)||n).id);h.ask=r500(value(h,1)*.74);h.mot=1;h.fire=r.id;S.market.push(h)}
+  [S.wk>20?.5:0,()=>{const x=pick(S.rv.filter(x=>x.w>gRV(x.id).w0*1.2&&!S.acq.some(a=>a.id===x.id)));if(!x)return;const r=gRV(x.id);x.w*=.7;const nbs=unlockedNB().filter(n=>rvFits(r,n.id));for(let i=0;i<2;i++){const h=genHouse((pick(nbs)||n).id);h.ask=r500(value(h,1)*.74);h.mot=1;h.fire=r.id;S.market.push(h)}
     paper(r.n+' in trouble','The '+r.st.toLowerCase()+' borrowed too much and must sell fast.','Two fire-sale houses are in the Market now.',r.e)}],
   [.8,rvTaunt]];
  let t=E.reduce((a,e)=>a+e[0],0)*R();for(const e of E){t-=e[0];if(t<=0){e[1]();return}}}
@@ -148,5 +148,5 @@ function exportSave(){try{return btoa(unescape(encodeURIComponent(JSON.stringify
 function importSave(code){try{const s=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));if(!s||!s.wk||!s.owned)throw 0;S=mig(s);save();return 1}catch(e){return 0}}
 
 /* ================= v2: migrate old saves ================= */
-function mig(s){s.v=2;s.rv=s.rv||rivalsInit();s.dev=s.dev||[];s.plots=s.plots||[];s.staff=s.staff||{};s.con=s.con||[];s.inf=s.inf||{};s.passed=s.passed||[];s.streak=s.streak||0;
+function mig(s){s.v=2;s.rv=s.rv||rivalsInit();s.dev=s.dev||[];s.plots=s.plots||[];s.staff=s.staff||{};s.con=s.con||[];s.inf=s.inf||{};s.passed=s.passed||[];s.acq=s.acq||[];s.trend=s.trend||{};s.amb=s.amb||{};s.streak=s.streak||0;
  s.stat=Object.assign({bought:0,sold:0,rented:0,inspect:0,auctions:0,finds:0,builds:0,built:0,con:0,steal:0,beat:0,renos:0},s.stat||{});delete s.goal;return s}

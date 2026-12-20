@@ -5,7 +5,7 @@ async def main():
         b=await p.chromium.launch();pg=await b.new_page(viewport={'width':390,'height':844});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.add_init_script("sessionStorage.setItem('ss_splash_seen','1')")
         # make a v1 save with old build
-        await pg.goto('file:///home/claude/flip/backups/v1.0-pre2.html');await pg.wait_for_timeout(400)
+        await pg.goto('file:///home/claude/flip/backups/v2.0.html');await pg.wait_for_timeout(400)
         await pg.evaluate("()=>{for(let i=0;i<30;i++){nextWeek()};const h=S.market[0];buy(h,h.ask,1);S.goal={k:'inspect',v:1,wk:1,done:0,rew:3000};save()}")
         v1=await pg.evaluate("JSON.parse(localStorage.getItem('flip1')).v")
         await pg.goto('file:///home/claude/flip/index.html');await pg.wait_for_timeout(500)

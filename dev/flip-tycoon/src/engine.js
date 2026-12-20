@@ -1,6 +1,6 @@
 /* ================= CURB APPEAL: data ================= */
 'use strict';
-const GAME_VER='2.0',SAVE='flip1';
+const GAME_VER='2.1',SAVE='flip1';
 const CUR={USD:{s:'$',r:1,m:0},EUR:{s:'€',r:.92,m:1},GBP:{s:'£',r:.79,m:1},AUD:{s:'A$',r:1.52,m:1}};
 const NB=[
  {id:'rust',n:'Rust Row',d:'Old worker cottages by the rail yard. Cheap, slow buyers.',ppsf:72,lab:.63,lux:.3,dem:.8,lv:1},
@@ -63,7 +63,7 @@ let uid=Date.now()%1e6;const nid=()=>++uid;
 /* ================= state ================= */
 let S=null;const UI={tab:'market',sheet:null,nb:'all'};
 function fresh(cur){return {v:2,ver:GAME_VER,cur:cur||'USD',wk:1,cash:60000,debt:0,mkt:Object.fromEntries(NB.map(n=>[n.id,1])),rate:.065,
- market:[],owned:[],crews:1,speed:0,rep:0,flips:0,profit:0,best:0,lv:0,log:[],stat:{bought:0,sold:0,rented:0,inspect:0,auctions:0},ach:{},news:[],mute:0,seen:0,started:0,rv:rivalsInit(),dev:[],plots:[],staff:{},con:[],inf:{},passed:[],streak:0,
+ market:[],owned:[],crews:1,speed:0,rep:0,flips:0,profit:0,best:0,lv:0,log:[],stat:{bought:0,sold:0,rented:0,inspect:0,auctions:0},ach:{},news:[],mute:0,seen:0,started:0,rv:rivalsInit(),dev:[],plots:[],staff:{},con:[],inf:{},passed:[],streak:0,acq:[],trend:{},amb:{},
  stat:{bought:0,sold:0,rented:0,inspect:0,auctions:0,finds:0,builds:0,built:0,con:0,steal:0,beat:0,renos:0}}}
 function save(){try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}}
 function load(){try{const s=JSON.parse(localStorage.getItem(SAVE));if(s&&(s.v===1||s.v===2))return mig(s)}catch(e){}return null}
@@ -121,9 +121,9 @@ function startReno(h){if(!h.plan||!Object.keys(h.plan).length)return toast('Pick
 const planCost=h=>Object.entries(h.plan||{}).reduce((a,[k,l])=>a+taskCost(h,k,l),0);
 function finishTask(h,t){if(t.l===0)h.c[t.k]=Math.max(h.c[t.k],ri(74,80));else{h.c[t.k]=t.l===2?100:ri(92,97);h.q[t.k]=Math.max(h.q[t.k],t.l);if(t.l===2)cprog('lux')}
  const is=h.iss.find(i=>i.c===t.k&&!i.fixed);if(is){is.fixed=1;if(!is.known){is.known=1;const base=gNB(h.nb).ppsf*h.sq,extra=r500(is.cost*base*.5);S.cash-=extra;h.spent+=extra;h.left+=is.wk;h.total+=is.wk;queue({k:'surprise',id:h.id,n:is.n,c:extra,wk:is.wk})}}}
-function renoTick(h){if(h.state!=='reno')return;h.left=Math.max(0,h.left-1);const sum=h.tasks.reduce((a,t)=>a+t.wk,0);let done=(h.total-h.left)/h.total*sum+1e-9;
+function renoTick(h){if(h.state!=='reno')return;crewRoll(h);h.left=Math.max(0,h.left-1);const sum=h.tasks.reduce((a,t)=>a+t.wk,0);let done=(h.total-h.left)/h.total*sum+1e-9;
  h.tasks.forEach(t=>{if(!t.done){done-=t.wk;if(done>=0){t.done=1;finishTask(h,t)}}});
- if(h.left<=0&&h.tasks.every(t=>t.done)){h.state='own';h.tasks=[];h.reveal=1;h.renoDone=1;const ab=archB();if(ab&&!h.archD){h.vb=(h.vb||0)+ab;h.archD=1}storyDone(h);S.stat.renos++;cprog('reno');queue({k:'reveal',id:h.id});findRoll(h)}}
+ if(h.left<=0&&h.tasks.every(t=>t.done)){h.state='own';h.lt=h.tasks.filter(t=>t.l>0).length;h.tasks=[];h.reveal=1;h.renoDone=1;const ab=archB();if(ab&&!h.archD){h.vb=(h.vb||0)+ab;h.archD=1}storyDone(h);designDone(h);S.stat.renos++;cprog('reno');queue({k:'reveal',id:h.id});findRoll(h)}}
 
 /* ================= selling & renting ================= */
 const agentFee=p=>r500(p*feeRate());
@@ -132,7 +132,7 @@ function offersTick(h){if(h.state!=='sale')return;const v=trueValue(h),n=gNB(h.n
  const p=clamp(.62*n.dem*S.mkt[h.nb]**.5+(1.05-ratio)*2.2+curb*.25+(h.staged?.12:0)-(S.rate-.05)*3+st('agent')*.06,0.03,.95),ib=1+infl(h.nb)[2];
  h.offers=(h.offers||[]).filter(o=>S.wk-o.wk<3);
  if(R()<p){const amt=r500(Math.min(h.price*1.04,v*(.9+R()*.14)*(h.staged?1.02:1)*ib,h.price*(.86+R()*.16)*ib));h.offers.push({id:nid(),who:pick(FIRST)+' '+pick(LAST),amt:Math.min(amt,r500(h.price*1.05)),wk:S.wk})}
- if(S.wk>5&&R()<.06){const c=S.rv.filter(x=>rvFits(gRV(x.id),h.nb)&&x.w>h.price*1.5);if(c.length){const x=pick(c),r=gRV(x.id);h.offers.push({id:nid(),who:r.e+' '+r.n,rv:r.id,amt:r500(Math.min(h.price*1.06,v*(.97+R()*.08))),wk:S.wk})}}}
+ if(S.wk>5&&R()<.06){const c=S.rv.filter(x=>!S.acq.some(a=>a.id===x.id)&&rvFits(gRV(x.id),h.nb)&&x.w>h.price*1.5);if(c.length){const x=pick(c),r=gRV(x.id);h.offers.push({id:nid(),who:r.e+' '+r.n,rv:r.id,amt:r500(Math.min(h.price*1.06,v*(.97+R()*.08))),wk:S.wk})}}}
 function sell(h,o){const fee=agentFee(o.amt),gross=o.amt-fee;S.cash+=gross;if(h.loan){S.debt-=h.loan;S.cash-=h.loan}
  const profit=o.amt-fee-h.paid-h.spent-(h.held||0);S.profit+=profit;S.flips++;S.stat.sold++;if(profit>S.best)S.best=profit;S.rep+=profit>0?2:-1;
  S.streak=profit>=0?S.streak+1:0;cprog('streak',S.streak);addInf(h.nb,1);if(o.rv){const x=rvState(o.rv);x.buys++;rvPin(x,h.nb)}
@@ -148,16 +148,16 @@ function unlist(h){h.state='own';h.offers=[];save()}
 
 /* ================= week ================= */
 function holding(h){return Math.round(trueValue(h)*.00035*holdMul())}
-function netWorth(){return S.cash-S.debt+S.owned.reduce((a,h)=>a+trueValue(h)*(h.state==='rent'?1:.95),0)+S.dev.reduce((a,d)=>a+devValue(d)*(d.state==='rent'?1:.95),0)}
+function netWorth(){return S.cash-S.debt+S.owned.reduce((a,h)=>a+trueValue(h)*(h.state==='rent'?1:.95),0)+S.dev.reduce((a,d)=>a+devValue(d)*(d.state==='rent'?1:.95),0)+S.acq.reduce((a,x)=>a+x.val,0)}
 function nextWeek(){S.wk++;
  // market drift: gentle cycles plus noise
  NB.forEach(n=>{const cyc=Math.sin((S.wk+n.lv*9)/26)*.004;S.mkt[n.id]=clamp(S.mkt[n.id]*(1+cyc+(R()-.5)*.012+.0008),.7,1.6)});
  if(R()<.04)S.rate=clamp(S.rate+(R()<.5?-.005:.0075),.03,.11);
  const int=Math.round(S.debt*eRate()/52);S.cash-=int+salaries();
- S.owned.forEach(h=>{if(h.state!=='rent'){const c=holding(h);S.cash-=c;h.held=(h.held||0)+c+(h.loan?Math.round(h.loan*eRate()/52):0)}renoTick(h);offersTick(h);rentTick(h);rumourTick(h)});
+ S.owned.forEach(h=>{if(h.state!=='rent'){const c=holding(h);S.cash-=c;h.held=(h.held||0)+c+(h.loan?Math.round(h.loan*eRate()/52):0)}renoTick(h);offersTick(h);rentTick(h);rumourTick(h);protestTick(h)});
  S.dev.forEach(devTick);rivalsTick();plotsTick();
  S.market.forEach(h=>{if(h.auc&&S.wk-h.list>=2){h.gone=1}});S.market=S.market.filter(h=>!h.gone);
- refill();event();levelCheck();conTick();passCheck();
+ S.cash+=acqIncome();refill();event();levelCheck();conTick();passCheck();trendTick();tipoffTick();dealsTick();ambCheck();
  if(S.cash<-20000&&S.wk%4===0)queue({k:'broke'});
  save();}
 function news(t){S.news.unshift({t,wk:S.wk});S.news=S.news.slice(0,30)}
