@@ -4,7 +4,7 @@
    It stops by itself whenever a window that needs you is open,
    or when the app is in the background.
    ===================================================================== */
-const SPD=[0,10000,4000,1500];               // milliseconds per game week
+const SPD=[0,20000,4000,1500];               // milliseconds per game week
 const tri=x=>`<path d="M${x} 3 L${x+8} 9 L${x} 15Z"/>`;
 const ICO=['<svg viewBox="0 0 18 18" width="16" height="16" fill="currentColor"><rect x="4" y="3" width="3.5" height="12" rx="1"/><rect x="10.5" y="3" width="3.5" height="12" rx="1"/></svg>',`<svg viewBox="0 0 18 18" width="16" height="16" fill="currentColor">${tri(5)}</svg>`,`<svg viewBox="0 0 22 18" width="20" height="16" fill="currentColor">${tri(2)+tri(11)}</svg>`,`<svg viewBox="0 0 30 18" width="26" height="16" fill="currentColor">${tri(1)+tri(10)+tri(19)}</svg>`];
 const SPD_LBL=['Paused','Normal','Fast','Very fast'];

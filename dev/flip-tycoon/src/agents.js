@@ -28,7 +28,7 @@ function agPlan(x,h){const s=agStyle(x.id),n=gNB(h.nb),P={};COMP.forEach(c=>{con
  else{if(v<75)P[c.k]=NOLUX.includes(c.k)||n.lux<1?1:(['kitchen','bath'].includes(c.k)?2:1)}});
  Object.keys(P).forEach(k=>{if(!planOK(h,k,P[k]))delete P[k]});return P}
 function agApply(h,P){const y={...h,c:{...h.c},q:{...h.q},iss:h.iss.map(i=>({...i}))};Object.entries(P).forEach(([k,l])=>{y.c[k]=l===0?Math.max(y.c[k],77):l===2?100:95;if(l)y.q[k]=Math.max(y.q[k],l);y.iss.forEach(i=>{if(i.c===k)i.fixed=1})});return y}
-function agEval(x,h,price){const P=agPlan(x,h),cost=Object.entries(P).reduce((a,[k,l])=>a+baseCost(h,k,l),0),after=value(agApply(h,P))*SKILL[gRV(x.id).tier],cl=closing(price),wks=Math.max(1,Math.ceil(Object.values(P).reduce((a,l)=>a+taskWk(l),0)));
+function agEval(x,h,price){const P=agPlan(x,h),cost=Object.entries(P).reduce((a,[k,l])=>a+baseCost(h,k,l),0),after=value(agApply(h,P))*SKILL[gRV(x.id).tier],cl=closing(price),wks=Math.max(1,Math.ceil(Object.values(P).reduce((a,l)=>a+taskWk(l),0)*sizeF(h)));
  const hold=after*.00035*(wks+4)+price*.6*(S.rate+.01)/52*(wks+4);const ret=agStyle(x.id)==='land'?after*.0052*.3:0;const pr=after*.95-price-cl-cost-hold+ret;return {P,cost,after,pr,roi:pr/(price+cost),wks}}
 const PCAP={1:450000,2:1300000,3:3200000,4:9000000,5:1e12};
 function agCanPay(x,price,cost){return x.cash+price*.65>=price+closing(price)+cost*1.05&&price<=Math.max(x.w,x.cash)*.75&&price<=PCAP[gRV(x.id).tier]}
@@ -38,7 +38,7 @@ function agTake(x,h,price,how){const cl=closing(price),e=agEval(x,h,price),need=
  x.cash+=loan-price-cl;x.debt+=loan;h.loan=loan;h.paid=price;h.spent=cl;h.st='buy';h.P=e.P;h.rc=e.cost;h.ow=x.id;h.bw=S.wk;delete h.rv;delete h.tip;
  x.props.push(h);x.buys++;if(how!==undefined)x.mb=(x.mb||0)+1;agLog(x,'Bought '+h.addr+' ('+gNB(h.nb).n+') for '+money(price)+(how?' '+how:''));return 1}
 function agStartReno(x,h){const c=Object.entries(h.P||{}).reduce((a,[k,l])=>a+baseCost(h,k,l),0);if(x.cash<c){const b=Math.min(c-x.cash+1000,Math.max(0,agValue(x)*.6-x.debt));x.cash+=b;x.debt+=b;h.loan=(h.loan||0)+b}
- if(x.cash<c)return;x.cash-=c;h.spent+=c;h.st='reno';h.left=Math.max(1,Math.ceil(Object.values(h.P||{}).reduce((a,l)=>a+taskWk(l),0)))}
+ if(x.cash<c)return;x.cash-=c;h.spent+=c;h.st='reno';h.left=Math.max(1,Math.ceil(Object.values(h.P||{}).reduce((a,l)=>a+taskWk(l),0)*sizeF(h)))}
 function agFinish(x,h){Object.entries(h.P||{}).forEach(([k,l])=>{h.c[k]=l===0?Math.max(h.c[k],ri(74,80)):l===2?100:ri(92,97);if(l)h.q[k]=Math.max(h.q[k],l)});
  h.iss.forEach(i=>{if(!i.fixed){i.fixed=1;const ex=r500(i.cost*gNB(h.nb).ppsf*h.sq*.5);x.cash-=ex;h.spent+=ex}});
  const s=agStyle(x.id),keep=s==='land'?.7:s==='lux'?.25:s==='tycoon'?.1:0;if(R()<keep){h.st='rent';h.rent=Math.round(trueValue(h)*.0052/4.33)}else{h.st='sale';h.price=r500(trueValue(h)*(1.01+R()*.04));h.ls=S.wk}}

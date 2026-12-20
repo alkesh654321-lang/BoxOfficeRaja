@@ -5,7 +5,7 @@ async def main():
         b=await p.chromium.launch();pg=await b.new_page(viewport={'width':390,'height':844},device_scale_factor=2,has_touch=True,is_mobile=True)
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
         await pg.add_init_script("sessionStorage.setItem('ss_splash_seen','1')")
-        await pg.goto('file:///home/claude/flip/index.html');await pg.evaluate("localStorage.clear()");await pg.reload();await pg.wait_for_timeout(700)
+        await pg.goto('file:///home/claude/flip/index.html');await pg.wait_for_timeout(900)
         await pg.screenshot(path='c0.png')
         await pg.locator('[data-a=close]').last.tap();await pg.wait_for_timeout(200)
         await pg.screenshot(path='c1.png')

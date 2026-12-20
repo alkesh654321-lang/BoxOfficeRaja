@@ -1,6 +1,6 @@
 /* ================= CURB APPEAL: data ================= */
 'use strict';
-const GAME_VER='2.8.2',SAVE='flip1';
+const GAME_VER='2.9',SAVE='flip1';
 const CUR={USD:{s:'$',r:1,m:0},EUR:{s:'€',r:.92,m:1},GBP:{s:'£',r:.79,m:1},AUD:{s:'A$',r:1.52,m:1}};
 const NB=[
  {id:'rust',n:'Rust Row',d:'Old worker cottages by the rail yard. Cheap, slow buyers.',ppsf:72,lab:.63,lux:.3,dem:.8,lv:1},
@@ -53,6 +53,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const gNB=id=>NB.find(n=>n.id===id),gST=id=>STYLE.find(s=>s.id===id),gC=k=>COMP.find(c=>c.k===k);
 const cu=()=>CUR[S.cur]||CUR.USD;
 function money(v,sh){const c=cu(),x=v*c.r,a=Math.abs(x),sg=x<0?'−':'';
+ if(sh!==false&&a>=1e9)return sg+c.s+(a/1e9).toFixed(a>=1e10?1:2).replace(/\.?0+$/,'')+'B';
+ if(sh===false&&a>=1e9)return sg+c.s+(a/1e9).toFixed(2).replace(/\.?0+$/,'')+' billion';
  if(sh!==false&&a>=1e6)return sg+c.s+(a/1e6).toFixed(a>=1e7?1:2).replace(/\.?0+$/,'')+'M';
  if(sh!==false&&a>=1e4)return sg+c.s+Math.round(a/1000)+'k';
  return sg+c.s+Math.round(a).toLocaleString('en-US')}
@@ -113,11 +115,12 @@ function buy(h,price,useLoan){const cl=closing(price),loan=useLoan?Math.min(maxL
 function taskCost(h,k,lvl){const c=gC(k),n=gNB(h.nb),mult=k==='bath'?h.baths*.7+.3:1,std=c.c*h.sq*n.lab*mult;
  const m=costMul();if(lvl===0)return r500(Math.max(300,std*.5*(100-h.c[k])/100)*m);if(lvl===1)return r500(std*m);return r500(std*2.6*m)}
 const taskWk=lvl=>[1,1.75,2.5][lvl];
+const sizeF=h=>clamp(Math.pow((h&&h.sq||1600)/1600,.75),.55,2.4);
 const crewsBusy=()=>S.owned.filter(h=>h.state==='reno').length+S.dev.filter(d=>d.state==='build').length;
 function planOK(h,k,lvl){if(lvl===0&&h.c[k]>=75)return 0;if(lvl>0&&h.q[k]>=lvl&&h.c[k]>=90)return 0;if(lvl===2&&NOLUX.includes(k))return 0;return 1}
 function startReno(h){if(!h.plan||!Object.keys(h.plan).length)return toast('Pick some work first.');if(crewsBusy()>=S.crews)return toast('All your crews are busy. Hire another crew in Company.');
  const cost=planCost(h);if(S.cash<cost)return toast('You need '+money(cost,false)+'.');
- S.cash-=cost;h.spent+=cost;h.tasks=Object.entries(h.plan).map(([k,l])=>({k,l,wk:taskWk(l)*(1-S.speed*.2)}));h.plan={};h.state='reno';h.left=Math.max(1,Math.ceil(h.tasks.reduce((a,t)=>a+t.wk,0)));h.total=h.left;sfx('tick');save()}
+ S.cash-=cost;h.spent+=cost;h.tasks=Object.entries(h.plan).map(([k,l])=>({k,l,wk:taskWk(l)*sizeF(h)*(1-S.speed*.2)}));h.plan={};h.state='reno';h.left=Math.max(1,Math.ceil(h.tasks.reduce((a,t)=>a+t.wk,0)));h.total=h.left;sfx('tick');save()}
 const planCost=h=>Object.entries(h.plan||{}).reduce((a,[k,l])=>a+taskCost(h,k,l),0);
 function finishTask(h,t){if(t.l===0)h.c[t.k]=Math.max(h.c[t.k],ri(74,80));else{h.c[t.k]=t.l===2?100:ri(92,97);h.q[t.k]=Math.max(h.q[t.k],t.l);if(t.l===2)cprog('lux')}
  const is=h.iss.find(i=>i.c===t.k&&!i.fixed);if(is){is.fixed=1;if(!is.known){is.known=1;const base=gNB(h.nb).ppsf*h.sq,extra=r500(is.cost*base*.5);S.cash-=extra;h.spent+=extra;h.left+=is.wk;h.total+=is.wk;queue({k:'surprise',id:h.id,n:is.n,c:extra,wk:is.wk})}}}
@@ -157,7 +160,7 @@ function nextWeek(){S.wk++;
  S.owned.forEach(h=>{if(h.state!=='rent'){const c=holding(h);S.cash-=c;h.held=(h.held||0)+c+(h.loan?Math.round(h.loan*eRate()/52):0)}renoTick(h);offersTick(h);rentTick(h);rumourTick(h);protestTick(h)});
  S.dev.forEach(devTick);rivalsTick();plotsTick();
  S.market.forEach(h=>{if(h.auc&&S.wk-h.list>=4){h.gone=1}});S.market=S.market.filter(h=>!h.gone);
- S.cash+=acqIncome();refill();event();levelCheck();conTick();passCheck();trendTick();tipoffTick();dealsTick();ambCheck();aiTick();v23Tick();lmkTick();
+ S.cash+=acqIncome();refill();event();levelCheck();conTick();passCheck();trendTick();tipoffTick();dealsTick();ambCheck();aiTick();v23Tick();lmkTick();lgTick();
  if(S.cash<-20000&&S.wk%4===0)queue({k:'broke'});
  save();}
 function news(t){S.news.unshift({t,wk:S.wk});S.news=S.news.slice(0,30)}
