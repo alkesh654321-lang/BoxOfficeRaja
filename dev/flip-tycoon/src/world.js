@@ -133,7 +133,7 @@ const STAFF=[
  {k:'insp',n:'Inspector',ic:'🔍',nm:'Walt Brennan',d:['Inspections cost half','Free inspections','Free inspections, and he guesses the seller\'s lowest price']},
  {k:'fore',n:'Site foreman',ic:'🦺',nm:'Lou Russo',d:['Work and builds cost 5% less','10% less','15% less']},
  {k:'arch',n:'Architect',ic:'📐',nm:'Imani Hart',d:['Finished work is worth 2% more','4% more','7% more']},
- {k:'mgr',n:'Property manager',ic:'🗝️',nm:'Pete Okonkwo',d:['Rent 8% higher','Rent 16% higher, repairs half price','Rent 25% higher, repairs half price']},
+ {k:'mgr',n:'Property manager',ic:'🗝️',nm:'Pete Okonkwo',d:['Rent 8% higher, collects 39 weeks of rent while you\'re away','Rent 16% higher, repairs half price, collects 52 weeks while away','Rent 25% higher, repairs half price, collects 78 weeks while away']},
  {k:'acct',n:'Accountant',ic:'🧮',nm:'Ruth Feldman',d:['Loan interest 0.5% lower','1% lower','1.5% lower, holding costs 30% lower']}];
 const SAL=[0,250,800,2500],SLV=[1,2,4];
 const st=k=>(S.staff&&S.staff[k])||0;
