@@ -1,5 +1,18 @@
 # Saffron Studio: saved progress
-Last saved: 19 December 2026. All three games are complete, tested and working.
+Last saved: 20 December 2026. All three games are complete, tested and working.
+
+## Where we are (read this first in a new chat)
+- **Resale King: art upgrade COMPLETE** (v2.4): 11 images plus two 2×2 face grids = 13 customer faces and 5 characters.
+- **Friday Release: art upgrade COMPLETE** (v2.5 to v2.7.1), plus the Cinemas profit-and-loss tab (v2.8).
+- **Bank Boss: the only game without an art upgrade.** Suggested next step: same method (icon, title screen, characters such as the board, CFO and RBI governor, big moments such as Results Day). Send the owner an image list with prompts first, then add images one by one.
+- How the art upgrades were done: the owner generates AI images from prompts I write (style words shared per game; 2×2 grids work well and I cut them). I compress to WebP, remove backgrounds where needed (`art/cutout.py`), and embed them as data URLs inside the single HTML file. I check every image for look-alikes of famous characters, real insignia and flags (they were fixed or replaced).
+- Every game file is ONE self-contained HTML file. Work on a copy, back up first, test with the Playwright scripts in each `tests/` folder, update the online copy, then build the APK through GitHub Actions.
+
+## Latest APKs (GitHub → Releases)
+- Friday Release 2.8: tag `build-24`
+- Bank Boss 2.3: tag `bank-build-3`
+- Resale King 2.4: tag `car-build-3`
+- Ready-to-play HTML copies: `dev/friday-release/FridayRelease-v2.8.html`, `dev/bank-boss/BankBoss-v2.3.html`, `dev/resale-king/ResaleKing-v2.4.html`
 
 Owner: Alkesh (non-coder, builds games with Claude). Preferences for every future chat:
 - Back up the old version before every change, so it can be undone.
@@ -156,9 +169,6 @@ Style for all: "warm colourful flat illustration in a modern Indian poster style
   - Children's film (`kid`) added in v2.6.1 as a single image. All 22 genres now have art.
 - Phase 3: Empire grid done in v2.7 (cinemas, Raja TV, Raja Play, theme park). The film school was added in v2.7.1. **The Friday Release art upgrade is COMPLETE.**
 - Stars keep their code-drawn faces, because there are hundreds of unique stars.
-
-## Next
-- The Bank Boss art upgrade (same method: icon, title screen, characters, moments), if the owner wants it.
 
 ## Ideas for later
 - Cloud save (owner said not now)
