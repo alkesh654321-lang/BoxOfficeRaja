@@ -1,29 +1,41 @@
 /* ================= v2: rivals ================= */
-const RIVALS=[
- {id:'twins',n:'The Okafor Twins',e:'🔨',col:'#D9722B',st:'Wreck hunters',d:'They buy the worst house on the street and fix it over a weekend.',nbs:['rust','maple','old'],w0:90000,cap:650000,g:.024,agg:.45,
+const RALL=[
+ {id:'twins',tier:1,n:'The Okafor Twins',e:'🔨',col:'#D9722B',st:'Wreck hunters',d:'They buy the worst house on the street and fix it over a weekend.',nbs:['rust','maple','old'],w0:90000,cap:650000,g:.024,agg:.45,
   say:['"Ha! Slow hands, slow money."','"We were going to buy that one anyway."','"Nice work. We\'ll do the next one faster."']},
- {id:'dana',n:'Dana Whitlock',e:'🏘️',col:'#2F7FB5',st:'Landlord queen',d:'She never sells. She buys family homes and rents them out forever.',nbs:['maple','old','lake'],w0:230000,cap:2200000,g:.017,agg:.5,
+ {id:'dana',tier:2,n:'Dana Whitlock',e:'🏘️',col:'#2F7FB5',st:'Landlord queen',d:'She never sells. She buys family homes and rents them out forever.',nbs:['maple','old','lake'],w0:230000,cap:2200000,g:.017,agg:.5,
   say:['"Flipping is a hobby. Rent is a business."','"Every house you sell, I would have kept."','"My tenants love me. Do yours?"']},
- {id:'sophie',n:'Sophie Lindqvist',e:'📐',col:'#7B52C1',st:'Design flipper',d:'An architect turned flipper. Her kitchens make buyers cry.',nbs:['old','lake','hill'],w0:420000,cap:4800000,g:.016,agg:.6,
+ {id:'sophie',tier:3,n:'Sophie Lindqvist',e:'📐',col:'#7B52C1',st:'Design flipper',d:'An architect turned flipper. Her kitchens make buyers cry.',nbs:['old','lake','hill'],w0:420000,cap:4800000,g:.016,agg:.6,
   say:['"Cute kitchen. Mine have marble."','"Good bones, bad taste. I\'ll take it."','"Design sells. Remember that."']},
- {id:'vic',n:'Victoria Vance',e:'💎',col:'#B8336A',st:'Luxury queen',d:'Only the best addresses. Only the best marble.',nbs:['lake','hill','ocean'],w0:1100000,cap:11000000,g:.014,agg:.7,
+ {id:'vic',tier:4,n:'Victoria Vance',e:'💎',col:'#B8336A',st:'Luxury queen',d:'Only the best addresses. Only the best marble.',nbs:['lake','hill','ocean'],w0:1100000,cap:11000000,g:.014,agg:.7,
   say:['"Darling, that street is beneath me."','"I don\'t bid. I win."','"Call me when you can afford the ocean."']},
- {id:'rick',n:'Big Rick Calloway',e:'🦈',col:'#33454F',st:'Ruthless tycoon',d:'Owns half the billboards in town. Hates losing more than anything.',nbs:null,w0:2600000,cap:26000000,g:.012,agg:.95,
+ {id:'rick',tier:5,n:'Big Rick Calloway',e:'🦈',col:'#33454F',st:'Ruthless tycoon',d:'Owns half the billboards in town. Hates losing more than anything.',nbs:null,w0:2600000,cap:26000000,g:.012,agg:.95,
   say:['"Don\'t waste my time, kid."','"This town has room for one tycoon."','"Enjoy it while it lasts."']}];
-const gRV=id=>RIVALS.find(r=>r.id===id),rvState=id=>S.rv.find(r=>r.id===id);
+RALL.push(
+ {id:'brenda',tier:1,n:'Brenda "Bulldozer" Hayes',e:'🚜',col:'#B8860B',st:'Demolition queen',d:'Knocks down anything old and builds boxes. Fast and loud.',nbs:['rust','maple','old'],w0:95000,cap:640000,g:.024,agg:.5,
+  say:['"Old houses? I flatten those."','"You fix, I bulldoze. I\'m faster."','"Nice porch. Shame if something happened to it."']},
+ {id:'ingrid',tier:2,n:'Ingrid Holm',e:'🌿',col:'#1F8A8A',st:'Eco renovator',d:'Solar roofs, heat pumps and smug smiles. Buyers love her.',nbs:['maple','old','lake'],w0:240000,cap:2100000,g:.017,agg:.5,
+  say:['"Is that a gas boiler? How quaint."','"Green homes sell faster, sweetie."','"I\'ll save the planet and steal your buyers."']},
+ {id:'marcus',tier:3,n:'Marcus "The Closer" Bell',e:'🎩',col:'#8D5A2B',st:'Auction king',d:'Never misses an auction. Never blinks.',nbs:null,w0:430000,cap:4700000,g:.016,agg:.75,auc:1.12,
+  say:['"See you at the auction."','"I can smell fear in a bidding room."','"Going once, going twice... mine."']},
+ {id:'cast',tier:4,n:'The Castellano Family',e:'🍷',col:'#7A1F2B',st:'Old money',d:'Three generations of property. They think the town is theirs.',nbs:['old','hill','ocean'],w0:1150000,cap:10500000,g:.014,agg:.7,
+  say:['"Our grandfather owned this street."','"New money is so... loud."','"We were here first. We\'ll be here last."']},
+ {id:'kenji',tier:5,n:'Kenji Mori',e:'🚀',col:'#3949AB',st:'Tech billionaire',d:'Sold an app, now buys skylines. Plays to win.',nbs:['lake','hill','ocean'],w0:2700000,cap:25000000,g:.012,agg:.95,
+  say:['"I optimise. You guess."','"My algorithm says you\'ll fold."','"Cute spreadsheet. I have a data centre."']});
+let RIVALS=RALL.slice(0,5);
+const gRV=id=>RALL.find(r=>r.id===id),rvState=id=>S.rv.find(r=>r.id===id);
 const rvFits=(r,nb)=>!r.nbs||r.nbs.includes(nb);
-function rivalsInit(){return RIVALS.map(r=>({id:r.id,w:r.w0,buys:0,pins:[]}))}
+function rivalsInit(){return [1,2,3,4,5].map(t=>pick(RALL.filter(r=>r.tier===t))).map(r=>({id:r.id,w:r.w0,buys:0,pins:[]}))}
 function rvPin(x,nb,b){x.pins.unshift({nb,s:ri(1,9999),b:b||0});x.pins=x.pins.slice(0,7)}
-function rivalsTick(){
+function rivalsTick(){if(RIVALS.length!==S.rv.length||RIVALS.some((r,i)=>!r||r.id!==S.rv[i].id))syncWorld();S.market.forEach(h=>{if(h.rv&&!rvState(h.rv))delete h.rv});
  S.rv.forEach(x=>{if(S.acq.some(a=>a.id===x.id))return;const r=gRV(x.id);x.w=Math.max(r.w0*.5,x.w+x.w*r.g*(1-x.w/r.cap)*(.4+R()*1.2));
   if(x.w>1.5e6&&R()<.02){const nb=pick(NB.filter(n=>rvFits(r,n.id)&&n.lv<=S.lv+2)||NB);if(nb){rvPin(x,nb.id,1);news(r.e+' '+r.n+' broke ground on a new building in '+nb.n+'.')}}});
  if(S.wk<4)return;
  S.market.forEach(h=>{if(h.auc||h.tip)return;
   if(h.rv){if(S.wk>h.rvWk&&R()<.5){const x=rvState(h.rv),r=gRV(h.rv);h.gone=1;x.buys++;rvPin(x,h.nb);news(r.e+' '+r.n+' bought '+h.addr+' for '+money(h.rvAmt)+'.');if(h.seen)queue({k:'lost',rv:r.id,addr:h.addr,amt:h.rvAmt})}}
-  else if(R()<.07){const c=RVA().filter(r=>rvFits(r,h.nb));if(c.length){const r=pick(c);h.rv=r.id;h.rvWk=S.wk;h.rvAmt=r500(Math.min(h.ask,sellerFloor(h)+h.ask*(.015+R()*.04)))}}});
+  else if(R()<rvInterest(h)){const c=RVA().filter(r=>rvFits(r,h.nb));if(c.length){const r=pickRival(c,h);h.rv=r.id;h.rvWk=S.wk;h.rvAmt=r500(Math.min(h.ask,sellerFloor(h)+h.ask*(.015+R()*.04)))}}});
  S.market=S.market.filter(h=>!h.gone)}
 function richList(){return S.rv.filter(x=>!S.acq.some(a=>a.id===x.id)).map(x=>{const r=gRV(x.id);return {id:x.id,n:r.n,e:r.e,col:r.col,st:r.st,w:x.w}}).concat([{id:'me',n:'You',e:'⭐',col:'#2E7D4F',st:LV[S.lv].n,w:netWorth()}]).sort((a,b)=>b.w-a.w)}
-function passCheck(){const me=netWorth();S.rv.forEach(x=>{if(!S.acq.some(a=>a.id===x.id)&&me>x.w&&!S.passed.includes(x.id)){S.passed.push(x.id);queue({k:'pass',rv:x.id});news('⭐ You passed '+gRV(x.id).n+' on the Rich List.')}})}
+function passCheck(){const me=netWorth();S.rv.forEach(x=>{if(!S.acq.some(a=>a.id===x.id)&&me>x.w&&!S.passed.includes(x.id)){S.passed.push(x.id);heatAdd(x.id,6);queue({k:'pass',rv:x.id});news('⭐ You passed '+gRV(x.id).n+' on the Rich List.')}})}
 function rvTaunt(){if(R()<.35){const r=pick(RVA().filter(r=>!S.passed.includes(r.id)));if(r)news(r.e+' '+r.n+': '+pick(r.say))}}
 
 /* ================= v2: house stories ================= */
@@ -68,7 +80,7 @@ function findRoll(h){let p=.17;if(h.story==='hoard')p=.75;else if(h.story==='cap
 const CELEB=['A famous TV chef','A pop star','A pro quarterback','A Hollywood director','A tennis champion','A best-selling novelist','A famous podcaster'];
 function paper(h,sub,eff,ic){news(ic+' '+h+'. '+eff);queue({k:'paper',h,sub,eff,ic})}
 const bump=(id,m)=>S.mkt[id]=clamp(S.mkt[id]*m,.7,1.6);
-function event(){if(S.wk<3||R()>.17)return;const n=pick(unlockedNB()),sale=S.owned.filter(h=>h.state==='sale'),act=S.owned.some(h=>h.state==='reno')||S.dev.some(d=>d.state==='build');
+function event(){if(S.wk<3||R()>.17*evBoost())return;const n=pick(unlockedNB()),sale=S.owned.filter(h=>h.state==='sale'),act=S.owned.some(h=>h.state==='reno')||S.dev.some(d=>d.state==='build');
  const E=[
   [3,()=>{bump(n.id,1.06);news('📈 A tech campus opens near '+n.n+'. Prices there jump 6%.')}],
   [2.4,()=>{bump(n.id,.95);news('📉 A highway plan worries '+n.n+' buyers. Prices dip 5%.')}],
@@ -145,8 +157,8 @@ function addInf(nb,v){const b=infl(nb);S.inf[nb]=(S.inf[nb]||0)+v;const a=infl(n
 
 /* ================= v2: save backup ================= */
 function exportSave(){try{return btoa(unescape(encodeURIComponent(JSON.stringify(S))))}catch(e){return ''}}
-function importSave(code){try{const s=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));if(!s||!s.wk||!s.owned)throw 0;S=mig(s);save();return 1}catch(e){return 0}}
+function importSave(code){try{const s=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));if(!s||!s.wk||!s.owned)throw 0;S=mig(s);syncWorld();save();return 1}catch(e){return 0}}
 
 /* ================= v2: migrate old saves ================= */
 function mig(s){s.v=2;s.rv=s.rv||rivalsInit();s.dev=s.dev||[];s.plots=s.plots||[];s.staff=s.staff||{};s.con=s.con||[];s.inf=s.inf||{};s.passed=s.passed||[];s.acq=s.acq||[];s.trend=s.trend||{};s.amb=s.amb||{};s.streak=s.streak||0;
- s.stat=Object.assign({bought:0,sold:0,rented:0,inspect:0,auctions:0,finds:0,builds:0,built:0,con:0,steal:0,beat:0,renos:0},s.stat||{});delete s.goal;return s}
+ s.stat=Object.assign({bought:0,sold:0,rented:0,inspect:0,auctions:0,finds:0,builds:0,built:0,con:0,steal:0,beat:0,renos:0},s.stat||{});delete s.goal;return aiInit(s)}

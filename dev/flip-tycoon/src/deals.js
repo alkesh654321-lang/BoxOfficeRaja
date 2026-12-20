@@ -24,7 +24,7 @@ function crewRoll(h){if(h.state!=='reno'||h.crewD||h.left<2||R()>.12)return;h.cr
 
 /* ================= v2.1: business opportunities ================= */
 const SELL_INV=['Granite Peak Capital','Harlow & Finch Partners','Silverline Property Trust','Ironwood Holdings'];
-function dealsTick(){if(S.wk<8||S.dealWk>S.wk-5||R()>.09)return;const D=[];
+function dealsTick(f){if(S.wk<8||(!f&&(S.dealWk>S.wk-5||R()>.09)))return;const D=[];
  if(S.lv>=3)D.push('mansion');
  const big=S.owned.length+S.dev.filter(d=>d.state!=='build').length;if(big>=4&&S.lv>=2)D.push('buyout');
  if(S.dev.some(d=>d.state==='plot'))D.push('plotbid');
