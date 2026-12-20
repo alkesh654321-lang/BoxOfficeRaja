@@ -20,8 +20,9 @@ function buyPlot(p,useLoan){const cl=closing(p.ask),loan=useLoan?Math.min(Math.r
  S.plots=S.plots.filter(x=>x!==p);S.dev.push(d);devOffer(d);news('📐 You bought a plot of land at '+p.addr+' for '+money(p.ask)+'.');sfx('cash');save();return d}
 const bArea=(d,t)=>Math.round(d.lot*gBT(t).far);
 const qlMul=(nb,ql)=>ql?1.05+.25*gNB(nb).lux:1;
-function bCost(d,t,ql){return r500(bArea(d,t)*gNB(d.nb).ppsf*gBT(t).cr*(ql?1.45:1)*costMul())}
-function bValue(d,t,ql,ab){t=t||d.t;ql=ql===undefined?d.ql:ql;ab=ab===undefined?(d.ab||0):ab;return bArea(d,t)*gNB(d.nb).ppsf*S.mkt[d.nb]*gBT(t).vm*qlMul(d.nb,ql)*(1+ab)}
+const busyMul=()=>1+.08*S.dev.filter(q=>q.state==='build').length;
+function bCost(d,t,ql){return r500(bArea(d,t)*gNB(d.nb).ppsf*gBT(t).cr*(ql?1.45:1)*costMul()*busyMul())}
+function bValue(d,t,ql,ab){t=t||d.t;ql=ql===undefined?d.ql:ql;ab=ab===undefined?(d.ab||0):ab;return bArea(d,t)*gNB(d.nb).ppsf*S.mkt[d.nb]*gBT(t).vm*qlMul(d.nb,ql)*(1+ab)*supMul(d.nb)}
 const landVal=d=>d.land*S.mkt[d.nb]/d.m0;
 function devValue(d){if(d.state==='plot')return landVal(d);if(d.state==='build')return landVal(d)+d.paid*.85;return bValue(d)}
 const bWeeks=t=>Math.max(2,Math.round(gBT(t).wk*(1-S.speed*.15)));

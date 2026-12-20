@@ -31,7 +31,7 @@ function rivalsTick(){if(RIVALS.length!==S.rv.length||RIVALS.some((r,i)=>!r||r.i
   if(x.w>1.5e6&&R()<.02){const nb=pick(NB.filter(n=>rvFits(r,n.id)&&n.lv<=S.lv+2)||NB);if(nb){rvPin(x,nb.id,1);news(r.e+' '+r.n+' broke ground on a new building in '+nb.n+'.')}}});
  if(S.wk<4)return;
  S.market.forEach(h=>{if(h.auc||h.tip)return;
-  if(h.rv){if(S.wk>h.rvWk&&R()<.5){const x=rvState(h.rv),r=gRV(h.rv);h.gone=1;x.buys++;rvPin(x,h.nb);news(r.e+' '+r.n+' bought '+h.addr+' for '+money(h.rvAmt)+'.');if(h.seen)queue({k:'lost',rv:r.id,addr:h.addr,amt:h.rvAmt})}}
+  if(h.rv){if(S.wk>h.rvWk&&R()<.5){const x=rvState(h.rv),r=gRV(h.rv);h.gone=1;x.buys++;rvPin(x,h.nb);news(r.e+' '+r.n+' bought '+h.addr+' for '+money(h.rvAmt)+'.');if(h.seen)queue({k:'lost',rv:r.id,addr:h.addr,amt:h.rvAmt,nb:h.nb})}}
   else if(R()<rvInterest(h)){const c=RVA().filter(r=>rvFits(r,h.nb));if(c.length){const r=pickRival(c,h);h.rv=r.id;h.rvWk=S.wk;h.rvAmt=r500(Math.min(h.ask,sellerFloor(h)+h.ask*(.015+R()*.04)))}}});
  S.market=S.market.filter(h=>!h.gone)}
 function richList(){return S.rv.filter(x=>!S.acq.some(a=>a.id===x.id)).map(x=>{const r=gRV(x.id);return {id:x.id,n:r.n,e:r.e,col:r.col,st:r.st,w:x.w}}).concat([{id:'me',n:'You',e:'⭐',col:'#2E7D4F',st:LV[S.lv].n,w:netWorth()}]).sort((a,b)=>b.w-a.w)}
@@ -89,7 +89,7 @@ function event(){if(S.wk<3||R()>.17*evBoost())return;const n=pick(unlockedNB()),
   [.7,()=>{NB.forEach(x=>bump(x.id,1.05));paper('Property boom!','Big bonuses and few listings send buyers into a frenzy.','Prices rise 5% everywhere.','🚀')}],
   [1.4,()=>{S.market.push(genHouse(n.id,{wreck:1}));news('🏚️ A storm-damaged house just hit the market in '+n.n+'. Bargain hunters, go!')}],
   [S.owned.some(h=>h.state!=='rent')?.8:0,()=>{const h=pick(S.owned.filter(h=>h.state!=='rent'));h.c.garden=Math.max(5,h.c.garden-20);news('⛈️ A storm wrecked the garden at '+h.addr+'.')}],
-  [1.3,()=>{const d=R()<.5?-.0025:.0025;S.rate=clamp(S.rate+d,.03,.11);news((d<0?'🏦 The central bank cuts rates':'🏦 The central bank raises rates')+'. Mortgages now '+(S.rate*100).toFixed(2)+'%.')}],
+  [1.3,()=>{const d=R()<(S.rate>.065?.65:.35)?-.0025:.0025;S.rate=clamp(S.rate+d,.035,.1);news((d<0?'🏦 The central bank cuts rates':'🏦 The central bank raises rates')+'. Mortgages now '+(S.rate*100).toFixed(2)+'%.')}],
   [sale.length?1.2:0,()=>{const h=pick(sale),who=pick(CELEB),amt=r500(h.price*1.12);h.offers.push({id:nid(),who:who+' ⭐',amt,wk:S.wk});paper(who+' wants your house','The star fell in love with '+h.addr+' at first sight.','An offer of '+money(amt)+' is waiting for you.','⭐')}],
   [sale.length?1:0,()=>{const h=pick(sale);for(let i=0;i<2;i++)h.offers.push({id:nid(),who:pick(FIRST)+' '+pick(LAST),amt:r500(h.price*(.97+R()*.06)),wk:S.wk});news('📱 Your listing at '+h.addr+' went viral. Two new offers!')}],
   [act?.8:0,()=>{S.owned.forEach(h=>{if(h.state==='reno'){h.left++;h.total++}});S.dev.forEach(d=>{if(d.state==='build')d.wk++});paper('Builders walk out','A city-wide strike stops work on building sites.','All your projects take 1 more week.','🦺')}],

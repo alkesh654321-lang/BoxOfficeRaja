@@ -1,6 +1,6 @@
 /* ================= CURB APPEAL: data ================= */
 'use strict';
-const GAME_VER='2.2.1',SAVE='flip1';
+const GAME_VER='2.3',SAVE='flip1';
 const CUR={USD:{s:'$',r:1,m:0},EUR:{s:'€',r:.92,m:1},GBP:{s:'£',r:.79,m:1},AUD:{s:'A$',r:1.52,m:1}};
 const NB=[
  {id:'rust',n:'Rust Row',d:'Old worker cottages by the rail yard. Cheap, slow buyers.',ppsf:72,lab:.63,lux:.3,dem:.8,lv:1},
@@ -98,7 +98,7 @@ const closing=p=>r500(p*.02);
 function canAfford(p){return S.cash>=p+closing(p)-maxLoan(p)}
 function maxLoan(p){return Math.round(p*(S.lv>=2?.75:.6))}
 /* haggling: seller's floor depends on motivation and how long it has been listed */
-function sellerFloor(h){const age=S.wk-h.list;return h.ask*(.97-.13*h.mot-.015*age)*(h.offended?1.04:1)*(h.prom?.93:1)*(h.pers==='stubborn'?1.03:1)}
+function sellerFloor(h){const age=S.wk-h.list;return h.ask*(.97-.13*h.mot-.015*age)*(h.offended?1.04:1)*(h.prom?.93:1)*(h.pers==='stubborn'?1.03:1)*(1-.02*legLv('trust'))}
 function offer(h,amt,useLoan){const fl=sellerFloor(h);
  if(h.rv&&amt>=fl&&amt<h.rvAmt){h.tries=(h.tries||0)+1;h.counter=r500(h.rvAmt+Math.max(500,h.ask*.01));h.rvC=1;return 'rival'}
  if(amt>=fl){buy(h,amt,useLoan);return 'yes'}
@@ -152,12 +152,12 @@ function netWorth(){return S.cash-S.debt+S.owned.reduce((a,h)=>a+trueValue(h)*(h
 function nextWeek(){S.wk++;
  // market drift: gentle cycles plus noise
  NB.forEach(n=>{const cyc=Math.sin((S.wk+n.lv*9)/26)*.004;S.mkt[n.id]=clamp(S.mkt[n.id]*(1+cyc+(R()-.5)*.012+.0008),.7,1.6)});
- if(R()<.04)S.rate=clamp(S.rate+(R()<.5?-.005:.0075),.03,.11);
+ if(R()<.04)S.rate=clamp(S.rate+(R()<(S.rate>.065?.68:.32)?-.005:.005),.035,.1);
  const int=Math.round(S.debt*eRate()/52);S.cash-=int+salaries();
  S.owned.forEach(h=>{if(h.state!=='rent'){const c=holding(h);S.cash-=c;h.held=(h.held||0)+c+(h.loan?Math.round(h.loan*eRate()/52):0)}renoTick(h);offersTick(h);rentTick(h);rumourTick(h);protestTick(h)});
  S.dev.forEach(devTick);rivalsTick();plotsTick();
  S.market.forEach(h=>{if(h.auc&&S.wk-h.list>=2){h.gone=1}});S.market=S.market.filter(h=>!h.gone);
- S.cash+=acqIncome();refill();event();levelCheck();conTick();passCheck();trendTick();tipoffTick();dealsTick();ambCheck();aiTick();
+ S.cash+=acqIncome();refill();event();levelCheck();conTick();passCheck();trendTick();tipoffTick();dealsTick();ambCheck();aiTick();v23Tick();
  if(S.cash<-20000&&S.wk%4===0)queue({k:'broke'});
  save();}
 function news(t){S.news.unshift({t,wk:S.wk});S.news=S.news.slice(0,30)}
@@ -177,6 +177,6 @@ const ACH=[['flip1','First flip','Sell your first house.',()=>S.flips>=1],['flip
  ['steal','Snatched it','Buy a house a rival wanted.',()=>S.stat.steal>=1],['rival1','Moving up','Pass a rival on the Rich List.',()=>S.passed.length>=1],['finds5','Treasure hunter','Make 5 lucky finds.',()=>S.stat.finds>=5],
  ['build1','Ground breaker','Finish your first building.',()=>S.stat.built>=1],['con10','Deal maker','Complete 10 contracts.',()=>S.stat.con>=10],['staff6','Dream team','Hire all six staff.',()=>STAFF.every(x=>st(x.k)>0)],
  ['street','Owns the street','Reach top influence in an area.',()=>NB.some(n=>(S.inf[n.id]||0)>=25)],['tower','Skyline','Finish a luxury tower.',()=>!!S.stat.tower],['rick','Shark bait','Pass the richest rival on the Rich List.',()=>S.passed.includes(S.rv[S.rv.length-1].id)],
- ['legend','Legend','Reach the top rank.',()=>S.lv>=6]];
+ ['legend','Legend','Reach the top rank.',()=>S.lv>=6],['duel3','Duellist','Win 3 duels against rivals.',()=>(S.stat.duels||0)>=3],['legacy','Legacy','Start over in a new city as a legend.',()=>(S.legacy||0)>=1]];
 function achCheck(){ACH.forEach(a=>{if(!S.ach[a[0]]&&a[3]()){S.ach[a[0]]=S.wk;toast('🏆 '+a[1]+': '+a[2])}})}
 let QUEUE=[];function queue(x){QUEUE.push(x)}

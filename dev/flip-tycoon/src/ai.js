@@ -34,7 +34,7 @@ function nemesis(){let best=null,b=4.9;RVA().forEach(r=>{const h=S.heat[r.id]||0
 function heatAdd(id,v){if(!id||!S.heat)return;S.heat[id]=(S.heat[id]||0)+v;const n=nemesis();if(n&&n!==S.nem){S.nem=n;const r=gRV(n);
  tell('nem',0,{av:r.e,col:r.col,who:r.n,role:'Rival · '+r.st,t:`You've crossed ${r.n.split(' ')[0]==='The'?'the '+r.n.split(' ').slice(1).join(' '):r.n.split(' ')[0]} one time too many. ${pick(['"This is personal now."','"I never forget a face. Or a lost deal."','"Watch your back, rookie."'])} From now on they will hunt where you hunt.`,ops:[['Bring it on','ok']],force:1})}}
 const heatLv=id=>{const h=(S.heat||{})[id]||0;return h>=12?'Sworn enemy':h>=5?'Nemesis':h>=2?'Annoyed':'Barely noticed you'};
-function rvInterest(h){if(S.war&&S.wk<S.war.until&&h.nb===S.war.nb)return .3;if(S.nem&&(h.seen||h.nb===favNB())&&RVA().some(r=>r.id===S.nem&&rvFits(r,h.nb)))return .14;return .07}
+function rvInterest(h){if(S.war&&S.wk<S.war.until&&h.nb===S.war.nb)return .3;if(S.nem&&(h.seen||h.nb===favNB())&&RVA().some(r=>r.id===S.nem&&rvFits(r,h.nb)))return .14;return S.hard?.1:.07}
 function pickRival(c,h){if(S.war&&S.wk<S.war.until&&h&&h.nb===S.war.nb){const w=c.find(r=>r.id===S.war.id);if(w)return w}const n=c.find(r=>r.id===S.nem);if(n&&R()<(h&&(h.seen||h.nb===favNB())?.65:.35))return n;return pick(c)}
 function nemTaunt(sheet){const r=gRV(S.nem);if(!r)return;const L=richList(),me=L.findIndex(x=>x.id==='me'),them=L.findIndex(x=>x.id===r.id),last=S.log[0],fav=favNB(),T=[];
  if(last&&S.wk-last.wk<=3)T.push(last.profit>0?`"Saw you sold ${last.addr} for ${money(last.sold)}. I'd have got more."`:`"Lost money on ${last.addr}? Ouch. Want lessons?"`);

@@ -9,7 +9,7 @@ for(let w=0;w<W;w++){
   if(h.state==='sale'){const o=(h.offers||[]).sort((a,b)=>b.amt-a.amt)[0];if(o&&o.amt>=Math.min(trueValue(h)*.93,h.price*.95))sell(h,o);else if(S.wk-h.listed>4&&h.price>trueValue(h)*.9){h.price=r500(h.price*.97);h.listed=S.wk}}});
  // buy
  if(S.owned.filter(h=>h.state!=='rent'&&h.state!=='sale').length<S.crews){const cands=S.market.filter(h=>!h.auc).map(h=>{const t=JSON.parse(JSON.stringify(h));smartPlan(t);const cost=planCost(t);Object.entries(t.plan).forEach(([k,l])=>{t.c[k]=l===0?77:l===2?100:95;if(l)t.q[k]=l});const fin=trueValue(t),buy=sellerFloor(h)*1.02;return {h,buy,score:(fin*.92-buy-cost)/(buy+cost),cost}}).filter(x=>x.score>.08&&S.cash+maxLoan(x.buy)>x.buy+closing(x.buy)+x.cost).sort((a,b)=>b.score-a.score);
-  if(cands[0]){const c=cands[0];offer(c.h,r500(c.buy),c.buy+closing(c.buy)+c.cost>S.cash)}}
+  if(!cands.length&&creditLeft()>100000&&S.cash<20000)borrow(Math.min(creditLeft()*.5,150000));if(cands[0]){const c=cands[0];offer(c.h,r500(c.buy),c.buy+closing(c.buy)+c.cost>S.cash)}}
  if(S.cash>CREWC[S.crews]*1.6&&CREWC[S.crews])hireCrew();
  // v2: staff
  ['agent','fore','insp','arch','acct'].forEach(k=>{const l=st(k);if(l<3&&S.lv>=Math.max(SLV[l],l+1)&&S.cash>SAL[l+1]*120)hire(k)});
@@ -18,14 +18,14 @@ for(let w=0;w<W;w++){
   else if((d.state==='done'||d.state==='rent')&&d.off&&d.off.amt>=devValue(d)*.97)sellDev(d)});
  if(S.lv>=2&&S.dev.length<Math.max(1,S.crews-1)){const p=S.plots.filter(p=>p.ask*1.3<S.cash).sort((a,b)=>b.ask-a.ask)[0];if(p)buyPlot(p,0)}
  if(S.debt>0&&S.cash>200000)loanPay(S.cash-150000);
- if(S.cash<0&&creditLeft()>-S.cash)borrow(-S.cash+5000);maxDebt=Math.max(maxDebt,S.debt);if(S.wk%25===0)lv.push('w'+S.wk+':c'+Math.round(S.cash/1000)+'k/d'+Math.round(S.debt/1000)+'k/o'+S.owned.map(h=>h.state[0]).join('')+'/v'+S.dev.map(d=>d.state[0]).join(''));QUEUE=[];nextWeek();QUEUE.filter(q=>q.k==='level');
+ if(S.cash<0&&creditLeft()>-S.cash)borrow(-S.cash+5000);maxDebt=Math.max(maxDebt,S.debt);if(S.wk%50===0)lv.push('w'+S.wk+':nw'+Math.round(netWorth()/1e5)/10+'M c'+Math.round(S.cash/1000)+'k d'+Math.round(S.debt/1000)+'k inc'+Math.round(weeklyIncome()/1000)+'k/wk top'+Math.round(richList()[0].w/1e6)+'M #'+(richList().findIndex(x=>x.id==='me')+1));QUEUE=[];nextWeek();QUEUE.forEach(q=>{if(q.arc==='duel'&&!S.duel){S.duel=q.duel;S.duel.until=S.wk+10}});QUEUE.filter(q=>q.k==='level');
  if(lv.filter(x=>typeof x==='number').length<S.lv)lv.push(S.wk)}
-return {wk:S.wk,lv:S.lv,lvAt:lv,flips:S.flips,profit:Math.round(S.profit),worth:Math.round(netWorth()),cash:Math.round(S.cash),debt:Math.round(S.debt),maxDebt:Math.round(maxDebt),crews:S.crews,rent:S.owned.filter(h=>h.state==='rent').length,best:Math.round(S.best),avg:Math.round(S.profit/Math.max(1,S.flips)),losses:S.log.filter(l=>l.profit<0).length,devs:S.stat.built,rank:richList().findIndex(x=>x.id==='me')+1,passed:S.passed.join(','),staff:JSON.stringify(S.staff),con:S.stat.con,finds:S.stat.finds,rivals:S.rv.map(x=>x.id+':'+Math.round(x.w/1000)+'k').join(' ')}}"""
+return {wk:S.wk,lv:S.lv,lvAt:lv,flips:S.flips,profit:Math.round(S.profit),worth:Math.round(netWorth()),cash:Math.round(S.cash),debt:Math.round(S.debt),maxDebt:Math.round(maxDebt),crews:S.crews,rent:S.owned.filter(h=>h.state==='rent').length,best:Math.round(S.best),avg:Math.round(S.profit/Math.max(1,S.flips)),losses:S.log.filter(l=>l.profit<0).length,devs:S.stat.built,rank:richList().findIndex(x=>x.id==='me')+1,passed:S.passed.join(','),staff:JSON.stringify(S.staff),con:S.stat.con,duels:S.stat.duels||0,gal:(S.gal||[]).length,finds:S.stat.finds,rate:+S.rate.toFixed(3),rivals:S.rv.map(x=>x.id+':'+Math.round(x.w/1000)+'k').join(' ')}}"""
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch();pg=await b.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.goto('file:///home/claude/flip/index.html');await pg.wait_for_timeout(300)
-        for run in range(3):
+        for run in range(4):
             r=await pg.evaluate(JS,WEEKS);print(r)
         print('errs',errs[:3]);await b.close()
 asyncio.run(main())
