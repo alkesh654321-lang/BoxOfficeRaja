@@ -1,6 +1,6 @@
 /* ================= CURB APPEAL: data ================= */
 'use strict';
-const GAME_VER='2.5',SAVE='flip1';
+const GAME_VER='2.6',SAVE='flip1';
 const CUR={USD:{s:'$',r:1,m:0},EUR:{s:'€',r:.92,m:1},GBP:{s:'£',r:.79,m:1},AUD:{s:'A$',r:1.52,m:1}};
 const NB=[
  {id:'rust',n:'Rust Row',d:'Old worker cottages by the rail yard. Cheap, slow buyers.',ppsf:72,lab:.63,lux:.3,dem:.8,lv:1},
@@ -123,15 +123,15 @@ function finishTask(h,t){if(t.l===0)h.c[t.k]=Math.max(h.c[t.k],ri(74,80));else{h
  const is=h.iss.find(i=>i.c===t.k&&!i.fixed);if(is){is.fixed=1;if(!is.known){is.known=1;const base=gNB(h.nb).ppsf*h.sq,extra=r500(is.cost*base*.5);S.cash-=extra;h.spent+=extra;h.left+=is.wk;h.total+=is.wk;queue({k:'surprise',id:h.id,n:is.n,c:extra,wk:is.wk})}}}
 function renoTick(h){if(h.state!=='reno')return;crewRoll(h);h.left=Math.max(0,h.left-1);const sum=h.tasks.reduce((a,t)=>a+t.wk,0);let done=(h.total-h.left)/h.total*sum+1e-9;
  h.tasks.forEach(t=>{if(!t.done){done-=t.wk;if(done>=0){t.done=1;finishTask(h,t)}}});
- if(h.left<=0&&h.tasks.every(t=>t.done)){h.state='own';h.lt=h.tasks.filter(t=>t.l>0).length;h.tasks=[];h.reveal=1;h.renoDone=1;const ab=archB();if(ab&&!h.archD){h.vb=(h.vb||0)+ab;h.archD=1}storyDone(h);designDone(h);S.stat.renos++;cprog('reno');queue({k:'reveal',id:h.id});findRoll(h)}}
+ if(h.left<=0&&h.tasks.every(t=>t.done)){h.state='own';h.lt=h.tasks.filter(t=>t.l>0).length;h.tasks=[];h.reveal=1;h.renoDone=1;const ab=archB();if(ab&&!h.archD){h.vb=(h.vb||0)+ab;h.archD=1}storyDone(h);designDone(h);revAdd(h.nb);S.stat.renos++;cprog('reno');queue({k:'reveal',id:h.id});findRoll(h)}}
 
 /* ================= selling & renting ================= */
 const agentFee=p=>r500(p*feeRate());
 function listForSale(h,price,stage){h.state='sale';h.price=r500(price);h.listed=S.wk;h.offers=[];if(stage&&!h.staged){const c=r500(value(h)*.008);if(S.cash<c){toast('Not enough cash to stage.')}else{S.cash-=c;h.spent+=c;h.staged=1}}save()}
 function offersTick(h){if(h.state!=='sale')return;const v=trueValue(h),n=gNB(h.nb),ratio=h.price/v,curb=(h.c.garden+h.c.paint)/200;
- const p=clamp(.62*n.dem*S.mkt[h.nb]**.5+(1.05-ratio)*2.2+curb*.25+(h.staged?.12:0)-(S.rate-.05)*3+st('agent')*.06-satur(h.nb),0.03,.95),ib=1+infl(h.nb)[2]+offMod(h.nb);
+ const p=clamp(.62*n.dem*S.mkt[h.nb]**.5+(1.05-ratio)*2.2+curb*.25+(h.staged?.12:0)-(S.rate-.05)*3+st('agent')*.06+.06*revLv(h.nb)-satur(h.nb),0.03,.95),ib=1+infl(h.nb)[2]+offMod(h.nb);
  h.offers=(h.offers||[]).filter(o=>S.wk-o.wk<3);
- if(R()<p){const amt=r500(Math.min(h.price*1.04,v*(.9+R()*.14)*(h.staged?1.02:1)*ib,h.price*(.86+R()*.16)*ib));h.offers.push({id:nid(),who:pick(FIRST)+' '+pick(LAST),amt:Math.min(amt,r500(h.price*1.05)),wk:S.wk})}
+ buyersVisit(h,p,v,ib);
  if(S.wk>5&&R()<.06){const c=S.rv.filter(x=>!S.acq.some(a=>a.id===x.id)&&rvFits(gRV(x.id),h.nb)&&x.w>h.price*1.5);if(c.length){const x=pick(c),r=gRV(x.id);h.offers.push({id:nid(),who:r.e+' '+r.n,rv:r.id,amt:r500(Math.min(h.price*1.06,v*(.97+R()*.08))),wk:S.wk})}}}
 function sell(h,o){const fee=o.nofee?0:agentFee(o.amt),gross=o.amt-fee;S.cash+=gross;if(h.loan){S.debt-=h.loan;S.cash-=h.loan}
  const profit=o.amt-fee-h.paid-h.spent-(h.held||0);S.profit+=profit;S.flips++;S.stat.sold++;if(profit>S.best)S.best=profit;S.rep+=profit>0?2:-1;
