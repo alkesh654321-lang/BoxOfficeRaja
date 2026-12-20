@@ -170,6 +170,16 @@ Style for all: "warm colourful flat illustration in a modern Indian poster style
 - Phase 3: Empire grid done in v2.7 (cinemas, Raja TV, Raja Play, theme park). The film school was added in v2.7.1. **The Friday Release art upgrade is COMPLETE.**
 - Stars keep their code-drawn faces, because there are hundreds of unique stars.
 
+## 4. House flipping tycoon (NEW, v1.0, working title, for US/EU/AU players)
+Sources: `dev/flip-tycoon/src` (head.html, engine.js, art.js, ui.js). Build with `sh build.sh`; it adds the Saffron splash from `studio/splash-template.html`. Save key `flip1`.
+- Loop: buy a run-down house (inspect, haggle, or bid at auction), plan the renovation for 9 parts (repair, remodel or luxury), crews work week by week (hidden problems can surprise you), then the before/after reveal slider, then sell (offers, staging) or rent out.
+- 6 areas: Rust Row, Maple Heights, Old Town, Lakeside, Hillcrest, Ocean Drive. Luxury only pays in rich areas (`lux` factor). Renovation costs scale with area (`lab`).
+- 6 ranks unlock areas. Crews (`CREWC`), faster tools, bank loans at purchase plus a credit line against your houses (`creditLeft`, `borrow`). Events, goals, achievements. Currency choice: USD, EUR, GBP, AUD (m² for the non-USD ones).
+- House pictures are drawn in code (`art.js` `houseSVG`), condition-aware (tarp roof, boarded windows, weeds, cracks; pools and solar panels for luxury).
+- Economy check (`tests/econ.py`): smart plans give about 20–30% ROI per flip. Bot (`tests/bot.py`): rank 1 around week 25, rank 2 around week 60.
+- NAME NOT CHOSEN: "Flip Street" is taken ("Flip Street Empire" exists), so offer the owner new names.
+- Next: name choice, AI art (title screen, icon, characters), APK project (copy car-android), later an iOS build.
+
 ## Ideas for later
 - Cloud save (owner said not now)
 - Hindi language option
