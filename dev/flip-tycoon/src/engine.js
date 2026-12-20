@@ -1,6 +1,6 @@
 /* ================= CURB APPEAL: data ================= */
 'use strict';
-const GAME_VER='2.9.3',SAVE='flip1';
+const GAME_VER='3.0',SAVE='flip1';
 const CUR={USD:{s:'$',r:1,m:0},EUR:{s:'€',r:.92,m:1},GBP:{s:'£',r:.79,m:1},AUD:{s:'A$',r:1.52,m:1}};
 const NB=[
  {id:'rust',n:'Rust Row',d:'Old worker cottages by the rail yard. Cheap, slow buyers.',ppsf:72,lab:.63,lux:.3,dem:.8,lv:1},
@@ -151,7 +151,7 @@ function unlist(h){h.state='own';h.offers=[];save()}
 
 /* ================= week ================= */
 function holding(h){return Math.round(trueValue(h)*.00035*holdMul())}
-function netWorth(){return S.cash-S.debt+S.owned.reduce((a,h)=>a+trueValue(h)*(h.state==='rent'?1:.95),0)+S.dev.reduce((a,d)=>a+devValue(d)*(d.state==='rent'?1:.95),0)+S.acq.reduce((a,x)=>a+x.val,0)+lmkVal()}
+function netWorth(){return S.cash-S.debt+S.owned.reduce((a,h)=>a+trueValue(h)*(h.state==='rent'?1:.95),0)+S.dev.reduce((a,d)=>a+devValue(d)*(d.state==='rent'?1:.95),0)+S.acq.reduce((a,x)=>a+x.val,0)+lmkVal()+(typeof sigVal==='function'?sigVal():0)}
 function nextWeek(){S.wk++;
  // market drift: gentle cycles plus noise
  NB.forEach(n=>{const cyc=Math.sin((S.wk+n.lv*9)/26)*.004;S.mkt[n.id]=clamp(S.mkt[n.id]*(1+cyc+(R()-.5)*.012+.0008),.7,1.6)});
@@ -160,7 +160,7 @@ function nextWeek(){S.wk++;
  S.owned.forEach(h=>{if(h.state!=='rent'){const c=holding(h);S.cash-=c;h.held=(h.held||0)+c+(h.loan?Math.round(h.loan*eRate()/52):0)}renoTick(h);offersTick(h);rentTick(h);rumourTick(h);protestTick(h)});
  S.dev.forEach(devTick);rivalsTick();plotsTick();
  S.market.forEach(h=>{if(h.auc&&S.wk-h.list>=4){h.gone=1}});S.market=S.market.filter(h=>!h.gone);
- S.cash+=acqIncome();refill();event();levelCheck();conTick();passCheck();trendTick();tipoffTick();dealsTick();ambCheck();aiTick();v23Tick();lmkTick();lgTick();
+ S.cash+=acqIncome();refill();event();levelCheck();conTick();passCheck();trendTick();tipoffTick();dealsTick();ambCheck();aiTick();v23Tick();lmkTick();lgTick();sgTick();msCheck();
  if(S.cash<-20000&&S.wk%4===0)queue({k:'broke'});
  save();}
 function news(t){S.news.unshift({t,wk:S.wk});S.news=S.news.slice(0,30)}

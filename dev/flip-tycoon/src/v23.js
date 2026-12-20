@@ -84,11 +84,11 @@ function dramaTick(){
  const h=S.owned.find(q=>q.state!=='rent'&&!q.hist);if(h&&R()<.012){h.hist=1;h.vb=(h.vb||0)+.15;paper('Hidden gem on '+h.addr.replace(/^\d+ /,''),'Records show '+h.addr+' was designed by a celebrated architect. It joins the historic register.','Your house there is now worth 15% more.','🏛️')}}
 function dramaAct(s,v){
  if(s.arc==='her'){const d=S.dev.find(q=>q.id===s.id);if(!d)return;
-  if(v==='rep'){d.wk+=3;const g=r500(d.cost*.03);S.cash+=g;addInf(d.nb,5);paper('Lost village found under building site','Archaeologists thank the developer who stopped work to report it.','You got a '+money(g)+' heritage grant. Work resumes 3 weeks later.','🏺')}
+  if(v==='rep'){S.stat.herRep=(S.stat.herRep||0)+1;d.wk+=3;const g=r500(d.cost*.03);S.cash+=g;addInf(d.nb,5);paper('Lost village found under building site','Archaeologists thank the developer who stopped work to report it.','You got a '+money(g)+' heritage grant. Work resumes 3 weeks later.','🏺')}
   else if(R()<.35){const f=r500(d.cost*.08);S.cash-=f;S.inf[d.nb]=Math.max(0,(S.inf[d.nb]||0)-5);paper('Developer bulldozed history','Inspectors found ancient ruins destroyed at '+d.addr+'.','You were fined '+money(f)+' and your name in '+gNB(d.nb).n+' took a hit.','🚨')}else news('🤫 Work carried on at '+d.addr+'. Nobody noticed.')}
  if(s.arc==='sab'){const r=gRV(S.nem),x=S.nem&&rvState(S.nem);if(v==='yes'&&x){if(S.cash<s.c)return toast('Not enough cash.');S.cash-=s.c;x.w*=.9;heatAdd(S.nem,4);
   if(R()<.3){S.cash-=s.c;unlockedNB().forEach(n=>S.inf[n.id]=Math.max(0,(S.inf[n.id]||0)-3));paper('Sabotage scandal!','A man in a grey coat talked. Your name is in every paper.','You paid a '+money(s.c)+' fine and lost standing in every area.','🕶️')}else news('🕶️ '+r.n+'\'s latest project hit mysterious delays.')}
-  else if(v==='no'){const f=favNB();if(f)addInf(f,1);news('😇 You sent Mr. Gray away.')}}}
+  else if(v==='no'){S.stat.sabNo=(S.stat.sabNo||0)+1;const f=favNB();if(f)addInf(f,1);news('😇 You sent Mr. Gray away.')}}}
 
 /* ---------- weekly tick, clicks ---------- */
 function v23Tick(){duelOffer();duelTick();dramaTick()}

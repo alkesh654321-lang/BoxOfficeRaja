@@ -21,4 +21,4 @@ function bannerNext(){const el=$('bn');if(!el)return;if(!BQ.length){bOn=null;el.
  if(bOn.k==='goal'||bOn.k==='infl')confetti(30);clearTimeout(bT);bT=setTimeout(()=>{el.classList.remove('on');setTimeout(bannerNext,300)},BQ.length?2600:4200)}
 function bannerTap(){if(!bOn)return;const x=bOn;clearTimeout(bT);$('bn').classList.remove('on');bOn=null;BQ=[];
  if(x.k==='tip')openSheet({k:'tip',id:x.id});else if(x.k==='lmk')openSheet({k:'lmk',lk:x.lk,ann:1});else if(x.k==='lost'){UI.tab='market';render()}else if(x.k==='story'&&x.msg){openSheet({k:'rival',id:(RIVALS.find(r=>r.n===x.who)||{}).id||S.nem})}else openSheet(x)}
-(function(){const d=document.createElement('button');d.id='bn';d.type='button';d.setAttribute('aria-live','polite');d.addEventListener('click',bannerTap);document.body.appendChild(d)})();
+(function(){const d=document.createElement('button');d.id='bn';d.type='button';d.setAttribute('aria-live','polite');d.addEventListener('click',()=>bannerTap());document.body.appendChild(d)})();

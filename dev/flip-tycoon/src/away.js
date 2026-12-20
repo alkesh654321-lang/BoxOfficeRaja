@@ -15,9 +15,9 @@ function awayCatchUp(){if(!S||!S.ts)return;const sec=(Date.now()-S.ts)/1000;if(s
   S.dev.filter(d=>d.state==='build').forEach(d=>{const p0=d.prog;let n=0;while(d.state==='build'&&n<W){const was=d.prog;buildTick(d);n++;if(d.state==='build'&&d.prog===was)break}
    const T=gBT(d.t);R0.push(d.state!=='build'?{ic:'🎉',t:'Your '+T.n.toLowerCase()+' at '+d.addr+' is finished!',s:'Worth about '+money(devValue(d))+'.',ok:1}:d.pause?{ic:'⏸️',t:T.n+' at '+d.addr+': paused for cash',s:'Progress '+Math.round(p0/d.wk*100)+'% → '+Math.round(d.prog/d.wk*100)+'%. Add cash to restart.'}:{ic:'🏗️',t:T.n+' at '+d.addr,s:Math.round(p0/d.wk*100)+'% → '+Math.round(d.prog/d.wk*100)+'% · '+rt(d.wk-d.prog)+' to go'})})
   const cap=rentCap(),rw=Math.min(W,cap),rh=S.owned.filter(h=>h.state==='rent'),rd=S.dev.filter(d=>d.state==='rent'),rl=S.lmk||[];let got=0;
-  rh.forEach(h=>{const a=h.rent*rw;got+=a;h.earned=(h.earned||0)+a});rd.forEach(d=>{const a=devInc(d)*rw;got+=a;d.earned=(d.earned||0)+a});rl.forEach(x=>{const a=lmkInc(x)*rw;got+=a;x.earned=(x.earned||0)+a});
+  rh.forEach(h=>{const a=h.rent*rw;got+=a;h.earned=(h.earned||0)+a});rd.forEach(d=>{const a=devInc(d)*rw;got+=a;d.earned=(d.earned||0)+a});rl.forEach(x=>{const a=lmkInc(x)*rw;got+=a;x.earned=(x.earned||0)+a});SIG.forEach(g=>{if(sgDone(g.k)){const a=sgInc(g)*rw;got+=a;sgS(g.k).earned=(sgS(g.k).earned||0)+a}});
   if(got>0){got=Math.round(got);S.cash+=got;const n=rh.length+rd.length+rl.length;R0.unshift({ic:'💰',t:'Rent collected: '+money(got,false),s:wkT(rw)+' of rent from '+n+' propert'+(n>1?'ies':'y')+(W>cap?'. That\'s the most you can collect while away'+(st('mgr')<3?'. A better property manager raises the limit.':'.'):'.'),ok:1})}
- }catch(e){console.error(e);reportErr(e)}S.offline=0;S.ts=Date.now();save();
+ }catch(e){console.error(e);reportErr(e)}S.offline=0;S.ts=Date.now();sgCheck();save();
  if(R0.length){queue({k:'away',mins:Math.round(sec/60),items:R0});const i=QUEUE.findIndex(q=>q.k==='away');if(i>0)QUEUE.unshift(QUEUE.splice(i,1)[0])}}
 const rentCap=()=>[26,39,52,78][st('mgr')];
 function awayTxt(m){if(m<60)return m+' minute'+(m!==1?'s':'');if(m<1440){const h=Math.round(m/6)/10;return h+' hour'+(h!==1?'s':'')}const d=Math.round(m/144)/10;return d+' day'+(d!==1?'s':'')}

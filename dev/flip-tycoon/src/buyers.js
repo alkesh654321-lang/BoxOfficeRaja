@@ -58,7 +58,7 @@ function counter(h,o,pct){const b=o.b;if(!b)return;const target=pct==='ask'?h.pr
  if(target<=b.max){o.amt=target;o.ok=1;o.say=pick(['"Deal. Let\'s do it."','"Okay, you\'ve got yourself a buyer!"','"Fine, fine. We\'ll make it work."']);sfx('cash');return}
  b.pat--;if(b.pat<0||target>b.max*1.08){h.offers=h.offers.filter(x=>x!==o);toast('🚪 '+o.who+' walked away. '+(b.k==='fam'?'"We just can\'t stretch that far."':'"Too rich for me."'));sfx('thud');return}
  o.amt=r500(Math.min(b.max,(o.amt+b.max)/2+(b.max-o.amt)*.3));if(o.amt>=b.max)o.amt=b.max;o.say=o.amt>=b.max?'"'+money(o.amt,false)+' is our absolute limit."':'"We could go to '+money(o.amt,false)+'. Any more is hard."';sfx('tick')}
-function bestFinal(h){if(h.bf===S.wk)return;h.bf=S.wk;let drop=0;h.offers.forEach(o=>{if(!o.b)return;if(o.b.max<h.price*.94&&R()<.35){o.gone=1;drop++;return}o.amt=r500(o.amt+(o.b.max-o.amt)*(.5+R()*.5));o.say='"Best and final: '+money(o.amt,false)+'."';o.bf=1});
+function bestFinal(h){if(h.bf===S.wk)return;h.bf=S.wk;S.stat.bf=(S.stat.bf||0)+1;let drop=0;h.offers.forEach(o=>{if(!o.b)return;if(o.b.max<h.price*.94&&R()<.35){o.gone=1;drop++;return}o.amt=r500(o.amt+(o.b.max-o.amt)*(.5+R()*.5));o.say='"Best and final: '+money(o.amt,false)+'."';o.bf=1});
  h.offers=h.offers.filter(o=>!o.gone);toast('📣 Best and final offers are in'+(drop?'. '+drop+' buyer'+(drop>1?'s':'')+' dropped out.':'!'));sfx('fanfare')}
 
 /* offers view */

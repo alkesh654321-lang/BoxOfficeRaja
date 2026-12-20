@@ -14,7 +14,7 @@ const CLK={on:0,t:0,last:0,acc:0};
 const clkBlocked=()=>!S||!!UI.sheet||document.hidden||!!document.getElementById('ss-splash');
 function advanceWeek(){try{nextWeek()}catch(err){console.error(err);reportErr(err);try{save()}catch(_){}}render();if(UI.sheet&&QUEUE.length)UI.sheet=null;renderSheet();nextQueue();sfx('tick');weekFlash()}
 function setSpeed(n){CLK.on=n;S.tspd=n;if(n)S.lastSpd=n;CLK.acc=0;CLK.last=performance.now();save();clkPaint()}
-function clkPaint(){document.querySelectorAll('[data-a=spd]').forEach(b=>b.classList.toggle('on',+b.dataset.v===CLK.on));const bar=$('wkbar');if(bar)bar.style.width=(CLK.on?Math.min(100,CLK.acc/SPD[CLK.on]*100):0)+'%';
+function clkPaint(){if(S&&S.sig){const n=QUEUE.length;sgCheck();if(QUEUE.length>n&&!UI.sheet)nextQueue()}document.querySelectorAll('[data-a=spd]').forEach(b=>b.classList.toggle('on',+b.dataset.v===CLK.on));const bar=$('wkbar');if(bar)bar.style.width=(CLK.on?Math.min(100,CLK.acc/SPD[CLK.on]*100):0)+'%';
  const st=$('clkst');if(st)st.textContent=!CLK.on?'Paused · tap play to start':clkBlocked()?'Waiting for your decision':''}
 function clkLoop(now){const dt=Math.min(500,now-(CLK.last||now));CLK.last=now;
  if(CLK.on&&!clkBlocked()){CLK.acc+=dt;if(CLK.acc>=SPD[CLK.on]){CLK.acc=0;advanceWeek()}}

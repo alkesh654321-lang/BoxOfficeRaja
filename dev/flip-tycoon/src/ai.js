@@ -63,7 +63,7 @@ const _rentOut=rentOut;rentOut=function(h){_rentOut(h);S.prof.nb[h.nb]=(S.prof.n
 const _designDone=designDone;designDone=function(h){_designDone(h);const g=S.gent[h.nb]||0;if(g<.15){S.gent[h.nb]=g+.004;bump(h.nb,1.004);if(Math.floor((g+.004)/.04)>Math.floor(g/.04))paper('Your work is changing '+gNB(h.nb).n,'Renovated homes are lifting the whole street. Cafes are moving in.','Prices in '+gNB(h.nb).n+' are up '+Math.round((g+.004)*100)+'% thanks to you.','☕')}};
 const _startReno2=startReno;startReno=function(h){_startReno2(h);if(h.state==='reno'&&S.danny&&h.left>1&&R()<.4){h.left--;h.total--;news('🧰 '+S.cast.handy.split(' ')[0]+' found a shortcut. '+h.addr+' will finish a week early.')}};
 let satur=nb=>Math.max(0,S.owned.filter(h=>h.nb===nb&&h.state==='sale').length-1)*.08;
-const offMod=nb=>(S.bad&&S.bad.nb===nb&&S.wk<S.bad.until?-.04:0)+(S.rum&&S.wk<S.rum?-.05:0);
+const offMod=nb=>(nb==='hill'&&S.sig&&S.sig.golf&&S.sig.golf.st==='done'?.05:0)+(S.bad&&S.bad.nb===nb&&S.wk<S.bad.until?-.04:0)+(S.rum&&S.wk<S.rum?-.05:0);
 
 /* ---------- story engine ---------- */
 function tell(arc,step,o){if(!o.force&&S.storyWk>=S.wk)return 0;S.storyWk=S.wk;if(S.arcs[arc]&&typeof S.arcs[arc]==='object')S.arcs[arc].step=step;queue(Object.assign({k:'story',arc,step},o));return 1}
@@ -175,4 +175,4 @@ function promTag(h){if(!h.promUntil)return '';return promOn(h)?`<span class="tag
 function vProm(h){if(!h.promUntil)return '';const who=esc((h.seller||'the seller').split(' ')[0]),done=20-promLeft(h);
  if(!promOn(h))return `<div class="note good">✅ <b>Promise kept.</b> You looked after ${who}'s home for 20 weeks. You're free to sell it whenever you like.</div>`;
  return `<div class="card prom"><div class="row"><b style="flex:1">🤝 Your promise to ${who}</b><small class="sub">week ${done} of 20</small></div><div class="bar"><i style="width:${done/20*100}%;background:var(--tape)"></i></div><p class="sub">Keep it as a family home (renting is fine). <b>${wkT(promLeft(h))} left</b> ${rtc(promLeft(h))}, until week ${h.promUntil}. Selling before then breaks the promise, and the newspaper will hear about it.</p></div>`}
-function promTick(){S.owned.forEach(h=>{if(h.promUntil&&!h.promOk&&S.wk>=h.promUntil){h.promOk=1;addInf(h.nb,2);paper('Promise kept','You kept '+(h.seller||'the seller').split(' ')[0]+'\'s home as a family home for 20 weeks.','Your name in '+gNB(h.nb).n+' grows. You can sell '+h.addr+' any time now.','🤝')}})}
+function promTick(){S.owned.forEach(h=>{if(h.promUntil&&!h.promOk&&S.wk>=h.promUntil){h.promOk=1;S.stat.promKept=(S.stat.promKept||0)+1;addInf(h.nb,2);paper('Promise kept','You kept '+(h.seller||'the seller').split(' ')[0]+'\'s home as a family home for 20 weeks.','Your name in '+gNB(h.nb).n+' grows. You can sell '+h.addr+' any time now.','🤝')}})}
