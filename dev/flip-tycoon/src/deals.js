@@ -84,9 +84,9 @@ function vAmb(){const n=AMB.filter(a=>S.amb[a.k]).length;return `<div class="car
 function shAmb(s){const a=AMB.find(x=>x.k===s.a);return `<div class="center"><div style="font-size:64px">${a.ic}</div><small class="sub">Ambition complete</small><h2>${a.n}</h2><p class="sub">${a.d}</p>${a.rew?`<div class="big pos">+${money(a.rew,false)}</div>`:'<p><b>You built a billion-dollar empire. Legend.</b></p>'}</div><button class="btn go" data-a="close">Onwards</button>`}
 
 /* ================= v2.1: dashboard ================= */
-function weeklyIncome(){return S.owned.filter(h=>h.state==='rent').reduce((a,h)=>a+h.rent,0)+S.dev.filter(d=>d.state==='rent').reduce((a,d)=>a+devInc(d),0)+acqIncome()}
-function vDash(){const pv=S.owned.reduce((a,h)=>a+trueValue(h),0)+S.dev.reduce((a,d)=>a+devValue(d),0),bld=S.dev.filter(d=>d.state==='build').length,stars=NB.reduce((a,n)=>a+inflLv(n.id),0);
- const T=[['Properties',S.owned.length+S.dev.length],['Portfolio value',money(pv)],['Weekly income',money(weeklyIncome())],['Building now',bld],['Lifetime profit',money(S.profit)],['Influence','★ '+stars+' of 18']];
+function weeklyIncome(){return S.owned.filter(h=>h.state==='rent').reduce((a,h)=>a+h.rent,0)+S.dev.filter(d=>d.state==='rent').reduce((a,d)=>a+devInc(d),0)+acqIncome()+lmkIncome()}
+function vDash(){const pv=S.owned.reduce((a,h)=>a+trueValue(h),0)+S.dev.reduce((a,d)=>a+devValue(d),0)+lmkVal(),bld=S.dev.filter(d=>d.state==='build').length,stars=NB.reduce((a,n)=>a+inflLv(n.id),0);
+ const T=[['Properties',S.owned.length+S.dev.length+(S.lmk||[]).length],['Portfolio value',money(pv)],['Weekly income',money(weeklyIncome())],['Building now',bld],['Lifetime profit',money(S.profit)],['Influence','★ '+stars+' of 18']];
  return `<div class="dash">${T.map(t=>`<div><small>${t[0]}</small><b>${t[1]}</b></div>`).join('')}</div>`}
 
 /* ================= v2.1: sheets & clicks ================= */
