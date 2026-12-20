@@ -20,11 +20,11 @@ function designDone(h){h.dmsg='';if(!h.dsg||(h.lt||0)<3||h.dsgD===h.dsg)return;c
 
 /* ================= v2.1: crew problems (a choice) ================= */
 const CREWP=['The new tiles arrived cracked.','The electrician quit for a better-paying job.','A week of heavy rain flooded the site.','The city inspector wants changes to the plans.','A delivery truck took out the fence.'];
-function crewRoll(h){if(h.state!=='reno'||h.crewD||h.left<2||R()>.12)return;h.crewD=1;h.left++;h.total++;const c=r500(Math.max(800,(h.spent-h.paid*.02)*.035));queue({k:'crew',id:h.id,t:pick(CREWP),c})}
+function crewRoll(h){if(h.state!=='reno'||h.crewD||h.left<2||R()>.12)return;h.crewD=1;h.left+=2;h.total+=2;const c=r500(Math.max(800,(h.spent-h.paid*.02)*.035));queue({k:'crew',id:h.id,t:pick(CREWP),c})}
 
 /* ================= v2.1: business opportunities ================= */
 const SELL_INV=['Granite Peak Capital','Harlow & Finch Partners','Silverline Property Trust','Ironwood Holdings'];
-function dealsTick(f){if(S.wk<8||(!f&&(S.dealWk>S.wk-5||R()>.09)))return;const D=[];
+function dealsTick(f){if(S.wk<8||(!f&&(S.dealWk>S.wk-10||R()>.06)))return;const D=[];
  if(S.lv>=3)D.push('mansion');
  const big=S.owned.length+S.dev.filter(d=>d.state!=='build').length;if(big>=4&&S.lv>=2)D.push('buyout');
  if(S.dev.some(d=>d.state==='plot'))D.push('plotbid');
@@ -91,10 +91,10 @@ function vDash(){const pv=S.owned.reduce((a,h)=>a+trueValue(h),0)+S.dev.reduce((
 
 /* ================= v2.1: sheets & clicks ================= */
 function shDeal(x){const t=dealText(x);return `<div class="center"><div style="font-size:56px">${t[0]}</div><small class="sub">Business opportunity</small><h2>${esc(t[1])}</h2><p class="sub">${esc(t[2])}</p></div><div class="btns"><button class="btn alt" data-a="close">${t[4]}</button><button class="btn go" data-a="dealok">${t[3]}</button></div>`}
-function shCrew(s){const h=S.owned.find(x=>x.id===s.id);if(!h)return head('Crew');return `<div class="center"><div style="font-size:52px">🦺</div><small class="sub">${esc(h.addr)}</small><h2>Trouble on site</h2><p class="sub">${esc(s.t)} The work will now take <b>1 week longer</b>.</p></div><div class="note">${st('fore')?'Lou\'s idea':'One option'}: pay the crew overtime and stay on schedule.</div><div class="btns"><button class="btn alt" data-a="close">Accept the delay</button><button class="btn go" data-a="crewpay" ${S.cash<s.c?'disabled':''}>Pay ${money(s.c)} overtime</button></div>`}
+function shCrew(s){const h=S.owned.find(x=>x.id===s.id);if(!h)return head('Crew');return `<div class="center"><div style="font-size:52px">🦺</div><small class="sub">${esc(h.addr)}</small><h2>Trouble on site</h2><p class="sub">${esc(s.t)} The work will now take <b>2 weeks longer</b>.</p></div><div class="note">${st('fore')?'Lou\'s idea':'One option'}: pay the crew overtime and stay on schedule.</div><div class="btns"><button class="btn alt" data-a="close">Accept the delay</button><button class="btn go" data-a="crewpay" ${S.cash<s.c?'disabled':''}>Pay ${money(s.c)} overtime</button></div>`}
 function v21click(a,v,s){
  if(a==='dealok'){const nx=dealAccept(s);UI.sheet=null;renderSheet();render();if(nx)openSheet(nx);else nextQueue();save();return 1}
- if(a==='crewpay'){const h=S.owned.find(x=>x.id===s.id);if(h&&h.state==='reno'&&S.cash>=s.c){S.cash-=s.c;h.spent+=s.c;h.left=Math.max(1,h.left-1);h.total=Math.max(h.left,h.total-1);toast('💪 Overtime paid. Back on schedule.')}closeSheet();return 1}
+ if(a==='crewpay'){const h=S.owned.find(x=>x.id===s.id);if(h&&h.state==='reno'&&S.cash>=s.c){S.cash-=s.c;h.spent+=s.c;h.left=Math.max(1,h.left-2);h.total=Math.max(h.left,h.total-2);toast('💪 Overtime paid. Back on schedule.')}closeSheet();return 1}
  if(a==='dsg'){const h=S.owned.find(x=>x.id===s.id);h.dsg=h.dsg===v?null:v;renderSheet();return 1}
  if(a==='buyout'){buyout(v);UI.sheet=null;renderSheet();render();nextQueue();return 1}
  return 0}

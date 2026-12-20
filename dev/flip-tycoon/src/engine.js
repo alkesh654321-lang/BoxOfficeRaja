@@ -1,6 +1,6 @@
 /* ================= CURB APPEAL: data ================= */
 'use strict';
-const GAME_VER='2.7.1',SAVE='flip1';
+const GAME_VER='2.8',SAVE='flip1';
 const CUR={USD:{s:'$',r:1,m:0},EUR:{s:'€',r:.92,m:1},GBP:{s:'£',r:.79,m:1},AUD:{s:'A$',r:1.52,m:1}};
 const NB=[
  {id:'rust',n:'Rust Row',d:'Old worker cottages by the rail yard. Cheap, slow buyers.',ppsf:72,lab:.63,lux:.3,dem:.8,lv:1},
@@ -89,7 +89,7 @@ function bathsNote(h){return h.beds+' bd · '+h.baths+' ba · '+area(h.sq)}
 
 /* ================= market ================= */
 const unlockedNB=()=>NB.filter(n=>n.lv<=S.lv+1);
-function refill(){S.market=S.market.filter(h=>S.wk-h.list<6||h.auc);
+function refill(){S.market=S.market.filter(h=>S.wk-h.list<9||h.auc);
  const want=7+S.lv;while(S.market.filter(h=>!h.auc).length<want){const ns=unlockedNB(),nb=pick(ns.slice(Math.max(0,ns.length-3)));S.market.push(genHouse(nb.id,{wreck:R()<.25}))}
  if(!S.market.some(h=>h.auc)&&S.wk%3===0){const ns=unlockedNB();S.market.push(genHouse(pick(ns).id,{auction:1,wreck:R()<.5}))}}
 function inspect(h){const cost=inspCost(h);if(S.cash<cost)return toast('You need '+money(cost,false)+' for the inspection.');S.cash-=cost;h.insp=1;h.iss.forEach(i=>i.known=1);S.stat.inspect++;cprog('insp');sfx('tick');save();render();renderSheet();
@@ -112,7 +112,7 @@ function buy(h,price,useLoan){const cl=closing(price),loan=useLoan?Math.min(maxL
 /* ================= renovation ================= */
 function taskCost(h,k,lvl){const c=gC(k),n=gNB(h.nb),mult=k==='bath'?h.baths*.7+.3:1,std=c.c*h.sq*n.lab*mult;
  const m=costMul();if(lvl===0)return r500(Math.max(300,std*.5*(100-h.c[k])/100)*m);if(lvl===1)return r500(std*m);return r500(std*2.6*m)}
-const taskWk=lvl=>[.5,1,1.5][lvl];
+const taskWk=lvl=>[1,1.75,2.5][lvl];
 const crewsBusy=()=>S.owned.filter(h=>h.state==='reno').length+S.dev.filter(d=>d.state==='build').length;
 function planOK(h,k,lvl){if(lvl===0&&h.c[k]>=75)return 0;if(lvl>0&&h.q[k]>=lvl&&h.c[k]>=90)return 0;if(lvl===2&&NOLUX.includes(k))return 0;return 1}
 function startReno(h){if(!h.plan||!Object.keys(h.plan).length)return toast('Pick some work first.');if(crewsBusy()>=S.crews)return toast('All your crews are busy. Hire another crew in Company.');
@@ -130,7 +130,7 @@ const agentFee=p=>r500(p*feeRate());
 function listForSale(h,price,stage){h.state='sale';h.price=r500(price);h.listed=S.wk;h.offers=[];if(stage&&!h.staged){const c=r500(value(h)*.008);if(S.cash<c){toast('Not enough cash to stage.')}else{S.cash-=c;h.spent+=c;h.staged=1}}save()}
 function offersTick(h){if(h.state!=='sale')return;const v=trueValue(h),n=gNB(h.nb),ratio=h.price/v,curb=(h.c.garden+h.c.paint)/200;
  const p=clamp(.62*n.dem*S.mkt[h.nb]**.5+(1.05-ratio)*2.2+curb*.25+(h.staged?.12:0)-(S.rate-.05)*3+st('agent')*.06+.06*revLv(h.nb)-satur(h.nb),0.03,.95),ib=1+infl(h.nb)[2]+offMod(h.nb);
- h.offers=(h.offers||[]).filter(o=>S.wk-o.wk<3);
+ h.offers=(h.offers||[]).filter(o=>S.wk-o.wk<5);
  buyersVisit(h,p,v,ib);
  if(S.wk>5&&R()<.06){const c=S.rv.filter(x=>!S.acq.some(a=>a.id===x.id)&&rvFits(gRV(x.id),h.nb)&&x.w>h.price*1.5);if(c.length){const x=pick(c),r=gRV(x.id);h.offers.push({id:nid(),who:r.e+' '+r.n,rv:r.id,amt:r500(Math.min(h.price*1.06,v*(.97+R()*.08))),wk:S.wk})}}}
 function sell(h,o){const fee=o.nofee?0:agentFee(o.amt),gross=o.amt-fee;S.cash+=gross;if(h.loan){S.debt-=h.loan;S.cash-=h.loan}
@@ -156,7 +156,7 @@ function nextWeek(){S.wk++;
  const int=Math.round(S.debt*eRate()/52);S.cash-=int+salaries();
  S.owned.forEach(h=>{if(h.state!=='rent'){const c=holding(h);S.cash-=c;h.held=(h.held||0)+c+(h.loan?Math.round(h.loan*eRate()/52):0)}renoTick(h);offersTick(h);rentTick(h);rumourTick(h);protestTick(h)});
  S.dev.forEach(devTick);rivalsTick();plotsTick();
- S.market.forEach(h=>{if(h.auc&&S.wk-h.list>=2){h.gone=1}});S.market=S.market.filter(h=>!h.gone);
+ S.market.forEach(h=>{if(h.auc&&S.wk-h.list>=4){h.gone=1}});S.market=S.market.filter(h=>!h.gone);
  S.cash+=acqIncome();refill();event();levelCheck();conTick();passCheck();trendTick();tipoffTick();dealsTick();ambCheck();aiTick();v23Tick();lmkTick();
  if(S.cash<-20000&&S.wk%4===0)queue({k:'broke'});
  save();}

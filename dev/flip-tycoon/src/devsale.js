@@ -5,7 +5,7 @@
    ===================================================================== */
 const INVN=[['🏦','Harborview Capital'],['🧓','Northgate Pension Fund'],['🏢','Bluestone Property Trust'],['👪','Atlas Family Office'],['💼','Meridian Holdings'],['🌍','Copperleaf Partners'],['🏨','Grandview Hotels'],['🛍️','Crestmark Retail']];
 function devOffers(d){if(d.state==='build')return;d.offWk=S.wk;const v=devValue(d),ib=1+infl(d.nb)[2],rb=d.state==='rent'?1.03:1;
- d.offs=(d.offs||[]).filter(o=>S.wk-o.wk<3&&o.st===d.state);const p=d.ask?clamp(1.75-d.ask/v,.04,.9):.55,n=(R()<p?1:0)+(R()<p*.45?1:0);
+ d.offs=(d.offs||[]).filter(o=>S.wk-o.wk<5&&o.st===d.state);const p=d.ask?clamp(1.75-d.ask/v,.04,.9):.55,n=(R()<p?1:0)+(R()<p*.45?1:0);
  for(let i=0;i<n&&d.offs.length<3;i++){const [ic,who]=pick(INVN),max=r500(v*(.95+R()*.15)*ib*rb),amt=d.ask&&d.ask<=max?d.ask:r500(Math.min(max*(.86+R()*.09),d.ask||Infinity));d.offs.push({id:nid(),ic,who,amt,max,pat:1+(R()<.5?1:0),wk:S.wk,st:d.state})}
  d.off=d.offs.slice().sort((a,b)=>b.amt-a.amt)[0]||null}
 devOffer=function(d){devOffers(d)};

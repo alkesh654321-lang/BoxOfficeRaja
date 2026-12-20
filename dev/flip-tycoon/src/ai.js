@@ -67,7 +67,7 @@ const offMod=nb=>(S.bad&&S.bad.nb===nb&&S.wk<S.bad.until?-.04:0)+(S.rum&&S.wk<S.
 
 /* ---------- story engine ---------- */
 function tell(arc,step,o){if(!o.force&&S.storyWk>=S.wk)return 0;S.storyWk=S.wk;if(S.arcs[arc]&&typeof S.arcs[arc]==='object')S.arcs[arc].step=step;queue(Object.assign({k:'story',arc,step},o));return 1}
-function storyTick(){const A=S.arcs,C=S.cast;if(S.storyWk>=S.wk-1)return;
+function storyTick(){const A=S.arcs,C=S.cast;if(S.storyWk>=S.wk-3)return;
  if(A.w&&A.w.step===0&&S.wk-A.w.wk>=14){tell('w',1,{av:'👵',col:'#B07AA1',who:A.w.who,role:'Sold you your first house',t:`"You did lovely work on my old house at ${A.w.addr}. My sister June is moving into a care home, and she would rather sell her place to you than to strangers. Will you go and see her?"`,ops:[['Visit June','go'],['Not now','no']]});return}
  if(A.w&&A.w.step===1&&S.wk-A.w.wk>=26){tell('w',2,{av:'👵',col:'#B07AA1',who:A.w.who,role:'An old friend',t:`"I've told everyone at the bridge club about you, dear." Word of mouth is spreading in ${gNB(A.w.nb).n}.`,ops:[['That\'s lovely','ok']]});addInf(A.w.nb,4);return}
  if(!A.h&&S.stat.renos>=3){A.h={step:0,wk:S.wk};tell('h',0,{av:'🧰',col:'#8C6A3F',who:C.handy,role:'Handyman looking for work',t:`"Saw your crews at work. I'm quick, I'm cheap, and I know every shortcut in the book. $150 a week and I'm yours."`,ops:[['Hire him','yes'],['No thanks','no']]});return}

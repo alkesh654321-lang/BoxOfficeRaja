@@ -37,10 +37,10 @@ function lmkTick(){S.lmk=S.lmk||[];S.lmkHeld=S.lmkHeld||{};
    else news('🏷️ The '+L.n.toLowerCase()+' was taken off the market. It may come back one day.')}
   return}
  if(R()>.045||S.wk<10)return;
- Object.entries(S.lmkHeld).forEach(([k,h])=>{if(S.wk-h.wk>=40&&R()<.15&&!S.lmkOn&&RAR[gLM(k).r].lv<=S.lv+1){const L=gLM(k),r=gRV(h.rv);delete S.lmkHeld[k];S.lmkOn={k,price:r500(lmkPrice(L)*1.15),wk:S.wk,until:S.wk+6,rv:h.rv};paper(r.n+' is selling the '+L.n.toLowerCase(),'One of the city\'s rarest properties is back on the market.','Asking '+money(S.lmkOn.price)+'. Collectors, move fast.',L.ic)}});
+ Object.entries(S.lmkHeld).forEach(([k,h])=>{if(S.wk-h.wk>=80&&R()<.15&&!S.lmkOn&&RAR[gLM(k).r].lv<=S.lv+1){const L=gLM(k),r=gRV(h.rv);delete S.lmkHeld[k];S.lmkOn={k,price:r500(lmkPrice(L)*1.15),wk:S.wk,until:S.wk+12,rv:h.rv};paper(r.n+' is selling the '+L.n.toLowerCase(),'One of the city\'s rarest properties is back on the market.','Asking '+money(S.lmkOn.price)+'. Collectors, move fast.',L.ic)}});
  if(S.lmkOn)return;
  const c=LMK.filter(L=>!ownsL(L.k)&&!S.lmkHeld[L.k]&&RAR[L.r].lv<=S.lv+1);if(!c.length)return;
- const L=pick(c);S.lmkOn={k:L.k,price:r500(lmkPrice(L)*(.95+R()*.15)),wk:S.wk,until:S.wk+6};queue({k:'lmk',lk:L.k,ann:1})}
+ const L=pick(c);S.lmkOn={k:L.k,price:r500(lmkPrice(L)*(.95+R()*.15)),wk:S.wk,until:S.wk+12};queue({k:'lmk',lk:L.k,ann:1})}
 function lmkBuy(useLoan){const o=S.lmkOn;if(!o)return;const L=gLM(o.k),cl=closing(o.price),loan=useLoan?Math.min(Math.round(o.price*.5),Math.max(0,o.price+cl-S.cash+5000)):0;
  if(S.cash+loan<o.price+cl)return toast('Not enough cash.');S.cash+=loan-o.price-cl;S.debt+=loan;S.lmk=S.lmk||[];S.lmk.push({k:o.k,paid:o.price,v:o.price,wk:S.wk,loan});S.lmkOn=null;
  if(o.rv){const x=rvState(o.rv);if(x)x.w+=o.price*.3}addInf(L.nb,3);S.stat.lmk=(S.stat.lmk||0)+1;

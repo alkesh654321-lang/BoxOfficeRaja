@@ -54,7 +54,7 @@ function agBuild(x){const s=agStyle(x.id),r=gRV(x.id);if(x.blds.some(b=>b.st==='
  if(R()<.5||x.id===S.nem)news(r.e+' '+r.n+' broke ground on a '+gBT(t).n.toLowerCase()+' in '+gNB(nb).n+'.')}
 function agBldTick(x,b){const r=gRV(x.id);
  if(b.st==='build'){const left=Math.max(1,b.wk-b.prog),bill=(b.cost-b.paid)/left,own=bill*.4;if(x.cash<own){b.pz=1;return}b.pz=0;x.cash-=own;x.debt+=bill-own;b.loan=(b.loan||0)+bill-own;b.paid+=bill;b.prog++;
-  if(b.prog>=b.wk){b.st='done';b.val=r500(b.cost*(1.22+R()*.14)*supMul(b.nb)*SKILL[r.tier]);S.bh=(S.bh||[]).filter(q=>S.wk-q.wk<26);S.bh.push({nb:b.nb,wk:S.wk});bump(b.nb,1+LIFT[b.t]*.6);
+  if(b.prog>=b.wk){b.st='done';b.val=r500(b.cost*(1.22+R()*.14)*supMul(b.nb)*SKILL[r.tier]);S.bh=(S.bh||[]).filter(q=>S.wk-q.wk<52);S.bh.push({nb:b.nb,wk:S.wk});bump(b.nb,1+LIFT[b.t]*.6);
    news(r.e+' '+r.n+' finished a '+gBT(b.t).n.toLowerCase()+' in '+gNB(b.nb).n+'. Prices there tick up.');agLog(x,'Finished a '+gBT(b.t).n.toLowerCase()+' in '+gNB(b.nb).n)}}
  else if(b.st==='done'){if(R()<(agStyle(x.id)==='tycoon'?.12:.06)){const amt=r500(b.val*(.95+R()*.08));x.cash+=amt*.98-(b.loan||0);x.debt=Math.max(0,x.debt-(b.loan||0));x.profit+=amt*.98-b.cost;x.blds=x.blds.filter(q=>q!==b);agLog(x,'Sold a '+gBT(b.t).n.toLowerCase()+' for '+money(amt))}
   else x.cash+=b.val*.05/52}}
@@ -90,7 +90,7 @@ rivalsTick=function(){if(RIVALS.length!==S.rv.length||RIVALS.some((r,i)=>!r||r.i
  const act=S.rv.filter(x=>!S.acq.some(a=>a.id===x.id));act.forEach(agTick);
  if(S.wk<4)return;
  S.market.forEach(h=>{if(h.tip)return;
-  if(h.auc){if(S.wk-h.list>=2){const c=act.filter(x=>rvFits(gRV(x.id),h.nb)).map(x=>({x,p:agWants(x,{...h,ask:r500(trueValue(h)*.82)})})).filter(o=>o.p).sort((a,b)=>b.p-a.p);if(c.length){const o=c[0],r=gRV(o.x.id),pr=r500(Math.max(h.ask,trueValue(h)*(.68+R()*.1)));if(agTake(o.x,h,pr,'at auction')){h.gone=1;if(h.seen||R()<.4)news('🔨 '+r.e+' '+r.n+' won the auction for '+h.addr+' at '+money(pr)+'.')}}}return}
+  if(h.auc){if(S.wk-h.list>=4){const c=act.filter(x=>rvFits(gRV(x.id),h.nb)).map(x=>({x,p:agWants(x,{...h,ask:r500(trueValue(h)*.82)})})).filter(o=>o.p).sort((a,b)=>b.p-a.p);if(c.length){const o=c[0],r=gRV(o.x.id),pr=r500(Math.max(h.ask,trueValue(h)*(.68+R()*.1)));if(agTake(o.x,h,pr,'at auction')){h.gone=1;if(h.seen||R()<.4)news('🔨 '+r.e+' '+r.n+' won the auction for '+h.addr+' at '+money(pr)+'.')}}}return}
   if(h.rv){if(S.wk>h.rvWk&&R()<.5){const x=rvState(h.rv),r=gRV(h.rv),c2=act.filter(o=>o.id!==x.id&&rvFits(gRV(o.id),h.nb)&&R()<.25&&agWants(o,h));let buyer=x,price=h.rvAmt;
     if(c2.length){const o=c2[0],ro=gRV(o.id),bid=r500(price*1.04);if(o.cash>x.cash&&R()<.5){buyer=o;price=bid;news(ro.e+' '+ro.n+' outbid '+r.n+' for '+h.addr+'.')}}
     const was=h.seen,a=h.addr,nb=h.nb;if(agTake(buyer,h,price,'')){h.gone=1;const rb=gRV(buyer.id);news(rb.e+' '+rb.n+' bought '+a+' for '+money(price)+'.');if(was)queue({k:'lost',rv:rb.id,addr:a,amt:price,nb})}else delete h.rv}}

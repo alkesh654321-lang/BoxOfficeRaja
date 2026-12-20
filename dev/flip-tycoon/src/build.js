@@ -1,18 +1,18 @@
 /* ================= v2: land & construction ================= */
 const BT=[
- {id:'home',n:'Family home',ic:'🏡',lv:2,far:.32,vm:1,cr:.5,wk:5,yld:.045,d:'A brand-new house. Quick and safe.'},
- {id:'villa',n:'Luxury villa',ic:'🌴',lv:3,far:.24,vm:1.4,cr:.82,wk:7,yld:.04,d:'Glass walls and a pool. Shines in rich areas.'},
- {id:'apt',n:'Apartment block',ic:'🏢',lv:3,far:1.3,vm:.84,cr:.6,wk:10,yld:.058,d:'Lots of homes in one building. Sell it, or rent every flat.'},
- {id:'mall',n:'Shopping centre',ic:'🛍️',lv:4,far:.9,vm:.8,cr:.58,wk:12,yld:.068,d:'Shops pay steady rent every week.'},
- {id:'hotel',n:'Boutique hotel',ic:'🏨',lv:4,far:1.4,vm:.78,cr:.62,wk:13,yld:.078,sea:1,d:'Big money in summer, less in winter.'},
- {id:'office',n:'Office tower',ic:'🏙️',lv:5,far:3,vm:.82,cr:.62,wk:16,yld:.062,d:'Companies sign long leases. Serious money.'},
- {id:'tower',n:'Luxury tower',ic:'🌆',lv:5,far:4,vm:1.05,cr:.74,wk:20,yld:.05,d:'The tallest thing in town, with your star on top.'}];
+ {id:'home',n:'Family home',ic:'🏡',lv:2,far:.32,vm:1.03,cr:.5,wk:30,yld:.045,d:'A brand-new house. Quick and safe.'},
+ {id:'villa',n:'Luxury villa',ic:'🌴',lv:3,far:.24,vm:1.48,cr:.82,wk:50,yld:.04,d:'Glass walls and a pool. Shines in rich areas.'},
+ {id:'apt',n:'Apartment block',ic:'🏢',lv:3,far:1.3,vm:.93,cr:.6,wk:85,yld:.058,d:'Lots of homes in one building. Sell it, or rent every flat.'},
+ {id:'mall',n:'Shopping centre',ic:'🛍️',lv:4,far:.9,vm:.89,cr:.58,wk:100,yld:.068,d:'Shops pay steady rent every week.'},
+ {id:'hotel',n:'Boutique hotel',ic:'🏨',lv:4,far:1.4,vm:.87,cr:.62,wk:104,yld:.078,sea:1,d:'Big money in summer, less in winter.'},
+ {id:'office',n:'Office tower',ic:'🏙️',lv:5,far:3,vm:.93,cr:.62,wk:150,yld:.062,d:'Companies sign long leases. Serious money.'},
+ {id:'tower',n:'Luxury tower',ic:'🌆',lv:5,far:4,vm:1.18,cr:.74,wk:180,yld:.05,d:'The tallest thing in town, with your star on top.'}];
 const gBT=id=>BT.find(b=>b.id===id);
 const LOT={rust:[6,16],maple:[7,18],old:[5,14],lake:[8,22],hill:[12,36],ocean:[10,28]};
 const lotTxt=l=>cu().m?Math.round(l*.0929).toLocaleString('en-US')+' m² of land':l.toLocaleString('en-US')+' sq ft of land';
 function genPlot(nbId){const n=gNB(nbId),L=LOT[nbId],lot=ri(L[0],L[1])*1000;
  return {id:nid(),nb:nbId,lot,addr:addr(),seed:ri(1,9999),list:S.wk,seller:pick(FIRST)+' '+pick(LAST),ask:r500(lot*n.ppsf*S.mkt[nbId]*.11*(.85+R()*.3))}}
-function plotsTick(){if(S.lv<2)return;S.plots=S.plots.filter(p=>S.wk-p.list<8);const want=S.lv>=4?3:2;while(S.plots.length<want){const ns=unlockedNB();S.plots.push(genPlot(pick(ns.slice(Math.max(0,ns.length-4))).id))}}
+function plotsTick(){if(S.lv<2)return;S.plots=S.plots.filter(p=>S.wk-p.list<14);const want=S.lv>=4?3:2;while(S.plots.length<want){const ns=unlockedNB();S.plots.push(genPlot(pick(ns.slice(Math.max(0,ns.length-4))).id))}}
 const constrLTV=()=>S.lv>=3?.65:.55;
 function buyPlot(p,useLoan){const cl=closing(p.ask),loan=useLoan?Math.min(Math.round(p.ask*ltv()),Math.max(0,p.ask+cl-S.cash+5000)):0;
  if(S.cash+loan<p.ask+cl){toast('Not enough cash.');return null}
