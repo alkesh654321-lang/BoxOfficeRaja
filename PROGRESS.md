@@ -203,6 +203,7 @@ Sources: `dev/flip-tycoon/src` (head.html, engine.js, world.js, build.js, art.js
 - v3.3.2: signature properties: Portfolio section vSigMine (progress bar), tile states area/cash/ready (ready only with deeds+cash+area), shortfall note in sheet, one-per-week hint (S.sgHint) via news+toast when deeds suffice. Test tests/sigv2.py.
 - v3.3.3: fix 'Plan renovation' crash in week 1 (S.trend empty until first trendTick; bug since v2.1, exposed by new legacy cities). trendInit() in fresh + vDesign. New tests/smoke.py opens every main sheet in fresh/legacy/mid-game/switched cities; tests/plan.py.
 - v3.4: visual refresh 'evergreen & brass' (CSS block at end of head.html style): evergreen header gradient + skyline SVG ::after, frosted stat tiles, gold play/pause, soft card shadows (--sh), radius 18, tabular nums, SVG line icons in nav (T array in ui.js), sheet grab handle, frosted nav.
+- v3.4.1: signature sheet (not started) had no exit when Build was disabled; added X (z-index above title) + Back. smoke.py now flags any sheet with no close control (NO-EXIT); sigx.py does real taps.
 - 7 ranks (Legend at 25M). Bot (`tests/bot.py`): best run reaches rank 5 around week 220 and passes 4 rivals; Rick is the endgame.
 - Next: AI art (title screen, icon, rival portraits, staff portraits), APK project (copy car-android), later iOS.
 

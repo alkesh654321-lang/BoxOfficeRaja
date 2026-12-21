@@ -2,7 +2,7 @@
 import asyncio,re
 from playwright.async_api import async_playwright
 JS=re.search(r'JS="""(.*?)"""',open('bot.py').read(),re.S).group(1)
-SHEETS="""()=>{const out=[];const tryS=(s)=>{localStorage.removeItem('flipErr');UI.sheet=null;try{openSheet(s)}catch(e){out.push(s.k+' THROW '+e.message);return}const e=localStorage.getItem('flipErr');if(e&&!UI.sheet)out.push(s.k+(s.id?'#'+s.id:'')+' FAIL '+JSON.parse(e).m)};
+SHEETS="""()=>{const out=[];const tryS=(s)=>{localStorage.removeItem('flipErr');UI.sheet=null;try{openSheet(s)}catch(e){out.push(s.k+' THROW '+e.message);return}const e=localStorage.getItem('flipErr');if(e&&!UI.sheet)out.push(s.k+(s.id?'#'+s.id:'')+' FAIL '+JSON.parse(e).m);else if(UI.sheet&&!document.querySelector('#sh [data-a=close], #sh [data-a=closeq], #sh .x')&&!UI.sheet.must)out.push(s.k+(s.id?'#'+s.id:'')+(s.sk?'#'+s.sk:'')+' NO-EXIT')};
  QUEUE=[];S.cash=Math.max(S.cash,2e6);
  if(!S.owned.length){const h=S.market.filter(x=>!x.auc)[0];if(h){h.state='own';h.bought=S.wk;h.paid=h.ask;h.spent=0;h.tasks=[];h.before={c:{...h.c},q:{...h.q}};S.market=S.market.filter(x=>x!==h);S.owned.push(h)}}
  S.market.forEach(h=>tryS({k:'list',id:h.id}));S.owned.forEach(h=>{tryS({k:'mine',id:h.id});if(h.state==='own')tryS({k:'plan',id:h.id});if(h.state==='own'||h.state==='sale')tryS({k:'sellp',id:h.id})});
