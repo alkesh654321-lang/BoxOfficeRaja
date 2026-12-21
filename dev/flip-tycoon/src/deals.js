@@ -14,7 +14,8 @@ function protestTick(h){if(!h.prot||S.wk-h.bought<5||R()>.15)return;h.prot=0;if(
 const DSG=[{k:'modern',n:'Modern',ic:'◼️',col:'#D8DAD6',trim:'#2F3A40'},{k:'farm',n:'Farmhouse',ic:'🌾',col:'#F3F0E7',trim:'#33403A'},{k:'classic',n:'Classic',ic:'🏛️',col:'#C9D6DF',trim:'#FFFFFF'},{k:'coastal',n:'Coastal',ic:'🐚',col:'#BCD9E3',trim:'#FFFFFF'}];
 const gDSG=k=>DSG.find(d=>d.k===k);
 function trendTick(){NB.forEach((n,i)=>{if(!S.trend[n.id]||(S.wk+i*3)%13===0){const old=S.trend[n.id];S.trend[n.id]=pick(DSG.filter(d=>d.k!==old)).k;if(old&&unlockedNB().includes(n)&&R()<.5)news('🎨 Buyers in '+n.n+' now want '+gDSG(S.trend[n.id]).n.toLowerCase()+' homes.')}})}
-function vDesign(h){const tr=S.trend[h.nb];return `<div class="card"><div class="row"><h3 style="flex:1">🎨 Design style</h3><small class="sub">Trending here: <b>${gDSG(tr).ic} ${gDSG(tr).n}</b></small></div><div class="chips">${DSG.map(d=>`<button class="chip ${h.dsg===d.k?'on':''}" data-a="dsg" data-v="${d.k}">${d.ic} ${d.n}</button>`).join('')}</div><p class="sub">Remodel 3 or more parts in one style. Match the trend and buyers pay 5% more. Any clear style adds 1%.</p></div>`}
+function trendInit(s){s=s||S;s.trend=s.trend||{};NB.forEach(n=>{if(!s.trend[n.id])s.trend[n.id]=pick(DSG).k})}
+function vDesign(h){trendInit();const tr=S.trend[h.nb];return `<div class="card"><div class="row"><h3 style="flex:1">🎨 Design style</h3><small class="sub">Trending here: <b>${gDSG(tr).ic} ${gDSG(tr).n}</b></small></div><div class="chips">${DSG.map(d=>`<button class="chip ${h.dsg===d.k?'on':''}" data-a="dsg" data-v="${d.k}">${d.ic} ${d.n}</button>`).join('')}</div><p class="sub">Remodel 3 or more parts in one style. Match the trend and buyers pay 5% more. Any clear style adds 1%.</p></div>`}
 function designDone(h){h.dmsg='';if(!h.dsg||(h.lt||0)<3||h.dsgD===h.dsg)return;const d=gDSG(h.dsg),tr=h.trAt||S.trend[h.nb],hit=tr===h.dsg;h.vb=(h.vb||0)+(hit?.05:.01);h.dsgD=h.dsg;h.col=d.col;h.trim=d.trim;
  h.dmsg=hit?`${d.ic} Your ${d.n.toLowerCase()} look is exactly what ${gNB(h.nb).n} buyers want: +5% value.`:`${d.ic} A clean ${d.n.toLowerCase()} look: +1% value. (Buyers here wanted ${gDSG(tr).n.toLowerCase()}.)`}
 
@@ -99,3 +100,5 @@ function v21click(a,v,s){
  return 0}
 
 const _startReno=startReno;startReno=function(h){_startReno(h);if(h.state==='reno')h.trAt=S.trend[h.nb]};
+
+const _freshTr=fresh;fresh=function(c){const s=_freshTr(c);trendInit(s);return s};
