@@ -98,7 +98,9 @@ function c3label(root,x,z,txt,open){const T=C3.T,c=document.createElement('canva
  g.fillStyle=open?'rgba(255,255,255,.94)':'rgba(60,64,60,.85)';const x0=(w-tw)/2;g.beginPath();g.roundRect(x0,20,tw,88,44);g.fill();g.fillStyle=open?'#1C2321':'#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,66);
  const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:tx,depthTest:false,transparent:true}));s.scale.set(3,.75,1);s.position.set(x,open?3.4:1.4,z);s.renderOrder=10;s.userData={own:1};root.add(s)}
 /* ---------- light: follows the player's real clock ---------- */
-function c3night(){const d=new Date(),h=d.getHours()+d.getMinutes()/60;if(h>=7.5&&h<=17.5)return 0;if(h>=19&&h<=24||h<6)return 1;return h<7.5?clamp((7.5-h)/1.5,0,1):clamp((h-17.5)/1.5,0,1)}
+/* day and night follow GAME time: one full day every 2 game weeks (40 s at Play). Frozen while paused. */
+function c3phase(){const acc=(typeof CLK!=='undefined'&&CLK.on)?CLK.acc/SPD[CLK.on]:0;return (((S.wk||1)+Math.min(1,acc))/2)%1}
+function c3night(){const p=c3phase();return p<.62?0:p<.7?(p-.62)/.08:p<.92?1:1-(p-.92)/.08}
 function c3light(){const T=C3.T,n=C3.forceN!=null?C3.forceN:c3night(),mix=(a,b)=>new T.Color(a).lerp(new T.Color(b),n);
  const sky=mix(0xa9cdea,0x16244c);if(n>.2&&n<.8)sky.lerp(new T.Color(0xf0a070),.35*(1-Math.abs(n-.5)*2));C3.sc.background=sky;C3.sc.fog.color.copy(sky);
  C3.hemi.color=mix(0xffffff,0x7088d0);C3.hemi.groundColor=mix(0x6a7a50,0x1a2030);C3.hemi.intensity=1.3-n*.6;C3.sun.color=mix(0xfff0d8,0x8fa0ff);C3.sun.intensity=2.4-n*1.9;
@@ -128,11 +130,11 @@ function c3chip(nb){const el=document.getElementById('c3chip');if(!el)return;if(
 function c3card(){const tog=`<div class="c3tog" role="group" aria-label="City view"><button class="${c3want()?'on':''}" data-a="c3mode" data-v="1" aria-pressed="${c3want()}">3D</button><button class="${c3want()?'':'on'}" data-a="c3mode" data-v="0" aria-pressed="${!c3want()}">Map</button></div>`;
  const leg=`<div class="legend"><span><i style="background:#2E7D4F"></i>You</span>${RIVALS.map(r=>`<span><i style="background:${r.col}"></i>${esc(r.n.split(' ').slice(-1)[0])}</span>`).join('')}</div>`;
  if(!c3want())return `<div class="card"><div class="row"><h3 style="flex:1">🗺️ The city</h3>${c3gl()?tog:''}</div><div class="map">${mapSVG()}</div>${leg}<p class="sub">Tap an area to see its houses for sale.</p></div>`;
- return `<div class="card"><div class="row"><h3 style="flex:1">🏙️ The city</h3>${tog}</div><div class="c3w" id="c3d"><div class="c3load">Building your city…</div><div class="c3chip" id="c3chip" hidden></div><button class="c3rs" data-a="c3reset" aria-label="Reset the view">⟲</button></div>${leg}<p class="sub">Drag to turn, pinch to zoom, tap a building. Neighbourhoods grow as the city gets richer. ${C3.nn>.5?'🌙 Night time where you are.':''}</p></div>`}
+ return `<div class="card"><div class="row"><h3 style="flex:1">🏙️ The city</h3>${tog}</div><div class="c3w" id="c3d"><div class="c3load">Building your city…</div><div class="c3chip" id="c3chip" hidden></div><button class="c3rs" data-a="c3reset" aria-label="Reset the view">⟲</button></div>${leg}<p class="sub">Drag to turn, pinch to zoom, tap a building. Neighbourhoods grow as the city gets richer. Day and night pass as the game plays.</p></div>`}
 function c3mount(){const w=document.getElementById('c3d');if(!w)return;c3boot().then(()=>{if(!w.isConnected)return;const ld=w.querySelector('.c3load');if(ld)ld.remove();if(C3.cv.parentNode!==w)w.insertBefore(C3.cv,w.firstChild);c3build();c3light();c3draw()}).catch(e=>{reportErr(e);C3.ok=false;C3.on=false;render()})}
 function c3click(a,v){if(a==='c3mode'){c3set(v==='1');return 1}if(a==='c3reset'){Object.assign(C3,{az:.78,pol:.92,dist:30,tgt:[11.5,0,11.5]});c3draw();return 1}return 0}
 const _vCity=vCity;vCity=function(){const h=_vCity();const i=h.indexOf('<div class="card"><h3>🗺️ The city</h3>');if(i<0)return h;const j=h.indexOf('</p></div>',i);return j<0?h:h.slice(0,i)+c3card()+h.slice(j+10)};
 const _renderC3=render;render=function(){_renderC3();if(UI.tab==='city')setTimeout(c3mount,0)};
 window.addEventListener('resize',()=>{if(C3.r)c3req()});
-setInterval(()=>{if(C3.r&&C3.cv&&C3.cv.isConnected&&UI.tab==='city'&&!document.hidden){const n=c3night();if(Math.abs(n-(C3.nn||0))>.02){c3light();c3draw()}}},60000);
+setInterval(()=>{if(C3.r&&C3.cv&&C3.cv.isConnected&&UI.tab==='city'&&!document.hidden&&C3.forceN==null){const n=c3night();if(Math.abs(n-(C3.nn||0))>.01){c3light();c3draw()}}},400);
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-a]');if(el&&c3click(el.dataset.a,el.dataset.v)){e.stopImmediatePropagation();e.preventDefault()}},true);
