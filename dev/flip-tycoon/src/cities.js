@@ -28,6 +28,5 @@ document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closes
 function shCityGo(){const c=citiesGet().find(x=>x.id===UI.sheet.id);if(!c)return head('City not found')+'<div class="btns"><button class="btn alt" data-a="close">Close</button></div>';
  return head('🏙️ Go to '+esc(c.n)+'?')+`<div class="card"><p class="sub">Your current city, ${esc((S.city&&S.city.n)||'this city')}, is saved first. You can come back to it any time.</p><p class="sub">While you were away, ${esc(c.n)} kept working: crews finished jobs and tenants paid rent, up to the usual limit.</p></div><div class="btns"><button class="btn alt" data-a="close">Stay here</button><button class="btn go" data-a="citygo2" data-v="${esc(c.id)}">Go to ${esc(c.n)}</button></div>`}
 /* Company tab card */
-function vCities(){const L=citiesGet();if(!L.length)return '';
- return `<div class="card"><h3>🗺️ Your cities</h3><p class="sub">Every city you have built is kept here. Tap one to go back.</p>${L.map(c=>`<button class="cityrow" data-a="citygo" data-v="${esc(c.id)}"><div style="flex:1;text-align:left"><b>${esc(c.n)}</b><small>Year ${Math.floor((c.wk-1)/52)+1} · ${(LV[c.lv]||LV[0]).n}${c.leg?' · 🌟 Legacy passed':''}</small></div><div style="text-align:right"><small>Net worth then</small><b>${money(c.nw)}</b></div></button>`).join('')}<p class="sub" style="margin-top:8px">You're in <b>${esc((S.city&&S.city.n)||'your city')}</b> now.</p></div>`}
+
 const _vCompanyC=vCompany;vCompany=function(){return _vCompanyC()+vCities()};

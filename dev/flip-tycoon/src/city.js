@@ -71,10 +71,7 @@ function shDev(s){const d=S.dev.find(x=>x.id===s.id);if(!d)return head('Sold')+'
  b+=vDevSale(d,inv);
  if(d.state==='rent')b+=`<div class="card"><div class="kv"><span>Income</span><b class="pos">${money(devInc(d))}/week</b></div>${gBT(d.t).sea?'<p class="sub">Hotel income rises in summer and falls in winter.</p>':''}<p class="sub">You can still sell it to an investor at any time. Buildings with tenants sell for a little more.</p></div>`;
  return b}
-function shRival(s){const r=gRV(s.id),x=rvState(s.id),me=netWorth(),pct=Math.round(me/(me+x.w)*100);
- return head(r.e+' '+esc(r.n),r.st)+`<div class="card center"><div class="rava" style="background:${r.col}">${r.e}</div><p class="sub">${esc(r.d)}</p><p><i>${esc(pick(r.say))}</i></p></div>
- <div class="card"><div class="kv"><span>Net worth</span><b>${money(x.w)}</b></div><div class="kv"><span>How they feel about you</span><b>${x.id===S.nem?'😈 ':''}${heatLv(x.id)}</b></div><div class="kv"><span>Houses bought from the Market</span><b>${x.buys}</b></div><div class="kv"><span>Hunts in</span><b>${r.nbs?r.nbs.map(k=>gNB(k).n).join(', '):'Everywhere'}</b></div>
- <small class="sub">You vs ${esc(r.n.split(' ').slice(-1)[0])}</small><div class="vs"><i style="width:${pct}%"></i></div><div class="row"><small style="flex:1">You ${money(me)}</small><small>${money(x.w)}</small></div></div>${S.lv>=4?(canBuyout(x)?`<div class="card"><h3>🤝 Buy them out</h3><p class="sub">You're more than twice as rich. Buy their company for ${money(buyoutCost(x))}. They leave the Rich List, stop chasing your houses, and their rentals pay you ${money(Math.round(buyoutCost(x)*.065/52))} a week.</p><button class="btn go" data-a="buyout" data-v="${x.id}" ${S.cash<buyoutCost(x)?'disabled':''}>Buy ${esc(r.n.split(' ').slice(-1)[0])} out</button></div>`:`<p class="sub center">Become twice as rich as ${esc(r.n.split(' ')[0]==='The'?'the twins':r.n.split(' ').slice(-1)[0])} and you can buy them out.</p>`):''}<button class="btn" data-a="close">Back</button>`}
+
 function shPass(s){const r=gRV(s.rv),L=richList(),pos=L.findIndex(x=>x.id==='me')+1;
  return `<div class="center"><div class="rava" style="background:${r.col}">${r.e}</div><small class="sub">Rich List</small><h2>You passed ${esc(r.n)}!</h2><p class="sub">You are now <b>#${pos} of ${L.length}</b> in town.</p><p><i>${esc(r.n.split(' ').slice(-1)[0])}: ${pos===1?'"This isn\'t over."':'"Lucky week, that\'s all."'}</i></p></div>${pos>1?`<div class="note">Next up: <b>${esc(L[pos-2].n)}</b> at ${money(L[pos-2].w)}.</div>`:'<div class="note good">👑 You are the richest investor in town.</div>'}<button class="btn go" data-a="close">Keep climbing</button>`}
 function shLost(s){const r=gRV(s.rv);return `<div class="center"><div class="rava" style="background:${r.col}">${r.e}</div><h2>Too slow!</h2><p class="sub">${esc(r.n)} bought ${esc(s.addr)}, the house you were looking at, for ${money(s.amt,false)}.</p><p><i>${esc(pick(r.say))}</i></p></div><div class="note">Houses marked 👀 have a rival on them. Make your move within a week.</div><button class="btn" data-a="close">Next time</button>`}
@@ -103,7 +100,7 @@ function v2click(a,v,s){
  if(a==='bt'){s.t=v;renderSheet();return 1}
  if(a==='bql'){s.ql=+v;renderSheet();return 1}
  if(a==='bgo'){const d=S.dev.find(x=>x.id==v);startBuild(d,s.t,s.ql);if(d.state==='build'){UI.sheet={k:'dev',id:d.id};renderSheet();toast('🏗️ Work started!')}render();return 1}
- if(a==='dsell'){const d=S.dev.find(x=>x.id==v);if(!d||!d.off)return 1;UI.sheet=null;sellDev(d);renderSheet();render();nextQueue();return 1}
+
  if(a==='dkeep'){const d=S.dev.find(x=>x.id==v);d.state='rent';devOffer(d);addInf(d.nb,1);news('🔑 Your '+gBT(d.t).n.toLowerCase()+' at '+d.addr+' is open for business.');sfx('cash');save();renderSheet();render();return 1}
  if(a==='rival'){openSheet({k:'rival',id:v});return 1}
  if(a==='area'){if(!unlockedNB().some(n=>n.id===v)){toast('🔒 '+gNB(v).n+' unlocks at '+LV[Math.max(0,gNB(v).lv-1)].n+'.');return 1}UI.nb=v;UI.tab='market';render();scrollTo(0,0);return 1}

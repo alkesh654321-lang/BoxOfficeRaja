@@ -22,9 +22,9 @@ function xferCompany(id){const x=agInit(rvState(id)),r=gRV(id),w0=netWorth(),out
  x.pins.forEach(p=>p.mine=1);Object.assign(x,{cash:0,debt:0,props:[],blds:[],w:0,wLast:0});
  const a=S.acq.find(q=>q.id===id);if(a){a.val=0;a.inc=0;a.xfer=1}
  out.gain=Math.round(netWorth()-w0);return out}
-buyout=function(id){const x=rvState(id),r=gRV(id),c=buyoutCost(x);if(!canBuyout(x))return toast('You need twice their net worth first.');if(S.cash<c)return toast('You need '+money(c)+' in cash.');
+function buyout(id){const x=rvState(id),r=gRV(id),c=buyoutCost(x);if(!canBuyout(x))return toast('You need twice their net worth first.');if(S.cash<c)return toast('You need '+money(c)+' in cash.');
  const nw0=netWorth();S.cash-=c;S.acq.push({id,val:0,inc:0,wk:S.wk,xfer:1});const out=xferCompany(id);out.price=c;out.worth=out.gain;out.gain=Math.round(netWorth()-nw0);S.stat.takeovers=(S.stat.takeovers||0)+1;
- news(r.e+' You bought out '+r.n+'. Their whole company is now yours.');sfx('fanfare');confetti(140);queue({k:'takeover',o:out});save()};
+ news(r.e+' You bought out '+r.n+'. Their whole company is now yours.');sfx('fanfare');confetti(140);queue({k:'takeover',o:out});save()}
 function retroXfer(){(S.acq||[]).filter(a=>!a.xfer).forEach(a=>{const x=rvState(a.id);if(!x){a.xfer=1;return}const out=xferCompany(a.id);out.retro=1;queue({k:'takeover',o:out})})}
 function shTakeover(s){const o=s.o,L=[];
  if(o.rent)L.push(['🔑',o.rent+' rented house'+(o.rent>1?'s':''),'Tenants keep paying, now to you.']);

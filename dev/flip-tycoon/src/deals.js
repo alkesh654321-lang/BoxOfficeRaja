@@ -65,8 +65,7 @@ function tipoffTick(){const t=S.tipoff;if(!t||S.wk<t.wk)return;S.tipoff=null;con
 const RVA=()=>RIVALS.filter(r=>!S.acq.some(a=>a.id===r.id));
 const buyoutCost=x=>r500(x.w*.55);
 const canBuyout=x=>S.lv>=4&&netWorth()>=x.w*2;
-function buyout(id){const x=rvState(id),r=gRV(id),c=buyoutCost(x);if(!canBuyout(x))return toast('You need twice their net worth first.');if(S.cash<c)return toast('You need '+money(c)+' in cash.');
- S.cash-=c;S.acq.push({id,val:c,inc:Math.round(c*.065/52),wk:S.wk});x.pins.forEach(p=>p.mine=1);paper(r.n+' sells out','The '+r.st.toLowerCase()+' hands the keys, and the company, to you.','You now earn '+money(Math.round(c*.065/52))+' a week from their portfolio.',r.e);sfx('fanfare');confetti(140);save()}
+
 const acqIncome=()=>S.acq.reduce((a,x)=>a+x.inc,0);
 
 /* ================= v2.1: ambitions (endgame) ================= */

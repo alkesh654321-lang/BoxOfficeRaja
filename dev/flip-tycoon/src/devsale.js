@@ -8,7 +8,7 @@ function devOffers(d){if(d.state==='build')return;d.offWk=S.wk;const v=devValue(
  d.offs=(d.offs||[]).filter(o=>S.wk-o.wk<5&&o.st===d.state);const p=d.ask?clamp(1.75-d.ask/v,.04,.9):.55,n=(R()<p?1:0)+(R()<p*.45?1:0);
  for(let i=0;i<n&&d.offs.length<3;i++){const [ic,who]=pick(INVN),max=r500(v*(.95+R()*.15)*ib*rb),amt=d.ask&&d.ask<=max?d.ask:r500(Math.min(max*(.86+R()*.09),d.ask||Infinity));d.offs.push({id:nid(),ic,who,amt,max,pat:1+(R()<.5?1:0),wk:S.wk,st:d.state})}
  d.off=d.offs.slice().sort((a,b)=>b.amt-a.amt)[0]||null}
-devOffer=function(d){devOffers(d)};
+function devOffer(d){devOffers(d)}
 const _devTick=devTick;devTick=function(d){_devTick(d);if(d.state!=='build'&&d.offWk!==S.wk&&S.dev.includes(d))devOffers(d)};
 function devCounter(d,o,pct){const target=pct==='ask'?(d.ask||r500(o.amt*1.1)):r500(o.amt*(1+pct));
  if(target<=o.max){o.amt=target;o.ok=1;o.say='"Agreed. Send the paperwork."';sfx('cash');return}

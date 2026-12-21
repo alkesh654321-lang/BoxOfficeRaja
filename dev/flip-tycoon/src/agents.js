@@ -86,7 +86,7 @@ function agTick(x){const r=gRV(x.id),s=agStyle(x.id);agInit(x);
 function agWants(x,h){const s=agStyle(x.id),price=r500(Math.min(h.ask,sellerFloor(h)+h.ask*(.015+R()*.04))),e=agEval(x,h,price);return agCanPay(x,price,e.cost)&&e.roi>THR[s]*.8?price:0}
 
 /* ---------- replaces the old formula-driven rivalsTick ---------- */
-rivalsTick=function(){if(RIVALS.length!==S.rv.length||RIVALS.some((r,i)=>!r||r.id!==S.rv[i].id))syncWorld();S.market.forEach(h=>{if(h.rv&&!rvState(h.rv))delete h.rv});
+function rivalsTick(){if(RIVALS.length!==S.rv.length||RIVALS.some((r,i)=>!r||r.id!==S.rv[i].id))syncWorld();S.market.forEach(h=>{if(h.rv&&!rvState(h.rv))delete h.rv});
  const act=S.rv.filter(x=>!S.acq.some(a=>a.id===x.id));act.forEach(agTick);
  if(S.wk<4)return;
  S.market.forEach(h=>{if(h.tip)return;
@@ -95,14 +95,14 @@ rivalsTick=function(){if(RIVALS.length!==S.rv.length||RIVALS.some((r,i)=>!r||r.i
     if(c2.length){const o=c2[0],ro=gRV(o.id),bid=r500(price*1.04);if(o.cash>x.cash&&R()<.5){buyer=o;price=bid;news(ro.e+' '+ro.n+' outbid '+r.n+' for '+h.addr+'.')}}
     const was=h.seen,a=h.addr,nb=h.nb;if(agTake(buyer,h,price,'')){h.gone=1;const rb=gRV(buyer.id);news(rb.e+' '+rb.n+' bought '+a+' for '+money(price)+'.');if(was)queue({k:'lost',rv:rb.id,addr:a,amt:price,nb})}else delete h.rv}}
   else if(R()<rvInterest(h)){const c=RVA().filter(r=>rvFits(r,h.nb));if(c.length){const r=pickRival(c,h),x=rvState(r.id),p=x&&agWants(x,h);if(p){h.rv=r.id;h.rvWk=S.wk;h.rvAmt=p}}}});
- S.market=S.market.filter(h=>!h.gone)};
+ S.market=S.market.filter(h=>!h.gone)}
 
 /* rival listings compete with yours */
 const _satur=satur;satur=function(nb){const n=S.rv.reduce((a,x)=>a+(x.props||[]).filter(h=>h.nb===nb&&h.st==='sale').length,0);return _satur(nb)+Math.max(0,n-1)*.03};
 const rvListings=nb=>S.rv.reduce((a,x)=>a+(x.props||[]).filter(h=>h.nb===nb&&h.st==='sale').length,0);
 
 /* ---------- rival profile with real books ---------- */
-shRival=function(s){const r=gRV(s.id),x=agInit(rvState(s.id)),me=netWorth(),pct=Math.round(me/(me+Math.max(1,x.w))*100),st2=agStyle(x.id),P=x.props||[],cnt=k=>P.filter(h=>h.st===k).length;
+function shRival(s){const r=gRV(s.id),x=agInit(rvState(s.id)),me=netWorth(),pct=Math.round(me/(me+Math.max(1,x.w))*100),st2=agStyle(x.id),P=x.props||[],cnt=k=>P.filter(h=>h.st===k).length;
  const best=Object.entries(x.score||{}).sort((a,b)=>b[1]-a[1])[0],tr=x.w>=(x.w4||x.w)?'▲':'▼';
  return head(r.e+' '+esc(r.n),r.st)+`<div class="card center"><div class="rava" style="background:${r.col}">${r.e}</div><p class="sub">${esc(r.d)}</p><p><i>${esc(pick(r.say))}</i></p></div>
  <div class="card"><div class="kv"><span>Net worth</span><b>${money(x.w)} <small class="${tr==='▲'?'pos':'neg'}">${tr}</small></b></div><div class="kv"><span>Cash</span><b>${money(x.cash)}</b></div><div class="kv"><span>Loans</span><b class="${x.debt>x.w*.6?'neg':''}">${money(x.debt)}</b></div><div class="kv"><span>Profit so far</span><b class="${x.profit>=0?'pos':'neg'}">${money(x.profit||0)}</b></div>
@@ -110,4 +110,4 @@ shRival=function(s){const r=gRV(s.id),x=agInit(rvState(s.id)),me=netWorth(),pct=
  <div class="kv"><span>How they feel about you</span><b>${x.id===S.nem?'😈 ':''}${heatLv(x.id)}</b></div><p class="sub">🧠 ${STYLE_TXT[st2]}</p>
  <small class="sub">You vs ${esc(r.n.split(' ').slice(-1)[0])}</small><div class="vs"><i style="width:${pct}%"></i></div><div class="row"><small style="flex:1">You ${money(me)}</small><small>${money(x.w)}</small></div></div>
  ${(x.log||[]).length?`<div class="card"><h3>Recent moves</h3>${x.log.slice(0,6).map(l=>`<div class="kv"><span>${esc(l.t)}</span><small class="sub">wk ${l.wk}</small></div>`).join('')}</div>`:''}
- ${S.lv>=4?(canBuyout(x)?`<div class="card"><h3>🤝 Buy them out</h3><p class="sub">You're more than twice as rich. Buy their company for ${money(buyoutCost(x))}. They leave the Rich List, and <b>everything they own becomes yours</b>: ${(x.props||[]).length} houses, ${(x.blds||[]).length} buildings, their cash and their loans. Their company is worth about ${money(x.w)}.</p><button class="btn go" data-a="buyout" data-v="${x.id}" ${S.cash<buyoutCost(x)?'disabled':''}>Buy ${esc(r.n.split(' ').slice(-1)[0])} out</button></div>`:`<p class="sub center">Become twice as rich as ${esc(sh1(r))} and you can buy them out.</p>`):''}<button class="btn" data-a="close">Back</button>`};
+ ${S.lv>=4?(canBuyout(x)?`<div class="card"><h3>🤝 Buy them out</h3><p class="sub">You're more than twice as rich. Buy their company for ${money(buyoutCost(x))}. They leave the Rich List, and <b>everything they own becomes yours</b>: ${(x.props||[]).length} houses, ${(x.blds||[]).length} buildings, their cash and their loans. Their company is worth about ${money(x.w)}.</p><button class="btn go" data-a="buyout" data-v="${x.id}" ${S.cash<buyoutCost(x)?'disabled':''}>Buy ${esc(r.n.split(' ').slice(-1)[0])} out</button></div>`:`<p class="sub center">Become twice as rich as ${esc(sh1(r))} and you can buy them out.</p>`):''}<button class="btn" data-a="close">Back</button>`}

@@ -1,6 +1,6 @@
 /* ================= CURB APPEAL: data ================= */
 'use strict';
-const GAME_VER='3.3',SAVE='flip1';
+const GAME_VER='3.3.1',SAVE='flip1';
 const CUR={USD:{s:'$',r:1,m:0},EUR:{s:'€',r:.92,m:1},GBP:{s:'£',r:.79,m:1},AUD:{s:'A$',r:1.52,m:1}};
 const NB=[
  {id:'rust',n:'Rust Row',d:'Old worker cottages by the rail yard. Cheap, slow buyers.',ppsf:72,lab:.63,lux:.3,dem:.8,lv:1},
@@ -67,13 +67,12 @@ let S=null;const UI={tab:'market',sheet:null,nb:'all'};
 function fresh(cur){return aiInit({v:2,ver:GAME_VER,cur:cur||'USD',wk:1,cash:60000,debt:0,mkt:Object.fromEntries(NB.map(n=>[n.id,1])),rate:.065,
  market:[],owned:[],crews:1,speed:0,rep:0,flips:0,profit:0,best:0,lv:0,log:[],stat:{bought:0,sold:0,rented:0,inspect:0,auctions:0},ach:{},news:[],mute:0,seen:0,started:0,rv:rivalsInit(),dev:[],plots:[],staff:{},con:[],inf:{},passed:[],streak:0,acq:[],trend:{},amb:{},city:genCity(),
  stat:{bought:0,sold:0,rented:0,inspect:0,auctions:0,finds:0,builds:0,built:0,con:0,steal:0,beat:0,renos:0}})}
-function save(){try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(SAVE,JSON.stringify(S));save.warned=0}catch(e){if(!save.warned){save.warned=1;try{toast('⚠️ Your game could not be saved: phone storage is full. Copy a backup code in Company.')}catch(_){}}}}
 function load(){try{const s=JSON.parse(localStorage.getItem(SAVE));if(s&&(s.v===1||s.v===2))return mig(s)}catch(e){}return null}
 
 /* ================= house model ================= */
 function cond(h){return COMP.reduce((a,c)=>a+c.w*h.c[c.k],0)/100}
 function qbonus(h){const n=gNB(h.nb);return 1+COMP.reduce((a,c)=>a+c.w*(h.q[c.k]===1?.15:h.q[c.k]===2?.15+.3*n.lux:0),0)}
-function issuesHit(h){return (h.iss||[]).filter(i=>!i.fixed).reduce((a,i)=>a+i.hit,0)}
 function value(h,raw){const n=gNB(h.nb),base=n.ppsf*h.sq*S.mkt[h.nb];let v=base*(.55+.6*cond(h))*qbonus(h)*(1+(h.vb||0));if(h.pool)v*=1+.06*n.lux;if(!raw)v-= (h.iss||[]).filter(i=>!i.fixed&&i.known).reduce((a,i)=>a+i.cost*base,0);return Math.max(base*.3,v)}
 function trueValue(h){const n=gNB(h.nb),base=n.ppsf*h.sq*S.mkt[h.nb];return value(h,1)-(h.iss||[]).filter(i=>!i.fixed).reduce((a,i)=>a+i.cost*base,0)}
 function addr(){return ri(4,980)+' '+pick(STREET)+' '+pick(SUF)}
@@ -97,7 +96,6 @@ function refill(){S.market=S.market.filter(h=>S.wk-h.list<9||h.auc);
 function inspect(h){const cost=inspCost(h);if(S.cash<cost)return toast('You need '+money(cost,false)+' for the inspection.');S.cash-=cost;h.insp=1;h.iss.forEach(i=>i.known=1);S.stat.inspect++;cprog('insp');sfx('tick');save();render();renderSheet();
  toast(h.iss.length?'🔍 The inspector found '+h.iss.length+' hidden problem'+(h.iss.length>1?'s':'')+'.':'🔍 Clean report. No hidden problems.')}
 const closing=p=>r500(p*.02);
-function canAfford(p){return S.cash>=p+closing(p)-maxLoan(p)}
 function maxLoan(p){return Math.round(p*(S.lv>=2?.75:.6))}
 /* haggling: seller's floor depends on motivation and how long it has been listed */
 function sellerFloor(h){const age=S.wk-h.list;return h.ask*(.97-.13*h.mot-.015*age)*(h.offended?1.04:1)*(h.prom?.93:1)*(h.pers==='stubborn'?1.03:1)*(1-.02*legLv('trust'))}

@@ -42,10 +42,10 @@ const _sellerFloorE=sellerFloor;sellerFloor=function(h){return _sellerFloorE(h)*
 const _refillE=refill;refill=function(){_refillE();const p=heatP();S.market.forEach(h=>{if(h.heat===undefined){h.heat=p;if(p)h.ask=r500(h.ask*(1+p))}})};
 const _vMarketE=vMarket;vMarket=function(){const p=heatP(),h=_vMarketE();if(!p)return h;return `<div class="note">📈 Sellers have noticed a big buyer in town. New asking prices are about ${Math.round(p*100)}% higher. Slow down and they'll calm.</div>`+h};
 /* ---- Your cities card: show ladder, sharing and moving ---- */
-vCities=function(){const L=citiesGet(),T=cityT();if(!L.length&&!(S.tier>0))return '';const sh=shareIn();
+function vCities(){const L=citiesGet(),T=cityT();if(!L.length&&!(S.tier>0))return '';const sh=shareIn();
  return `<div class="card"><h3>🗺️ Your cities</h3><p class="sub">You're in <b>${esc(S.city.n)}</b>, a ${T.ic} ${T.n.toLowerCase()}${T.k>1?` where prices are ${T.k}× a small town`:''}.${sh>0?` Your other cities send you <b>${money(sh)} a week</b> (25% of their rent).`:''}</p>
  ${L.map(c=>`<button class="cityrow" data-a="citygo" data-v="${esc(c.id)}"><div style="flex:1;text-align:left"><b>${esc(c.n)}</b><small>Year ${Math.floor((c.wk-1)/52)+1} · ${(TIER[[1,3,10,30,100].indexOf(c.k||1)]||TIER[0]).n}${c.leg?' · 🌟 Legacy passed':''}${c.inc?' · sends '+money((c.inc||0)*SHARE*(c.k||1)/cityK())+'/wk':''}</small></div><div style="text-align:right"><small>Net worth then</small><b>${money((c.nwd||c.nw||0)/cityK())}</b></div></button>`).join('')}
- ${L.length?'<div class="btns" style="margin-top:8px"><button class="btn go" data-a="xmove">🏦 Move money here</button></div>':''}</div>`};
+ ${L.length?'<div class="btns" style="margin-top:8px"><button class="btn go" data-a="xmove">🏦 Move money here</button></div>':''}</div>`}
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;
  if(a==='xmove'){e.stopImmediatePropagation();openSheet({k:'move'})}
  else if(a==='xfree'||a==='xtax'){e.stopImmediatePropagation();if(!el.disabled)xferMove(el.dataset.v,a==='xfree'?'free':'tax')}},true);

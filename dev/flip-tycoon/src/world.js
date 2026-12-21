@@ -26,14 +26,7 @@ const gRV=id=>RALL.find(r=>r.id===id),rvState=id=>S.rv.find(r=>r.id===id);
 const rvFits=(r,nb)=>!r.nbs||r.nbs.includes(nb);
 function rivalsInit(){return [1,2,3,4,5].map(t=>pick(RALL.filter(r=>r.tier===t))).map(r=>({id:r.id,w:r.w0,buys:0,pins:[]}))}
 function rvPin(x,nb,b){x.pins.unshift({nb,s:ri(1,9999),b:b||0});x.pins=x.pins.slice(0,7)}
-function rivalsTick(){if(RIVALS.length!==S.rv.length||RIVALS.some((r,i)=>!r||r.id!==S.rv[i].id))syncWorld();S.market.forEach(h=>{if(h.rv&&!rvState(h.rv))delete h.rv});
- S.rv.forEach(x=>{if(S.acq.some(a=>a.id===x.id))return;const r=gRV(x.id);x.w=Math.max(r.w0*.5,x.w+x.w*r.g*(1-x.w/r.cap)*(.4+R()*1.2));
-  if(x.w>1.5e6&&R()<.02){const nb=pick(NB.filter(n=>rvFits(r,n.id)&&n.lv<=S.lv+2)||NB);if(nb){rvPin(x,nb.id,1);news(r.e+' '+r.n+' broke ground on a new building in '+nb.n+'.')}}});
- if(S.wk<4)return;
- S.market.forEach(h=>{if(h.auc||h.tip)return;
-  if(h.rv){if(S.wk>h.rvWk&&R()<.5){const x=rvState(h.rv),r=gRV(h.rv);h.gone=1;x.buys++;rvPin(x,h.nb);news(r.e+' '+r.n+' bought '+h.addr+' for '+money(h.rvAmt)+'.');if(h.seen)queue({k:'lost',rv:r.id,addr:h.addr,amt:h.rvAmt,nb:h.nb})}}
-  else if(R()<rvInterest(h)){const c=RVA().filter(r=>rvFits(r,h.nb));if(c.length){const r=pickRival(c,h);h.rv=r.id;h.rvWk=S.wk;h.rvAmt=r500(Math.min(h.ask,sellerFloor(h)+h.ask*(.015+R()*.04)))}}});
- S.market=S.market.filter(h=>!h.gone)}
+
 function richList(){return S.rv.filter(x=>!S.acq.some(a=>a.id===x.id)).map(x=>{const r=gRV(x.id);return {id:x.id,n:r.n,e:r.e,col:r.col,st:r.st,w:x.w}}).concat([{id:'me',n:'You',e:'⭐',col:'#2E7D4F',st:LV[S.lv].n,w:netWorth()}]).sort((a,b)=>b.w-a.w)}
 function passCheck(){const me=netWorth();S.rv.forEach(x=>{if(!S.acq.some(a=>a.id===x.id)&&me>x.w&&!S.passed.includes(x.id)){S.passed.push(x.id);heatAdd(x.id,6);queue({k:'pass',rv:x.id});news('⭐ You passed '+gRV(x.id).n+' on the Rich List.')}})}
 function rvTaunt(){if(R()<.35){const r=pick(RVA().filter(r=>!S.passed.includes(r.id)));if(r)news(r.e+' '+r.n+': '+pick(r.say))}}

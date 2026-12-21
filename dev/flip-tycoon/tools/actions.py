@@ -1,0 +1,12 @@
+import re,glob,sys
+src=''.join(open(f).read() for f in glob.glob(sys.argv[1]+'/src/*.js') if 'c3assets' not in f and 'three' not in f)
+emitted=set(re.findall(r'data-a="([a-zA-Z0-9_]+)"',src))|set(re.findall(r"data-a='([a-zA-Z0-9_]+)'",src))
+dyn=re.findall(r'data-a="\$\{([^}]*)\}"',src)
+handled=set(re.findall(r"a===['\"]([a-zA-Z0-9_]+)['\"]",src))|set(re.findall(r"a==['\"]([a-zA-Z0-9_]+)['\"]",src))
+for m in re.findall(r"\[((?:'[a-zA-Z0-9_]+',?)+)\]\.includes\(a\)",src):handled|=set(re.findall(r"'([a-zA-Z0-9_]+)'",m))
+sheets=set(re.findall(r"k:'([a-zA-Z0-9_]+)'",src))
+reg=set(re.findall(r"([a-zA-Z0-9_]+):sh[A-Z][a-zA-Z0-9]*",src))
+print('emitted but not handled:',sorted(emitted-handled))
+print('handled but never emitted:',sorted(handled-emitted))
+print('dynamic data-a:',dyn[:10])
+print('sheets opened but not registered:',sorted(sheets-reg))

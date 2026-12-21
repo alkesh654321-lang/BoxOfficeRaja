@@ -35,7 +35,7 @@ function buildTick(d){if(d.state!=='build')return;const left=Math.max(1,d.wk-d.p
  if(S.cash<own){if(!d.pause)news('⏸️ Work paused at '+d.addr+'. You need '+money(own)+' for this week\'s bill.');d.pause=1;return}
  d.pause=0;S.cash-=own;S.debt+=lend;d.loan+=lend;d.paid+=bill;d.spent+=bill;d.prog++;
  if(d.prog>=d.wk){d.state='done';d.ab=archB();S.stat.built++;if(d.t==='tower')S.stat.tower=1;devOffer(d);addInf(d.nb,3);queue({k:'built',id:d.id});news('🎉 Your '+gBT(d.t).n.toLowerCase()+' at '+d.addr+' is finished!')}}
-function devOffer(d){d.off={id:nid(),who:pick(['Harborview Capital','Northgate Pension Fund','Bluestone REIT','Atlas Family Office','Meridian Holdings','Copperleaf Partners']),amt:r500(devValue(d)*(.93+R()*.12)*(1+infl(d.nb)[2])*(d.state==='rent'?1.03:1)),wk:S.wk}}
+
 function devTick(d){if(d.state==='build'){buildTick(d);return}
  if(d.state==='rent'){const inc=devInc(d);S.cash+=inc;d.earned=(d.earned||0)+inc;cprog('rentinc',inc)}
  else{const c=Math.round(devValue(d)*.0002*holdMul());S.cash-=c;d.held+=c}
