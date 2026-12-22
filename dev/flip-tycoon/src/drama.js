@@ -45,10 +45,16 @@ function shGal(s){const g=(S.gal||[]).find(x=>x.id==s.id);if(!g)return head('Gal
 const sh1=r=>r.n.split(' ')[0]==='The'?'the '+r.n.split(' ').slice(-1)[0]:r.n.replace(/".*?" /,'').split(' ')[0];
 function duelText(d){const r=gRV(d.rv);return ({steal:`Snatch ${d.n} houses ${sh1(r)} wants (marked 👀) before ${sh1(r)} buys ${d.n} from the Market. You have 20 weeks.`,
  profit:`Make more profit than ${sh1(r)} over the next 26 weeks.`,area:`Be the first to own ${d.n} properties in ${gNB(d.nb).n}. ${sh1(r)} is buying there too. You have 20 weeks.`,flips:`Be the first to sell ${d.n} houses. You have 20 weeks.`})[d.k]}
+function duelChat(d){const B=money(d.bet),nb=gNB(d.nb).n,W=d.k==='profit'?26:20,L={
+ steal:["Let's make this interesting.",`I've got my eye on ${d.n} houses on the Market. Marked them 👀 so you know which ones.`,`Snatch them before I buy ${d.n} myself. You've got ${W} weeks.`,`Loser pays the winner ${B}. Deal?`],
+ profit:["Fancy a little bet?",`Whoever makes more profit in the next ${W} weeks wins.`,`Loser pays ${B}. You in?`],
+ area:[`${nb} is getting crowded. One of us has to own it.`,`First to hold ${d.n} properties there wins. I'm already buying.`,`${W} weeks. Loser pays ${B}.`],
+ flips:["Let's see how fast you really are.",`First to sell ${d.n} houses wins. ${W} weeks on the clock.`,`Loser pays ${B}. Ready?`]}[d.k];
+ return [...L,{card:`<span>⚔️</span><div><b>Duel</b><small>${esc(duelText(d))}</small></div><b class="stk">${B}</b>`}]}
 function duelOffer(){if(S.duel||S.wk<16||(S.duelWk||0)>S.wk-24||R()>.14)return;const me=Math.max(60000,netWorth()),c=RVA().filter(r=>{const w=rvState(r.id).w;return w<me*4&&w>me*.2});const r=c.find(x=>x.id===S.nem)||pick(c);if(!r)return;
  const x=rvState(r.id),k=pick(['steal','profit','area','flips']),nb=favNB()||pick(unlockedNB()).id,have=S.owned.filter(h=>h.nb===nb).length+S.dev.filter(q=>q.nb===nb).length;
  const d={rv:r.id,k,nb,bet:r500(Math.max(5000,me*.05)),c:0,rc:0,until:S.wk+(k==='profit'?26:20),p0:S.profit,w0:x.w,f0:S.flips,s0:S.stat.steal,b0:x.mb||0,a0:have,n:k==='steal'?2:k==='area'?Math.max(3,have+2):k==='flips'?3:0};
- if(tell('duel',0,{av:r.e,col:r.col,who:r.n,role:'Rival · '+r.st,t:`"Let's make this interesting." ${duelText(d)} Winner takes ${money(d.bet)} from the loser.`,ops:[['Accept the duel','yes'],['Not now','no']],duel:d}))S.duelWk=S.wk}
+ if(tell('duel',0,{av:r.e,col:r.col,who:r.n,role:'Rival · '+r.st,t:`"Let's make this interesting." ${duelText(d)} Winner takes ${money(d.bet)} from the loser.`,msgs:duelChat(d),ops:[["You're on. 🤝",'yes'],['Not this time.','no']],duel:d}))S.duelWk=S.wk}
 function duelProg(){const d=S.duel;if(!d)return;const x=rvState(d.rv);if(!x)return;
  if(d.k==='profit'){d.c=Math.round(S.profit-d.p0);d.rc=Math.round(Math.max(0,x.w-d.w0)*.55)}
  else if(d.k==='area')d.c=S.owned.filter(h=>h.nb===d.nb).length+S.dev.filter(q=>q.nb===d.nb).length;

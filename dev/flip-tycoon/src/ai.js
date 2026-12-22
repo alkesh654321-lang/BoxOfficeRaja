@@ -155,7 +155,15 @@ function vProfile(){const k=pstyleK(),p=PSTY[k],fav=favNB(),n=S.nem&&gRV(S.nem);
  <p class="sub">${esc(asN())}, your rivals and the market all learn from how you play. Your rivals copy what works for you.</p></div>`}
 
 /* ---------- sheets & clicks ---------- */
-function shStory(s){return `<div class="story ${s.msg?'msg':''}"><div class="row"><span class="sav" style="background:${s.col||'#1C2321'}">${s.av}</span><div><b>${esc(s.who)}</b><small>${esc(s.role||'')}</small></div></div><div class="bub">${esc(s.t)}</div></div><div class="btns">${s.ops.slice().reverse().map((o,i)=>`<button class="btn ${i===s.ops.length-1?'go':'alt'}" data-a="sto" data-v="${o[1]}">${esc(o[0])}</button>`).join('')}</div>`}
+/* v3.5: every message from a person looks like a phone chat */
+function chatSplit(t){const out=[];let rest=String(t||'');const re=/"([^"]+)"/g;let m,last=0;
+ while((m=re.exec(rest))){const pre=rest.slice(last,m.index).trim();if(pre)out.push({n:pre});out.push({q:m[1]});last=re.lastIndex}
+ const tail=rest.slice(last).trim();if(tail)out.push(out.length?{n:tail}:{q:tail});return out}
+function shStory(s){const M=s.msgs?s.msgs.map(x=>typeof x==='string'?{q:x}:x):chatSplit(s.t),col=s.col||'#1C2321',isAva=s.arc==='ava';let q=0;
+ const log=M.map(x=>x.q!==undefined?`<div class="bin" style="--d:${(q++)*0.55}s">${esc(x.q)}</div>`:x.card?`<div class="ccard" style="--d:${(q++)*0.55}s">${x.card}</div>`:`<div class="sys" style="--d:${(q++)*0.55}s">${esc(x.n)}</div>`).join('');
+ return `<div class="chat"><div class="ctop"><span class="cav" style="background:${col}">${s.av}</span><div style="flex:1;min-width:0"><b>${esc(s.who)}</b><small>${esc(s.role||'')}</small></div><span class="onl">${isAva?'on call':'online'}</span></div>
+ <div class="clog"><div class="day">${typeof gDate==='function'?gDate(S.wk):'Week '+S.wk} · now</div>${log}<div class="seen" style="--d:${q*0.55}s">Delivered</div></div>
+ <div class="creply" style="--d:${q*0.55+.15}s">${s.ops.map((o,i)=>`<button class="rbub ${i===0?'pri':''}" data-a="sto" data-v="${o[1]}">${esc(o[0])}</button>`).join('')}</div></div>`}
 function v22click(a,v,s){
  if(a==='sto'){let nx=null;if(s.arc==='ava'){if(v==='see')nx={k:'list',id:s.id};if(v==='mine')nx={k:'mine',id:s.id}}else nx=storyAct(s,v);UI.sheet=null;renderSheet();render();if(nx){const h=S.market.find(x=>x.id===nx.id);if(h)h.seen=1;openSheet(nx)}else nextQueue();save();return 1}
  if(a==='promise'){const h=S.market.find(x=>x.id===s.id);if(h){h.prom=1;delete h.counter;toast('🤝 '+h.seller.split(' ')[0]+' smiles. The price just got softer.')}renderSheet();return 1}
