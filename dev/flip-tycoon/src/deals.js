@@ -21,7 +21,7 @@ function designDone(h){h.dmsg='';if(!h.dsg||(h.lt||0)<3||h.dsgD===h.dsg)return;c
 
 /* ================= v2.1: crew problems (a choice) ================= */
 const CREWP=['The new tiles arrived cracked.','The electrician quit for a better-paying job.','A week of heavy rain flooded the site.','The city inspector wants changes to the plans.','A delivery truck took out the fence.'];
-function crewRoll(h){if(S.offline)return;if(h.state!=='reno'||h.crewD||h.left<2||R()>.12)return;h.crewD=1;h.left+=2;h.total+=2;const c=r500(Math.max(800,(h.spent-h.paid*.02)*.035));queue({k:'crew',id:h.id,t:pick(CREWP),c})}
+function crewRoll(h){if(S.offline)return;if(h.state!=='reno'||h.crewD||h.left<2||R()>.12)return;h.crewD=1;h.left+=2;h.total+=2;const c=r500(Math.max(800,(h.spent-h.paid*.02)*.035));queue({k:'crew',id:h.id,t:pickNR('crew',CREWP),c})}
 
 /* ================= v2.1: business opportunities ================= */
 const SELL_INV=['Granite Peak Capital','Harlow & Finch Partners','Silverline Property Trust','Ironwood Holdings'];

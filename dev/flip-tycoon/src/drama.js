@@ -45,12 +45,14 @@ function shGal(s){const g=(S.gal||[]).find(x=>x.id==s.id);if(!g)return head('Gal
 const sh1=r=>r.n.split(' ')[0]==='The'?'the '+r.n.split(' ').slice(-1)[0]:r.n.replace(/".*?" /,'').split(' ')[0];
 function duelText(d){const r=gRV(d.rv);return ({steal:`Snatch ${d.n} houses ${sh1(r)} wants (marked 👀) before ${sh1(r)} buys ${d.n} from the Market. You have 20 weeks.`,
  profit:`Make more profit than ${sh1(r)} over the next 26 weeks.`,area:`Be the first to own ${d.n} properties in ${gNB(d.nb).n}. ${sh1(r)} is buying there too. You have 20 weeks.`,flips:`Be the first to sell ${d.n} houses. You have 20 weeks.`})[d.k]}
-function duelChat(d){const B=money(d.bet),nb=gNB(d.nb).n,W=d.k==='profit'?26:20,L={
- steal:["Let's make this interesting.",`I've got my eye on ${d.n} houses on the Market. Marked them 👀 so you know which ones.`,`Snatch them before I buy ${d.n} myself. You've got ${W} weeks.`,`Loser pays the winner ${B}. Deal?`],
- profit:["Fancy a little bet?",`Whoever makes more profit in the next ${W} weeks wins.`,`Loser pays ${B}. You in?`],
- area:[`${nb} is getting crowded. One of us has to own it.`,`First to hold ${d.n} properties there wins. I'm already buying.`,`${W} weeks. Loser pays ${B}.`],
- flips:["Let's see how fast you really are.",`First to sell ${d.n} houses wins. ${W} weeks on the clock.`,`Loser pays ${B}. Ready?`]}[d.k];
- return [...L,{card:`<span>⚔️</span><div><b>Duel</b><small>${esc(duelText(d))}</small></div><b class="stk">${B}</b>`}]}
+function duelChat(d){const B=money(d.bet),nb=gNB(d.nb).n,W=d.k==='profit'?26:20,P=(k,a)=>pickNR(k+d.k,a);
+ const open=P('do',["Let's make this interesting.","Bored? I've got a proposal.","Fancy a little bet?","Time to settle this properly.","I've been watching you. Let's play.","You and me. A little competition."]);
+ const close=P('dc',[`Loser pays the winner ${B}. Deal?`,`${B} says I win. You in?`,`Winner takes ${B}. Scared?`,`Stakes: ${B}. Shake on it?`,`${B} on the table. Your move.`]);
+ const L={steal:[`I've got my eye on ${d.n} houses on the Market. Marked them 👀 so you know which ones.`,`Snatch them before I buy ${d.n} myself. You've got ${W} weeks.`],
+ profit:[`Whoever makes more profit in the next ${W} weeks wins.`],
+ area:[`${nb} is getting crowded. One of us has to own it.`,`First to hold ${d.n} properties there wins. I'm already buying.`],
+ flips:[P('df',["Let's see how fast you really are.","Talk is cheap. Speed isn't.","I say I'm the faster flipper. Prove me wrong."]),`First to sell ${d.n} houses wins. ${W} weeks on the clock.`]}[d.k];
+ return [open,...L,close,{card:`<span>⚔️</span><div><b>Duel</b><small>${esc(duelText(d))}</small></div><b class="stk">${B}</b>`}]}
 function duelOffer(){if(S.duel||S.wk<16||(S.duelWk||0)>S.wk-24||R()>.14)return;const me=Math.max(60000,netWorth()),c=RVA().filter(r=>{const w=rvState(r.id).w;return w<me*4&&w>me*.2});const r=c.find(x=>x.id===S.nem)||pick(c);if(!r)return;
  const x=rvState(r.id),k=pick(['steal','profit','area','flips']),nb=favNB()||pick(unlockedNB()).id,have=S.owned.filter(h=>h.nb===nb).length+S.dev.filter(q=>q.nb===nb).length;
  const d={rv:r.id,k,nb,bet:r500(Math.max(5000,me*.05)),c:0,rc:0,until:S.wk+(k==='profit'?26:20),p0:S.profit,w0:x.w,f0:S.flips,s0:S.stat.steal,b0:x.mb||0,a0:have,n:k==='steal'?2:k==='area'?Math.max(3,have+2):k==='flips'?3:0};
@@ -65,9 +67,9 @@ function duelTick(){const d=S.duel;if(!d)return;if(!rvState(d.rv)||S.acq.some(a=
  let res=null;if(d.k!=='profit'){if(d.c>=d.n)res='win';else if(d.rc>=d.n)res='lose'}if(!res&&S.wk>=d.until)res=d.k==='profit'?(d.c>d.rc?'win':'lose'):'lose';if(res)duelEnd(res)}
 function duelEnd(res){const d=S.duel,x=rvState(d.rv),r=gRV(d.rv);S.duel=null;
  if(res==='win'){S.cash+=d.bet;x.w=Math.max(r.w0*.5,x.w-d.bet);S.stat.duels=(S.stat.duels||0)+1;heatAdd(d.rv,3);news('⚔️ You won your duel against '+r.n+'. +'+money(d.bet)+'.');
-  tell('duelres',0,{av:r.e,col:r.col,who:r.n,role:'Duel lost',t:`You won! ${r.n} pays you ${money(d.bet)}. ${pick(['"Fine. Enjoy it. It won\'t happen again."','"Lucky. Rematch soon."','"...I need a drink."'])}`,ops:[['Pay up','ok']],force:1,win:1})}
+  tell('duelres',0,{av:r.e,col:r.col,who:r.n,role:'Duel lost',t:`You won! ${r.n} pays you ${money(d.bet)}. ${pickNR('dw'+d.rv,DUELWIN)}`,ops:[['Pay up','ok']],force:1,win:1})}
  else{S.cash-=d.bet;x.w+=d.bet;heatAdd(d.rv,1);news('⚔️ You lost your duel against '+r.n+'. −'+money(d.bet)+'.');
-  tell('duelres',0,{av:r.e,col:r.col,who:r.n,role:'Duel won',t:`${r.n} won the duel and takes ${money(d.bet)}. ${pick(r.say)}`,ops:[['Next time','ok']],force:1})}}
+  tell('duelres',0,{av:r.e,col:r.col,who:r.n,role:'Duel won',t:`${r.n} won the duel and takes ${money(d.bet)}. ${pickNR('dl'+d.rv,DUELLOSE.concat(r.say))}`,ops:[['Next time','ok']],force:1})}}
 function vDuel(){const d=S.duel;if(!d)return '';duelProg();const r=gRV(d.rv),left=d.until-S.wk,tot=d.k==='profit'?Math.max(1,d.c,d.rc):d.n;
  return `<div class="card duel" style="--c:${r.col}"><div class="row"><span class="sav sm" style="background:${r.col}">${r.e}</span><div style="flex:1"><b>⚔️ Duel with ${esc(r.n)}</b><small class="sub">${wkT(left)} left ${rtc(left)} · winner takes ${money(d.bet)}</small></div></div><p class="sub">${esc(duelText(d))}</p>
  <div class="dv"><small>You</small><div class="bar"><i style="width:${Math.min(100,Math.max(0,d.c)/tot*100)}%;background:var(--lawn)"></i></div><b>${d.k==='profit'?money(d.c):d.c}</b></div>${d.k!=='area'?`<div class="dv"><small>${esc(sh1(r))}</small><div class="bar"><i style="width:${Math.min(100,d.rc/tot*100)}%;background:${r.col}"></i></div><b>${d.k==='profit'?money(d.rc):d.rc}</b></div>`:''}</div>`}

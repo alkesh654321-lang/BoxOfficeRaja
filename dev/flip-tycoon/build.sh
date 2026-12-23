@@ -7,7 +7,7 @@ c3=os.environ.get('C3D','1')=='1'
 h=open('src/head.html').read();sp=open('/home/claude/boxofficeraja/studio/splash-template.html').read()
 h=h.replace('<body>','<body>\n'+sp,1)
 # Load order matters: later files extend earlier ones (see ARCHITECTURE.md).
-files=['engine.js','world.js','build.js','deals.js','ai.js','drama.js','lmk.js','agents.js','buyers.js','devsale.js','ux.js','clock.js','league.js','away.js','takeover.js','deeds.js','art.js','ui.js','cities.js','empire.js']+(['../assets/c3assets.js','city3d.js'] if c3 else [])+['city.js']
+files=['engine.js','world.js','build.js','deals.js','ai.js','drama.js','lmk.js','agents.js','buyers.js','devsale.js','ux.js','clock.js','league.js','away.js','takeover.js','deeds.js','art.js','ui.js','cities.js','empire.js','mind.js']+(['../assets/c3assets.js','city3d.js'] if c3 else [])+['city.js']
 js=''.join(open('src/'+f).read() for f in files)
 tail='\n</script>\n'
 if c3: tail+='<script type="text/plain" id="three-src">\n'+open('assets/three.classic.js').read()+'\n</script>\n'

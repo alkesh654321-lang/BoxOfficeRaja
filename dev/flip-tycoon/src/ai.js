@@ -38,10 +38,10 @@ function rvInterest(h){if(S.war&&S.wk<S.war.until&&h.nb===S.war.nb)return .3;if(
 function pickRival(c,h){if(S.war&&S.wk<S.war.until&&h&&h.nb===S.war.nb){const w=c.find(r=>r.id===S.war.id);if(w)return w}const n=c.find(r=>r.id===S.nem);if(n&&R()<(h&&(h.seen||h.nb===favNB())?.65:.35))return n;return pick(c)}
 function nemTaunt(sheet){const r=gRV(S.nem);if(!r)return;const L=richList(),me=L.findIndex(x=>x.id==='me'),them=L.findIndex(x=>x.id===r.id),last=S.log[0],fav=favNB(),T=[];
  if(last&&S.wk-last.wk<=3)T.push(last.profit>0?`"Saw you sold ${last.addr} for ${money(last.sold)}. I'd have got more."`:`"Lost money on ${last.addr}? Ouch. Want lessons?"`);
- if(fav)T.push(`"${gNB(fav).n}? That's my turf now."`);
+ if(fav)T.push(pickNR('turf',[`"${gNB(fav).n}? That's my turf now."`,`"Saw you sniffing around ${gNB(fav).n} again. Cute."`,`"I own more of ${gNB(fav).n} every week. Have you noticed?"`,`"Nice little patch, ${gNB(fav).n}. Shame if someone outbid you there."`]));
  if(them>=0)T.push(me>them?`"#${me+1} on the Rich List? Enjoy the view from down there."`:`"You're only ahead because I let you. For now."`);
  if(S.owned.some(h=>h.state==='sale'))T.push(`"Nobody wants your listings. I checked."`);
- T.push(pick(r.say));const t=pick(T);
+ T.push(pickNR('say'+r.id,r.say));const t=pickNR('nt'+S.nem,T);
  if(sheet)tell('msg',0,{av:r.e,col:r.col,who:r.n,role:'New message',t,ops:[['Ignore','ok']],msg:1});else news(r.e+' '+r.n+': '+t)}
 
 /* ---------- seller personalities ---------- */
@@ -72,7 +72,7 @@ function storyTick(){const A=S.arcs,C=S.cast;if(S.storyWk>=S.wk-3)return;
  if(A.w&&A.w.step===1&&S.wk-A.w.wk>=26){tell('w',2,{av:'👵',col:'#B07AA1',who:A.w.who,role:'An old friend',t:`"I've told everyone at the bridge club about you, dear." Word of mouth is spreading in ${gNB(A.w.nb).n}.`,ops:[['That\'s lovely','ok']]});addInf(A.w.nb,4);return}
  if(!A.h&&S.stat.renos>=3){A.h={step:0,wk:S.wk};tell('h',0,{av:'🧰',col:'#8C6A3F',who:C.handy,role:'Handyman looking for work',t:`"Saw your crews at work. I'm quick, I'm cheap, and I know every shortcut in the book. $150 a week and I'm yours."`,ops:[['Hire him','yes'],['No thanks','no']]});return}
  if(A.h&&A.h.step===1&&S.wk-A.h.wk>=30){tell('h',2,{av:'🧰',col:'#8C6A3F',who:C.handy,role:'Your handyman',t:`"Boss, ${gRV(pick(RVA())||RIVALS[0]).n} offered me double. Pay me $450 a week and I stay."`,ops:[['Pay him $450','yes'],['Let him go','no']]});return}
- const rn=S.owned.find(h=>h.state==='rent'&&S.wk-h.rented>=20);if(rn&&R()<.07&&(!A.t||S.wk-A.t.wk>25)){const amt=r500(trueValue(rn)*.98);A.t={wk:S.wk,id:rn.id,amt};const sn=pick(LAST);tell('t',0,{av:'🏡',col:'#2F7FB5',who:'The '+sn+' family',role:'Your tenants at '+rn.addr,t:`"We love this house. Our kids are settled here. Would you sell it to us for ${money(amt)}? No agents, no fees."`,ops:[['Sell it to them','yes'],['Keep renting','no']],id:rn.id,amt});return}
+ const rn=S.owned.find(h=>h.state==='rent'&&S.wk-h.rented>=20);if(rn&&R()<.07&&(!A.t||S.wk-A.t.wk>25)){const amt=r500(trueValue(rn)*.98);A.t={wk:S.wk,id:rn.id,amt};const sn=pick(LAST);tell('t',0,{av:'🏡',col:'#2F7FB5',who:'The '+sn+' family',role:'Your tenants at '+rn.addr,t:pickNR('ten',TENANT)(money(amt)),ops:[['Sell it to them','yes'],['Keep renting','no']],id:rn.id,amt});return}
  if(S.lv>=2&&!A.p&&R()<.05){const amt=r500(Math.max(10000,netWorth()*.02));A.p={step:0,wk:S.wk,amt};tell('p',0,{av:'🧑‍🎓',col:'#E07A2E',who:C.kid,role:'Young investor',t:`"I've watched every deal you've made. I've found my first house, but I'm ${money(amt)} short. Back me and I'll pay you back double. Probably."`,ops:[['Back the kid','yes'],['Sorry, no','no']],amt});return}
  if(A.p&&A.p.step===1&&S.wk>=A.p.ret){if(A.p.ok){S.cash+=A.p.amt*2.2;tell('p',2,{av:'🧑‍🎓',col:'#E07A2E',who:C.kid,role:'Your protégé',t:`"We did it! The flip sold. Here's ${money(A.p.amt*2.2)}, as promised. Thank you for believing in me."`,ops:[['Proud of you','ok']]})}else tell('p',2,{av:'🧑‍🎓',col:'#E07A2E',who:C.kid,role:'Your protégé',t:`"I'm so sorry. The foundation was gone and I had to sell at a loss. I'll pay you back one day."`,ops:[['Lesson learned','ok']]});return}
  if(S.nem&&(S.heat[S.nem]||0)>=12&&(!A.n||S.wk-A.n.wk>40)&&R()<.15){const r=gRV(S.nem),c=r500(Math.max(5000,netWorth()*.008));A.n={wk:S.wk};S.rum=S.wk+6;tell('n',0,{av:r.e,col:r.col,who:r.n,role:'Your nemesis',t:`${r.n} is telling everyone your renovations are cheap and nasty. Buyers will offer about 5% less for 6 weeks. A PR firm could stop the rumours for ${money(c)}.`,ops:[['Hire a PR firm','pr'],['Ignore it','no']],c});return}
@@ -100,8 +100,8 @@ function dirTick(){const d=S.dir;d.ex=Math.max(0,d.ex-4);const w=netWorth();d.pe
  if(d.ex<22){d.cd=S.wk+5;spotlight()}}
 function rescue(){const r=R();
  if(r<.45){const n=unlockedNB()[0],h=genHouse(n.id,{wreck:1});h.story=null;h.vb=0;h.iss=[];h.ask=r500(value(h,1)*.68);h.mot=1;h.tip=1;h.pers='desperate';S.market.unshift(h);tell('ava',0,Object.assign({t:`Things look tight, so I went looking. A desperate owner in ${n.n} will take about 32% under value for ${h.addr}. It's a wreck, but a cheap one. This could turn things around.`,ops:[['Show me','see'],['Later','ok']],id:h.id,force:1},asID()))}
- else if(r<.75&&S.debt>0){S.grace=S.wk+6;tell('ava',0,Object.assign({t:`I talked to the bank. Because you've always paid on time, they'll refund your interest for the next 6 weeks. Use the breathing room.`,ops:[['Thanks, '+asN(),'ok']],force:1},asID()))}
- else{const h=S.owned.find(h=>h.state==='sale');if(h){const amt=r500(Math.max(h.price*.99,trueValue(h)));h.offers.push({id:nid(),who:pick(FIRST)+' '+pick(LAST),amt,wk:S.wk});tell('ava',0,Object.assign({t:`I found a serious buyer for ${h.addr}. They've offered ${money(amt)}. Take a look.`,ops:[['See the offer','mine'],['Later','ok']],id:h.id,force:1},asID()))}else{S.grace=S.wk+6;tell('ava',0,Object.assign({t:`Money is tight. I got the bank to refund your interest for 6 weeks. Buy a cheap house, fix it, and get a sale going.`,ops:[['Thanks, '+asN(),'ok']],force:1},asID()))}}}
+ else if(r<.75&&S.debt>0){S.grace=S.wk+6;tell('ava',0,Object.assign({t:pickNR('grace',GRACE1),ops:[['Thanks, '+asN(),'ok']],force:1},asID()))}
+ else{const h=S.owned.find(h=>h.state==='sale');if(h){const amt=r500(Math.max(h.price*.99,trueValue(h)));h.offers.push({id:nid(),who:pick(FIRST)+' '+pick(LAST),amt,wk:S.wk});tell('ava',0,Object.assign({t:`I found a serious buyer for ${h.addr}. They've offered ${money(amt)}. Take a look.`,ops:[['See the offer','mine'],['Later','ok']],id:h.id,force:1},asID()))}else{S.grace=S.wk+6;tell('ava',0,Object.assign({t:pickNR('grace2',GRACE2),ops:[['Thanks, '+asN(),'ok']],force:1},asID()))}}}
 function spotlight(){const k=pstyleK(),ns=unlockedNB();let t='';
  if(k==='bar'){for(let i=0;i<3;i++)S.market.push(genHouse(pick(ns).id,{wreck:1}));t='A storm just hit. Three wrecked houses came onto the Market at once. You love a bargain. Go and look.'}
  else if(k==='lux'){const nb=ns[ns.length-1];S.vip={nb:nb.id,until:S.wk+12};t=`A famous actress is house-hunting in ${nb.n}. If you list a house there with 3 or more luxury upgrades in the next 12 weeks, she'll make a big offer.`}
@@ -111,7 +111,7 @@ function spotlight(){const k=pstyleK(),ns=unlockedNB();let t='';
  else{if(S.nem&&R()<.5){nemTaunt(1);return}dealsTick(1);return}
  tell('ava',0,Object.assign({t,ops:[['Let\'s go','ok']],force:1},asID()))}
 function challenge(){const id=S.nem||(RVA().slice().sort((a,b)=>rvState(b.id).w-rvState(a.id).w)[0]||{}).id;if(!id)return;const r=gRV(id),nb=favNB()||unlockedNB()[0].id;S.war={id,nb,until:S.wk+6};heatAdd(id,2);
- tell('war',0,{av:r.e,col:r.col,who:r.n,role:'Rival · '+r.st,t:`"You're getting too big for this town." ${r.n} declares a bidding war in ${gNB(nb).n}. For 6 weeks they'll chase every house there. Buy fast or lose them.`,ops:[['Game on','ok']],force:1})}
+ tell('war',0,{av:r.e,col:r.col,who:r.n,role:'Rival · '+r.st,t:`${warLine(r,nb)} ${r.n} declares a bidding war in ${gNB(nb).n}. For 6 weeks they'll chase every house there. Buy fast or lose them.`,ops:[['Game on','ok']],force:1})}
 
 /* ---------- weekly AI tick ---------- */
 function aiTick(){Object.keys(S.heat).forEach(k=>S.heat[k]*=.985);
@@ -138,7 +138,7 @@ function avaTips(){const key=[S.wk,S.lmkOn?S.lmkOn.k:'',S.market.length,Math.rou
  S.owned.filter(h=>h.state==='own'&&h.renoDone&&!h.reveal).slice(0,1).forEach(h=>add(80,'🏷️',`${esc(h.addr)} is ready. Sell it or rent it out. Every week it sits costs you money.`,'mine',h.id));
  S.owned.filter(h=>h.state==='sale'&&S.wk-h.listed>=4&&!(h.offers||[]).length&&h.price>trueValue(h)*1.03).slice(0,1).forEach(h=>add(76,'📉',`No offers on ${esc(h.addr)} for ${S.wk-h.listed} weeks. I'd ask about ${money(r500(trueValue(h)))}.`,'sellp',h.id));
  if(S.owned.filter(h=>h.state==='own'||h.state==='reno').length<=S.crews){let best=null;S.market.filter(h=>!h.auc).forEach(h=>{const e=evalDeal(h);if(e.cash<=S.cash+maxLoan(e.buy)&&(!best||e.p>best.p))best=e});
-  if(best&&best.p>0)add(70,'🏆',`Best deal I can see: <b>${esc(best.h.addr)}</b> in ${gNB(best.h.nb).n}. Offer about ${money(best.buy)}, renovate, and sell for about ${money(best.v)}. Profit around <b>${money(best.p)}</b>${best.h.insp?'':' if there are no hidden problems'}.`,'open',best.h.id);
+  if(best&&best.p>0)add(70,'🏆',`Best deal I can see: <b>${esc(best.h.addr)}</b> in ${gNB(best.h.nb).n}. Offer about ${money(best.buy)}, renovate, and sell for about ${money(best.v)}. Profit around <b>${money(best.p)}</b>${best.h.insp?'':' if there are no hidden problems'}.${avaNote()}`,'open',best.h.id);
   else if(!best)add(40,'🔎','Nothing on the Market fits your budget right now. New houses arrive every week.','tab','market')}
  if(S.lmkOn){const L=gLM(S.lmkOn.k);add(S.cash+S.lmkOn.price*.5>S.lmkOn.price*1.02?72:35,L.ic,`A ${RAR[L.r].n.toLowerCase()} landmark is for sale: the ${L.n.toLowerCase()} for ${money(S.lmkOn.price)}. Only ${wkT(S.lmkOn.until-S.wk)} (⏱ ${rt(S.lmkOn.until-S.wk)}) before a rival grabs it.`,'lmk',L.k)}
  const c=S.con.find(c=>!c.done&&c.n>1&&c.c/c.n>=.5);if(c)add(55,'📋',`You're close on a contract: ${esc(ctText(c))}. Reward ${money(c.rew)}.`,'tab','market');

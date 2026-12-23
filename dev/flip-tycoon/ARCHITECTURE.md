@@ -58,6 +58,7 @@ Rules that keep this safe:
 | `ui.js` | Sound, screens, sheets (pop-ups), click handling, `start()` boot |
 | `cities.js` | Your cities: legacy and start-over keep old cities; switching |
 | `empire.js` | City price ladder, moving money, rent sharing, hot market |
+| `mind.js` | The city's mind: no-repeat lines (`pickNR`), rival memory (`rm`), Rich List reactions, assistant calibration (`avaCal`), fresher headlines |
 | `city3d.js` | 3D city view (loads three.js only when opened) |
 | `city.js` | City tab, market extras, staff, backups; ends by calling `start()` |
 
@@ -68,6 +69,7 @@ Rules that keep this safe:
 | `flip1` | The current game (`S`) |
 | `flipCities` | Up to 12 other cities |
 | `flipLegacy` | Legacy points and perks (shared by all cities) |
+| `S.nr`, `S.rmem`, `S.avaCal` (inside `flip1`) | Line history, rival memory, assistant calibration |
 | `flip3d` | `0` if the player chose the flat map |
 | `flipErr` | Last error, for debugging |
 | `ss_splash_seen` (session) | Studio splash already shown |
@@ -92,6 +94,7 @@ price level (`cityK()`: 1, 3, 10, 30, 100). Moving money between cities converts
 - `node tools/audit.js .` → unused functions, duplicate definitions, unused CSS classes.
 - `node tools/overrides.js .` → functions fully replaced elsewhere (dead originals).
 - `python3 tools/actions.py .` → buttons with no handler, handlers with no button.
+- `python3 test/aisim.py 624 11,22,33 out.json` then `python3 tools/aistats.py out.json` → 12-year AI report: pacing, repetition, who speaks, assistant accuracy.
 - `python3 test/fp.py out.json` → seeded 400-week run + every screen's text. Compare two builds to
   prove a clean-up changed nothing. (Timing in the browser makes about 1 run in 3 drift after
   week ~100, including on untouched code; compare against a few runs.)
