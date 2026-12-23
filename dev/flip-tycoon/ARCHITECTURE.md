@@ -59,6 +59,7 @@ Rules that keep this safe:
 | `cities.js` | Your cities: legacy and start-over keep old cities; switching |
 | `empire.js` | City price ladder, moving money, rent sharing, hot market |
 | `mind.js` | The city's mind: no-repeat lines (`pickNR`), rival memory (`rm`), Rich List reactions, assistant calibration (`avaCal`), fresher headlines |
+| `acts.js` | Rivals act on memory: grudge targeting (`S.tgt`), joint ventures (`S.jv`), betrayal |
 | `city3d.js` | 3D city view (loads three.js only when opened) |
 | `city.js` | City tab, market extras, staff, backups; ends by calling `start()` |
 
