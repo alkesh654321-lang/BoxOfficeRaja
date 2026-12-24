@@ -1,7 +1,7 @@
 // Static audit of Curb Appeal sources: unused top-level names, duplicates, patch chains, unused CSS classes.
 const fs=require('fs'),path=require('path'),acorn=require('/opt/node-tools/node_modules/acorn'),walk=require('/opt/node-tools/node_modules/acorn-walk');
 const dir=process.argv[2];const order=fs.readFileSync(path.join(dir,'build.sh'),'utf8').match(/files=\[([^\]]*)\]/)[1].match(/'[^']+'/g).map(s=>s.slice(1,-1));
-const extra=['c3assets.js','city3d.js','city.js'];const files=[...order,...extra.filter(f=>!order.includes(f))].filter(f=>!/c3assets/.test(f));
+const extra=['c3assets.js','city3d.js','home.js','life.js','city.js'];const files=[...order,...extra.filter(f=>!order.includes(f))].filter(f=>!/c3assets/.test(f));
 const decl={},refs={},dupes=[],patches={},where={};let allSrc='';
 for(const f of files){const src=fs.readFileSync(path.join(dir,'src',f),'utf8');allSrc+=src;const ast=acorn.parse(src,{ecmaVersion:2023,locations:true});
  for(const n of ast.body){const add=(id,kind)=>{if(decl[id]&&kind==='function')dupes.push(id+' ('+where[id]+' and '+f+')');decl[id]=decl[id]||kind;where[id]=where[id]||f};

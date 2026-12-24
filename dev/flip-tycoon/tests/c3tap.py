@@ -9,8 +9,8 @@ async def main():
         await pg.goto('file:///home/claude/flip/index.html');await pg.wait_for_timeout(800)
         await pg.evaluate(JS,150)
         await pg.evaluate("()=>{UI.sheet=null;renderSheet();QUEUE=[];UI.tab='city';render()}")
-        await pg.wait_for_function("document.querySelector('.c3cv')&&!document.querySelector('.c3load')",timeout=120000)
-        await pg.evaluate("()=>document.getElementById('c3d').scrollIntoView({block:'center'})");await pg.wait_for_timeout(300)
+        await pg.wait_for_function("document.querySelector('#c3bg .c3cv')&&C3.root",timeout=120000)
+        await pg.evaluate("()=>scrollTo(0,0)");await pg.wait_for_timeout(300)
         xy=await pg.evaluate("""()=>{const pin=C3.root.children.find(o=>o.geometry&&o.geometry.type==='OctahedronGeometry');if(!pin)return null;C3.tgt=[pin.position.x,0,pin.position.z];C3.dist=12;c3draw();
           const v=pin.position.clone().project(C3.cam),r=C3.cv.getBoundingClientRect();return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height,pin.userData.ref.t,pin.userData.ref.id]}""")
         print('pin',xy)

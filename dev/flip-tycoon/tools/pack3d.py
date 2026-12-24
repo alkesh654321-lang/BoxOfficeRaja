@@ -13,15 +13,22 @@ def acc(j,bin_,i):
   return np.frombuffer(bin_,dt,a['count']*n,off).reshape(a['count'],n)
 b64=lambda a:base64.b64encode(a.tobytes()).decode()
 out={'tex':{},'m':{}}
-for kit,folder in [('com','com'),('sub','sub'),('road','road')]:
-  out['tex'][kit]='data:image/png;base64,'+base64.b64encode(open(f'{SRC}/tex_{ {"com":"commercial","sub":"suburban","road":"roads"}[kit]}/colormap.png','rb').read()).decode()
+for kit,folder in [('com','com'),('sub','sub'),('road','road'),('car','car')]:
+  out['tex'][kit]='data:image/png;base64,'+base64.b64encode(open(f'{SRC}/tex_{ {"com":"commercial","sub":"suburban","road":"roads","car":"cars"}[kit]}/colormap.png','rb').read()).decode()
   for f in sorted(glob.glob(f'{SRC}/{folder}/*.glb')):
     b=open(f,'rb').read();l=struct.unpack('<I',b[12:16])[0];j=json.loads(b[20:20+l]);o=20+l
     bl=struct.unpack('<I',b[o:o+4])[0];bin_=b[o+8:o+8+bl]
-    pr=j['meshes'][0]['primitives'][0];at=pr['attributes']
-    P=acc(j,bin_,at['POSITION']).astype(np.float64);N=acc(j,bin_,at['NORMAL']);U=acc(j,bin_,at['TEXCOORD_0']).astype(np.float64);I=acc(j,bin_,pr['indices']).ravel()
-    nd=j['nodes'][0]
-    if 'scale' in nd: P*=nd['scale']
+    Ps,Ns,Us,Is,off=[],[],[],[],0
+    for nd in j['nodes']:
+      if 'mesh' not in nd: continue
+      for pr in j['meshes'][nd['mesh']]['primitives']:
+        at=pr['attributes'];p_=acc(j,bin_,at['POSITION']).astype(np.float64).copy();n_=acc(j,bin_,at['NORMAL']).astype(np.float64).copy();u_=acc(j,bin_,at['TEXCOORD_0']).astype(np.float64);i_=acc(j,bin_,pr['indices']).ravel().astype(np.int64)
+        if 'rotation' in nd:
+          x,y,z,w=nd['rotation'];R=np.array([[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],[2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],[2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]]);p_=p_@R.T;n_=n_@R.T
+        if 'scale' in nd: p_*=nd['scale']
+        if 'translation' in nd: p_+=nd['translation']
+        Ps.append(p_);Ns.append(n_);Us.append(u_);Is.append(i_+off);off+=len(p_)
+    P=np.concatenate(Ps);N=np.concatenate(Ns);U=np.concatenate(Us);I=np.concatenate(Is)
     mn,mx=P.min(0),P.max(0);sz=np.maximum(mx-mn,1e-6)
     q=np.round((P-mn)/sz*65535-32768).astype(np.int16)
     nq=np.clip(np.round(N*127),-127,127).astype(np.int8)

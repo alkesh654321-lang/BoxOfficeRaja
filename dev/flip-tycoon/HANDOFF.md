@@ -5,14 +5,14 @@ Read this first when resuming. Everything needed is in this repo.
 ## Where things are
 | What | Where |
 |---|---|
-| Latest game (v4.0) | `dev/flip-tycoon/CurbAppeal-v4.0.html` (every older version beside it) |
+| Latest game | newest `dev/flip-tycoon/CurbAppeal-v*.html` (every older version beside it) |
 | Source code | `dev/flip-tycoon/src/` (load order in `build.sh`), guide in `ARCHITECTURE.md` |
 | 3D art + engine | `dev/flip-tycoon/assets/` (Kenney CC0 models, three.js r188 MIT) |
 | Tests | `dev/flip-tycoon/tests/` (`run_all.sh` = full suite, 28 tests) |
 | Tools | `dev/flip-tycoon/tools/` (audit, AI stats, asset packing) |
 | Android app | `curb-android/` + `.github/workflows/curb.yml` (push → GitHub builds `CurbAppeal.apk` as release `curb-build-N`) |
 | Version history | `PROGRESS.md` (one line per release, newest near the "7 ranks" line) |
-| Online game | claude.ai artifact slug `f97b14ee-7c9a-441b-9cbc-050407ef6db3` (latest version id `1798077156-9ad3` = v4.0) |
+| Online game | claude.ai artifact slug `f97b14ee-7c9a-441b-9cbc-050407ef6db3` (see PROGRESS.md for latest) |
 
 ## Restoring the workspace in a new chat
 ```

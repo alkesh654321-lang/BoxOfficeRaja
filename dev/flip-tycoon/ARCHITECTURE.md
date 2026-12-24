@@ -64,6 +64,8 @@ Rules that keep this safe:
 | `economy.js` | Economic cycles (`S.eco`): boom, recession, rate shock, tourism; warnings, effects on demand/offers/rent/lending |
 | `hq.js` | Headquarters tiers (`S.hq`) with perks, business identity (`S.id`, `idM()` multipliers), HQ in 3D |
 | `city3d.js` | 3D city view (loads three.js only when opened) |
+| `home.js` | City as home screen: full-screen 3D layer (`#c3bg`), tabs as panels, camera centred in the visible band |
+| `life.js` | Street life: cars (Kenney car kit) and people, door visits, 30 fps loop only while visible |
 | `city.js` | City tab, market extras, staff, backups; ends by calling `start()` |
 
 ## Saved data (on the player's device)

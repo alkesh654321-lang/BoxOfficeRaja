@@ -12,7 +12,7 @@ const C3MIX={rust:{sub:.8,com:.2,sky:0,d:.4},maple:{sub:.92,com:.08,sky:0,d:.48}
 const C3DEV={home:'sub/building-type-n',villa:'sub/building-type-m',apt:'com/building-l',mall:'com/building-n',hotel:'com/building-i',office:'com/building-skyscraper-c',tower:'com/building-skyscraper-d',community:'sub/building-type-f',stadium:'com/building-k',sky:'com/building-skyscraper-d'};
 const C3H={sky:1.7,tower:1.25,office:1.1};
 function c3want(){if(C3.on===null){let v=null;try{v=localStorage.getItem('flip3d')}catch(_){}C3.on=v!=='0'}return C3.on&&c3gl()}
-function c3gl(){if(C3.ok===null){try{const c=document.createElement('canvas');C3.ok=!!(window.WebGLRenderingContext&&(c.getContext('webgl2')||c.getContext('webgl')))&&!!document.getElementById('three-src')}catch(_){C3.ok=false}}return C3.ok}
+function c3gl(){if(C3.ok===null){if(!document.getElementById('three-src')&&document.readyState==='loading')return false;try{const c=document.createElement('canvas');C3.ok=!!(window.WebGLRenderingContext&&(c.getContext('webgl2')||c.getContext('webgl')))&&!!document.getElementById('three-src')}catch(_){C3.ok=false}}return C3.ok}
 function c3set(v){C3.on=v;try{localStorage.setItem('flip3d',v?'1':'0')}catch(_){}render()}
 /* ---------- district growth stage ---------- */
 function c3dens(nb){const m=C3MIX[nb],g=(S.gent||{})[nb]||0,rv=typeof revLv==='function'?revLv(nb):0,mk=(S.mkt&&S.mkt[nb])||1,il=typeof inflLv==='function'?inflLv(nb):0;
@@ -86,7 +86,7 @@ function c3build(){const T=C3.T,it=c3items(),sig=c3sigOf(it);if(sig===C3.sig&&C3
   c3label(root,cx*8+3,cy*8+3,gNB(nb).n,open)});
  /* turn lists into instanced meshes */
  const M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),V=new T.Vector3(),SC=new T.Vector3();
- Object.entries(inst).forEach(([k,L])=>{const g=c3geo(k);if(!g)return;const mat=C3.mat[g.userData.kit];const im=new T.InstancedMesh(g,mat,L.length);im.castShadow=k.indexOf('road-')<0;im.receiveShadow=true;im.userData.refs=[];
+ Object.entries(inst).forEach(([k,L])=>{const g=c3geo(k);if(!g)return;const mat=C3.mat[g.userData.kit];const im=new T.InstancedMesh(g,mat,L.length);im.castShadow=k.indexOf('road-')<0;im.receiveShadow=true;im.userData.refs=[];im.userData.k=k;
   L.forEach((o,i)=>{E.set(0,o.rot,0);Q.setFromEuler(E);const rs=k.startsWith('road/road')?1:o.sx;SC.set(rs,o.sy,rs);V.set(o.x,0,o.y===undefined?o.z:o.z);M.compose(V,Q,SC);im.setMatrixAt(i,M);im.userData.refs.push(o.ref)});
   im.instanceMatrix.needsUpdate=true;im.computeBoundingSphere();root.add(im);C3.pick.push(im)})}
 function c3plate(root,x,z,col,ref){const T=C3.T,m=new T.Mesh(new T.PlaneGeometry(.96,.96),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.85}));m.rotation.x=-Math.PI/2;m.position.set(x,.006,z);m.userData={own:1,ref};root.add(m)}
@@ -134,7 +134,7 @@ function c3card(){const tog=`<div class="c3tog" role="group" aria-label="City vi
 function c3mount(){const w=document.getElementById('c3d');if(!w)return;c3boot().then(()=>{if(!w.isConnected)return;const ld=w.querySelector('.c3load');if(ld)ld.remove();if(C3.cv.parentNode!==w)w.insertBefore(C3.cv,w.firstChild);c3build();c3light();c3draw()}).catch(e=>{reportErr(e);C3.ok=false;C3.on=false;render()})}
 function c3click(a,v){if(a==='c3mode'){c3set(v==='1');return 1}if(a==='c3reset'){Object.assign(C3,{az:.78,pol:.92,dist:30,tgt:[11.5,0,11.5]});c3draw();return 1}return 0}
 const _vCity=vCity;vCity=function(){const h=_vCity();const i=h.indexOf('<div class="card"><h3>🗺️ The city</h3>');if(i<0)return h;const j=h.indexOf('</p></div>',i);return j<0?h:h.slice(0,i)+c3card()+h.slice(j+10)};
-const _renderC3=render;render=function(){_renderC3();if(UI.tab==='city')setTimeout(c3mount,0)};
+const _renderC3=render;render=function(){_renderC3();if(UI.tab==='city'&&!(typeof homeOn==='function'&&homeOn()))setTimeout(c3mount,0)};
 window.addEventListener('resize',()=>{if(C3.r)c3req()});
-setInterval(()=>{if(C3.r&&C3.cv&&C3.cv.isConnected&&UI.tab==='city'&&!document.hidden&&C3.forceN==null){const n=c3night();if(Math.abs(n-(C3.nn||0))>.01){c3light();c3draw()}}},400);
+setInterval(()=>{if(C3.r&&C3.cv&&C3.cv.isConnected&&(UI.tab==='city'||document.body.classList.contains('c3home'))&&!document.hidden&&C3.forceN==null){const n=c3night();if(Math.abs(n-(C3.nn||0))>.01){c3light();c3draw()}}},400);
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-a]');if(el&&c3click(el.dataset.a,el.dataset.v)){e.stopImmediatePropagation();e.preventDefault()}},true);
