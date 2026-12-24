@@ -25,7 +25,7 @@ function bCost(d,t,ql){return r500(bArea(d,t)*gNB(d.nb).ppsf*gBT(t).cr*(ql?1.45:
 function bValue(d,t,ql,ab){t=t||d.t;ql=ql===undefined?d.ql:ql;ab=ab===undefined?(d.ab||0):ab;return bArea(d,t)*gNB(d.nb).ppsf*S.mkt[d.nb]*gBT(t).vm*qlMul(d.nb,ql)*(1+ab)*supMul(d.nb)}
 const landVal=d=>d.land*S.mkt[d.nb]/d.m0;
 function devValue(d){if(d.state==='plot')return landVal(d);if(d.state==='build')return landVal(d)+d.paid*.85;return bValue(d)}
-const bWeeks=t=>Math.max(2,Math.round(gBT(t).wk*(1-S.speed*.15)));
+const bWeeks=t=>Math.max(2,Math.round(gBT(t).wk*(1-S.speed*.15)*(typeof idM==='function'?idM('bwk'):1)));
 function devInc(d,t,ql){const T=gBT(t||d.t);let v=bValue(d,t,ql)*T.yld/52*rentMul();if(T.sea&&!t)v*=1+.45*Math.sin(2*Math.PI*(S.wk%52)/52);return Math.round(v)}
 function startBuild(d,t,ql){const T=gBT(t);if(S.lv<T.lv){toast('Reach '+LV[T.lv].n+' first.');return}if(crewsBusy()>=S.crews){toast('All your crews are busy. Hire another crew in Company.');return}
  const cost=bCost(d,t,ql),dep=r500(cost*.2);if(S.cash<dep){toast('You need '+money(dep,false)+' for the deposit.');return}

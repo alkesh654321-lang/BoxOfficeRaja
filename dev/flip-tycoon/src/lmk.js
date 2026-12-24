@@ -26,7 +26,7 @@ const setDone=s=>s.ks.every(ownsL);
 const setBonus=k=>SETS.filter(s=>s.ks.includes(k)&&setDone(s)).length*.2;
 const lmkInc=x=>Math.round(x.v*gLM(x.k).y/52*(1+setBonus(x.k)));
 const lmkVal=()=>(S.lmk||[]).reduce((a,x)=>a+x.v,0);
-const lmkIncome=()=>(S.lmk||[]).reduce((a,x)=>a+lmkInc(x),0);
+const lmkIncome=()=>(S.lmk||[]).reduce((a,x)=>a+lmkInc(x),0)*(typeof idM==='function'?idM('inv'):1);
 
 function lmkTick(){S.lmk=S.lmk||[];S.lmkHeld=S.lmkHeld||{};
  S.lmk.forEach(x=>{x.v*=1.0015;const i=lmkInc(x);S.cash+=i;x.earned=(x.earned||0)+i});

@@ -62,6 +62,7 @@ Rules that keep this safe:
 | `acts.js` | Rivals act on memory: grudge targeting (`S.tgt`), joint ventures (`S.jv`), betrayal |
 | `areas.js` | Neighbourhood stages (`S.ast`), investor influx (`S.influx`), protest choice, tip-offs, levy |
 | `economy.js` | Economic cycles (`S.eco`): boom, recession, rate shock, tourism; warnings, effects on demand/offers/rent/lending |
+| `hq.js` | Headquarters tiers (`S.hq`) with perks, business identity (`S.id`, `idM()` multipliers), HQ in 3D |
 | `city3d.js` | 3D city view (loads three.js only when opened) |
 | `city.js` | City tab, market extras, staff, backups; ends by calling `start()` |
 

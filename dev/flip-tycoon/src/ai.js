@@ -63,7 +63,7 @@ const _rentOut=rentOut;rentOut=function(h){_rentOut(h);S.prof.nb[h.nb]=(S.prof.n
 const _designDone=designDone;designDone=function(h){_designDone(h);const g=S.gent[h.nb]||0;if(g<.15){S.gent[h.nb]=g+.004;bump(h.nb,1.004);if(Math.floor((g+.004)/.04)>Math.floor(g/.04))paper('Your work is changing '+gNB(h.nb).n,'Renovated homes are lifting the whole street. Cafes are moving in.','Prices in '+gNB(h.nb).n+' are up '+Math.round((g+.004)*100)+'% thanks to you.','☕')}};
 const _startReno2=startReno;startReno=function(h){_startReno2(h);if(h.state==='reno'&&S.danny&&h.left>1&&R()<.4){h.left--;h.total--;news('🧰 '+S.cast.handy.split(' ')[0]+' found a shortcut. '+h.addr+' will finish a week early.')}};
 let satur=nb=>Math.max(0,S.owned.filter(h=>h.nb===nb&&h.state==='sale').length-1)*.08;
-const offMod=nb=>(nb==='hill'&&S.sig&&S.sig.golf&&S.sig.golf.st==='done'?.05:0)+(S.bad&&S.bad.nb===nb&&S.wk<S.bad.until?-.04:0)+(S.rum&&S.wk<S.rum?-.05:0)+(typeof ecoOff==='function'?ecoOff(nb):0);
+const offMod=nb=>(nb==='hill'&&S.sig&&S.sig.golf&&S.sig.golf.st==='done'?.05:0)+(S.bad&&S.bad.nb===nb&&S.wk<S.bad.until?-.04:0)+(S.rum&&S.wk<S.rum?-.05:0)+(typeof ecoOff==='function'?ecoOff(nb):0)+(typeof hqOff==='function'?hqOff():0);
 
 /* ---------- story engine ---------- */
 function tell(arc,step,o){if(!o.force&&S.storyWk>=S.wk)return 0;S.storyWk=S.wk;if(S.arcs[arc]&&typeof S.arcs[arc]==='object')S.arcs[arc].step=step;queue(Object.assign({k:'story',arc,step},o));return 1}

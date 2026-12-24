@@ -64,10 +64,10 @@ function tipoffTick(){const t=S.tipoff;if(!t||S.wk<t.wk)return;S.tipoff=null;con
 
 /* ================= v2.1: buy out rivals ================= */
 const RVA=()=>RIVALS.filter(r=>!S.acq.some(a=>a.id===r.id));
-const buyoutCost=x=>r500(x.w*.55);
+const buyoutCost=x=>r500(x.w*.55*(typeof idM==='function'?idM('buyout'):1));
 const canBuyout=x=>S.lv>=4&&netWorth()>=x.w*2;
 
-const acqIncome=()=>S.acq.reduce((a,x)=>a+x.inc,0);
+const acqIncome=()=>S.acq.reduce((a,x)=>a+x.inc,0)*(typeof idM==='function'?idM('inv'):1);
 
 /* ================= v2.1: ambitions (endgame) ================= */
 const AMB=[

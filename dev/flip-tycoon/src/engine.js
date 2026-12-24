@@ -1,6 +1,6 @@
 /* ================= CURB APPEAL: data ================= */
 'use strict';
-const GAME_VER='3.9',SAVE='flip1';
+const GAME_VER='4.0',SAVE='flip1';
 const CUR={USD:{s:'$',r:1,m:0},EUR:{s:'€',r:.92,m:1},GBP:{s:'£',r:.79,m:1},AUD:{s:'A$',r:1.52,m:1}};
 const NB=[
  {id:'rust',n:'Rust Row',d:'Old worker cottages by the rail yard. Cheap, slow buyers.',ppsf:72,lab:.63,lux:.3,dem:.8,lv:1},
@@ -113,7 +113,7 @@ function buy(h,price,useLoan){const cl=closing(price),loan=useLoan?Math.min(maxL
 function taskCost(h,k,lvl){const c=gC(k),n=gNB(h.nb),mult=k==='bath'?h.baths*.7+.3:1,std=c.c*h.sq*n.lab*mult;
  const m=costMul();if(lvl===0)return r500(Math.max(300,std*.5*(100-h.c[k])/100)*m);if(lvl===1)return r500(std*m);return r500(std*2.6*m)}
 const taskWk=lvl=>[1,1.75,2.5][lvl];
-const sizeF=h=>clamp(Math.pow((h&&h.sq||1600)/1600,.75),.55,2.4);
+const sizeF=h=>clamp(Math.pow((h&&h.sq||1600)/1600,.75),.55,2.4)*(typeof idM==='function'?idM('speed'):1);
 const crewsBusy=()=>S.owned.filter(h=>h.state==='reno').length+S.dev.filter(d=>d.state==='build').length;
 function planOK(h,k,lvl){if(lvl===0&&h.c[k]>=75)return 0;if(lvl>0&&h.q[k]>=lvl&&h.c[k]>=90)return 0;if(lvl===2&&NOLUX.includes(k))return 0;return 1}
 function startReno(h){if(!h.plan||!Object.keys(h.plan).length)return toast('Pick some work first.');if(crewsBusy()>=S.crews)return toast('All your crews are busy. Hire another crew in Company.');
