@@ -1,6 +1,6 @@
 /* ================= CURB APPEAL: data ================= */
 'use strict';
-const GAME_VER='3.8',SAVE='flip1';
+const GAME_VER='3.9',SAVE='flip1';
 const CUR={USD:{s:'$',r:1,m:0},EUR:{s:'€',r:.92,m:1},GBP:{s:'£',r:.79,m:1},AUD:{s:'A$',r:1.52,m:1}};
 const NB=[
  {id:'rust',n:'Rust Row',d:'Old worker cottages by the rail yard. Cheap, slow buyers.',ppsf:72,lab:.63,lux:.3,dem:.8,lv:1},
@@ -130,7 +130,7 @@ function renoTick(h){if(h.state!=='reno')return;crewRoll(h);h.left=Math.max(0,h.
 const agentFee=p=>r500(p*feeRate());
 function listForSale(h,price,stage){h.state='sale';h.price=r500(price);h.listed=S.wk;h.offers=[];if(stage&&!h.staged){const c=r500(value(h)*.008);if(S.cash<c){toast('Not enough cash to stage.')}else{S.cash-=c;h.spent+=c;h.staged=1}}save()}
 function offersTick(h){if(h.state!=='sale')return;const v=trueValue(h),n=gNB(h.nb),ratio=h.price/v,curb=(h.c.garden+h.c.paint)/200;
- const p=clamp(.62*n.dem*S.mkt[h.nb]**.5+(1.05-ratio)*2.2+curb*.25+(h.staged?.12:0)-(S.rate-.05)*3+st('agent')*.06+.06*revLv(h.nb)-satur(h.nb),0.03,.95),ib=1+infl(h.nb)[2]+offMod(h.nb);
+ const p=clamp(.62*n.dem*S.mkt[h.nb]**.5+(1.05-ratio)*2.2+curb*.25+(h.staged?.12:0)-(S.rate-.05)*3+st('agent')*.06+.06*revLv(h.nb)-satur(h.nb)+(typeof ecoDem==='function'?ecoDem(h.nb):0),0.03,.95),ib=1+infl(h.nb)[2]+offMod(h.nb);
  h.offers=(h.offers||[]).filter(o=>S.wk-o.wk<5);
  buyersVisit(h,p,v,ib);
  if(S.wk>5&&R()<.06){const c=S.rv.filter(x=>!S.acq.some(a=>a.id===x.id)&&rvFits(gRV(x.id),h.nb)&&x.w>h.price*1.5);if(c.length){const x=pick(c),r=gRV(x.id);h.offers.push({id:nid(),who:r.e+' '+r.n,rv:r.id,amt:r500(Math.min(h.price*1.06,v*(.97+R()*.08))),wk:S.wk})}}}

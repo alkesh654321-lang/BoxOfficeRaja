@@ -78,8 +78,8 @@ function event(){if(S.wk<3||R()>.12*evBoost())return;const n=pick(unlockedNB()),
   [3,()=>{bump(n.id,1.06);news('📈 A tech campus opens near '+n.n+'. Prices there jump 6%.')}],
   [2.4,()=>{bump(n.id,.95);news('📉 A highway plan worries '+n.n+' buyers. Prices dip 5%.')}],
   [1.1,()=>{bump(n.id,1.09);paper('New metro line for '+n.n,'Commuters cheer as the city approves three new stations.','Prices in '+n.n+' jump 9%.','🚇')}],
-  [S.wk>30?.6:0,()=>{NB.forEach(x=>bump(x.id,.92));paper('Housing market wobbles','Nervous buyers wait after a weak jobs report.','Prices fall 8% everywhere. Bargain time.','📉')}],
-  [.7,()=>{NB.forEach(x=>bump(x.id,1.05));paper('Property boom!','Big bonuses and few listings send buyers into a frenzy.','Prices rise 5% everywhere.','🚀')}],
+  [S.wk>30&&!(S.eco&&S.eco.ph!=='calm')?.25:0,()=>{NB.forEach(x=>bump(x.id,.95));paper('Housing market wobbles','Nervous buyers wait after a weak jobs report.','Prices fall 5% everywhere. Bargain time.','📉')}],
+  [S.eco&&S.eco.ph!=='calm'?0:.35,()=>{NB.forEach(x=>bump(x.id,1.05));paper('Property boom!','Big bonuses and few listings send buyers into a frenzy.','Prices rise 5% everywhere.','🚀')}],
   [1.4,()=>{S.market.push(genHouse(n.id,{wreck:1}));news('🏚️ A storm-damaged house just hit the market in '+n.n+'. Bargain hunters, go!')}],
   [S.owned.some(h=>h.state!=='rent')?.8:0,()=>{const h=pick(S.owned.filter(h=>h.state!=='rent'));h.c.garden=Math.max(5,h.c.garden-20);news('⛈️ A storm wrecked the garden at '+h.addr+'.')}],
   [1.3,()=>{const d=R()<(S.rate>.065?.65:.35)?-.0025:.0025;S.rate=clamp(S.rate+d,.035,.1);news((d<0?'🏦 The central bank cuts rates':'🏦 The central bank raises rates')+'. Mortgages now '+(S.rate*100).toFixed(2)+'%.')}],
@@ -137,7 +137,7 @@ const salaries=()=>STAFF.reduce((a,x)=>a+SAL[st(x.k)],0);
 const feeRate=()=>.05-[0,.01,.015,.02][st('agent')];
 const costMul=()=>(1-.05*st('fore'))*(S.cm&&S.wk<S.cm.until?S.cm.m:1);
 const archB=()=>[0,.02,.04,.07][st('arch')];
-const rentMul=()=>1+[0,.08,.16,.25][st('mgr')];
+const rentMul=()=>(1+[0,.08,.16,.25][st('mgr')])*(typeof ecoRent==='function'?ecoRent():1);
 const eRate=()=>Math.max(.01,S.rate-[0,.005,.01,.015][st('acct')]);
 const holdMul=()=>st('acct')>=3?.7:1;
 const inspCost=h=>st('insp')>=2?0:r500((250+h.sq*.25*gNB(h.nb).lab)*(st('insp')?.5:1));
