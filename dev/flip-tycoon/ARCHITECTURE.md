@@ -60,6 +60,7 @@ Rules that keep this safe:
 | `empire.js` | City price ladder, moving money, rent sharing, hot market |
 | `mind.js` | The city's mind: no-repeat lines (`pickNR`), rival memory (`rm`), Rich List reactions, assistant calibration (`avaCal`), fresher headlines |
 | `acts.js` | Rivals act on memory: grudge targeting (`S.tgt`), joint ventures (`S.jv`), betrayal |
+| `areas.js` | Neighbourhood stages (`S.ast`), investor influx (`S.influx`), protest choice, tip-offs, levy |
 | `city3d.js` | 3D city view (loads three.js only when opened) |
 | `city.js` | City tab, market extras, staff, backups; ends by calling `start()` |
 
