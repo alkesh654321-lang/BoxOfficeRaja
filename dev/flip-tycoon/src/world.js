@@ -67,7 +67,7 @@ const FINDS=[
 function findRoll(h){let p=.17;if(h.story==='hoard')p=.75;else if(h.story==='capsule')p=.55;if(R()>p)return;
  const pool=FINDS.filter(f=>!f.gar||gST(h.sty).gar),f=pick(pool),base=gNB(h.nb).ppsf*h.sq*S.mkt[h.nb];let cash=0,msg='';
  if(f.cash){cash=r500(base*(f.cash[0]+R()*(f.cash[1]-f.cash[0])));S.cash+=cash;h.found=(h.found||0)+cash;msg='You sold it for '+money(cash,false)+'.'}else msg=f.fx(h);
- S.stat.finds++;cprog('find');news(f.ic+' Lucky find at '+h.addr+': '+f.t.toLowerCase());queue({k:'find',ic:f.ic,t:f.t,msg,cash,addr:h.addr})}
+ (h.finds=h.finds||[]).push({ic:f.ic,t:f.t,msg});S.stat.finds++;cprog('find');news(f.ic+' Lucky find at '+h.addr+': '+f.t.toLowerCase());queue({k:'find',ic:f.ic,t:f.t,msg,cash,addr:h.addr})}
 
 /* ================= v2: events & headlines ================= */
 const CELEB=['A famous TV chef','A pop star','A pro quarterback','A Hollywood director','A tennis champion','A best-selling novelist','A famous podcaster'];

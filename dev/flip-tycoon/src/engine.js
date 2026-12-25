@@ -1,6 +1,6 @@
 /* ================= CURB APPEAL: data ================= */
 'use strict';
-const GAME_VER='4.1.2',SAVE='flip1';
+const GAME_VER='4.1.3',SAVE='flip1';
 const CUR={USD:{s:'$',r:1,m:0},EUR:{s:'€',r:.92,m:1},GBP:{s:'£',r:.79,m:1},AUD:{s:'A$',r:1.52,m:1}};
 const NB=[
  {id:'rust',n:'Rust Row',d:'Old worker cottages by the rail yard. Cheap, slow buyers.',ppsf:72,lab:.63,lux:.3,dem:.8,lv:1},
@@ -76,7 +76,7 @@ function qbonus(h){const n=gNB(h.nb);return 1+COMP.reduce((a,c)=>a+c.w*(h.q[c.k]
 function value(h,raw){const n=gNB(h.nb),base=n.ppsf*h.sq*S.mkt[h.nb];let v=base*(.55+.6*cond(h))*qbonus(h)*(1+(h.vb||0));if(h.pool)v*=1+.06*n.lux;if(!raw)v-= (h.iss||[]).filter(i=>!i.fixed&&i.known).reduce((a,i)=>a+i.cost*base,0);return Math.max(base*.3,v)}
 function trueValue(h){const n=gNB(h.nb),base=n.ppsf*h.sq*S.mkt[h.nb];return value(h,1)-(h.iss||[]).filter(i=>!i.fixed).reduce((a,i)=>a+i.cost*base,0)}
 function addr(){return ri(4,980)+' '+pick(STREET)+' '+pick(SUF)}
-function genHouse(nbId,opt){opt=opt||{};const nb=gNB(nbId),sty=gST(pick(NBSTY[nbId])),sq=Math.round(ri(sty.sq[0],sty.sq[1])/10)*10;
+function genHouse(nbId,opt){opt=opt||{};const nb=gNB(nbId),sty=gST(pick(NBSTY[nbId])),sq=(S&&(S.lv||0)<=1&&!opt.big)?Math.round(ri(550,900)/10)*10:Math.round(ri(sty.sq[0],sty.sq[1])/10)*10;
  const lo=opt.wreck?5:15,hi=opt.wreck?45:70,c={};COMP.forEach(x=>c[x.k]=ri(lo,hi));
  if(R()<.25){const k=pick(COMP).k;c[k]=ri(70,90)}
  const q={};COMP.forEach(x=>q[x.k]=0);
@@ -112,8 +112,8 @@ function buy(h,price,useLoan){const cl=closing(price),loan=useLoan?Math.min(maxL
 /* ================= renovation ================= */
 function taskCost(h,k,lvl){const c=gC(k),n=gNB(h.nb),mult=k==='bath'?h.baths*.7+.3:1,std=c.c*h.sq*n.lab*mult;
  const m=costMul();if(lvl===0)return r500(Math.max(300,std*.5*(100-h.c[k])/100)*m);if(lvl===1)return r500(std*m);return r500(std*2.6*m)}
-const taskWk=lvl=>[1,1.75,2.5][lvl];
-const sizeF=h=>clamp(Math.pow((h&&h.sq||1600)/1600,.75),.55,2.4)*(typeof idM==='function'?idM('speed'):1);
+const taskWk=lvl=>[2,3.5,5][lvl];
+const sizeF=h=>clamp(Math.pow((h&&h.sq||1600)/1600,1),.6,3.2)*(typeof idM==='function'?idM('speed'):1);
 const crewsBusy=()=>S.owned.filter(h=>h.state==='reno').length+S.dev.filter(d=>d.state==='build').length;
 function planOK(h,k,lvl){if(lvl===0&&h.c[k]>=75)return 0;if(lvl>0&&h.q[k]>=lvl&&h.c[k]>=90)return 0;if(lvl===2&&NOLUX.includes(k))return 0;return 1}
 function startReno(h){if(!h.plan||!Object.keys(h.plan).length)return toast('Pick some work first.');if(crewsBusy()>=S.crews)return toast('All your crews are busy. Hire another crew in Company.');
