@@ -131,7 +131,7 @@ function avaTips(){const key=[S.wk,S.lmkOn?S.lmkOn.k:'',S.market.length,Math.rou
  if(S.cash<0)add(99,'🚨',`You're ${money(-S.cash)} in the red. Sell or rent something soon.`,'tab','mine');
  S.owned.filter(h=>h.state==='sale'&&(h.offers||[]).length).slice(0,1).forEach(h=>{const o=h.offers.slice().sort((a,b)=>b.amt-a.amt)[0],p=o.amt-agentFee(o.amt)-h.paid-h.spent-(h.held||0);add(95,'💰',`${esc(h.addr)} has an offer of <b>${money(o.amt)}</b>. That's ${p>=0?'a profit of':'a loss of'} about ${money(Math.abs(p))}.`,'mine',h.id)});
  S.market.filter(h=>h.rv&&h.seen).slice(0,1).forEach(h=>add(90,'⚠️',`${esc(gRV(h.rv).n)} is about to buy ${esc(h.addr)}, the house you looked at. Decide now.`,'open',h.id));
- S.owned.filter(h=>h.reveal).slice(0,1).forEach(h=>add(88,'✨',`The renovation at ${esc(h.addr)} is done. Come and see the before and after.`,'reveal',h.id));
+ S.owned.filter(h=>h.reveal).slice(0,1).forEach(h=>add(88,'✨',`The renovation at ${esc(h.addr)} is done. Tap it on the city to unveil it.`,'reveal',h.id));
  S.dev.filter(d=>d.state==='done'&&d.t).slice(0,1).forEach(d=>add(87,'🏗️',`Your ${gBT(d.t).n.toLowerCase()} is finished. ${d.off?'An investor offers '+money(d.off.amt)+'.':'Set an asking price and investors will come.'}`,'dev',d.id));
  S.dev.filter(d=>d.state==='build'&&d.pause).slice(0,1).forEach(d=>add(92,'⏸️',`Work at ${esc(d.addr)} is paused for lack of cash.`,'dev',d.id));
  if(crewsBusy()<S.crews){const h=S.owned.find(h=>h.state==='own'&&!h.renoDone);if(h)add(85,'🔨',`${esc(h.addr)} is sitting idle and a crew is free. Plan the renovation.`,'plan',h.id)}

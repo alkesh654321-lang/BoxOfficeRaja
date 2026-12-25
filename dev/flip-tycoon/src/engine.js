@@ -1,6 +1,6 @@
 /* ================= CURB APPEAL: data ================= */
 'use strict';
-const GAME_VER='4.1.3',SAVE='flip1';
+const GAME_VER='4.1.4',SAVE='flip1';
 const CUR={USD:{s:'$',r:1,m:0},EUR:{s:'€',r:.92,m:1},GBP:{s:'£',r:.79,m:1},AUD:{s:'A$',r:1.52,m:1}};
 const NB=[
  {id:'rust',n:'Rust Row',d:'Old worker cottages by the rail yard. Cheap, slow buyers.',ppsf:72,lab:.63,lux:.3,dem:.8,lv:1},
@@ -124,7 +124,7 @@ function finishTask(h,t){if(t.l===0)h.c[t.k]=Math.max(h.c[t.k],ri(74,80));else{h
  const is=h.iss.find(i=>i.c===t.k&&!i.fixed);if(is){is.fixed=1;if(!is.known){is.known=1;const base=gNB(h.nb).ppsf*h.sq,extra=r500(is.cost*base*.5);S.cash-=extra;h.spent+=extra;h.left+=is.wk;h.total+=is.wk;queue({k:'surprise',id:h.id,n:is.n,c:extra,wk:is.wk})}}}
 function renoTick(h){if(h.state!=='reno')return;crewRoll(h);h.left=Math.max(0,h.left-1);const sum=h.tasks.reduce((a,t)=>a+t.wk,0);let done=(h.total-h.left)/h.total*sum+1e-9;
  h.tasks.forEach(t=>{if(!t.done){done-=t.wk;if(done>=0){t.done=1;finishTask(h,t)}}});
- if(h.left<=0&&h.tasks.every(t=>t.done)){h.state='own';h.lt=h.tasks.filter(t=>t.l>0).length;h.tasks=[];h.reveal=1;h.renoDone=1;const ab=archB();if(ab&&!h.archD){h.vb=(h.vb||0)+ab;h.archD=1}storyDone(h);designDone(h);revAdd(h.nb);S.stat.renos++;cprog('reno');queue({k:'reveal',id:h.id});findRoll(h)}}
+ if(h.left<=0&&h.tasks.every(t=>t.done)){h.state='own';h.lt=h.tasks.filter(t=>t.l>0).length;h.tasks=[];h.reveal=1;h.renoDone=1;const ab=archB();if(ab&&!h.archD){h.vb=(h.vb||0)+ab;h.archD=1}storyDone(h);designDone(h);revAdd(h.nb);S.stat.renos++;cprog('reno');news('✨ The work at '+h.addr+' is finished. Tap it on the city to unveil it.');findRoll(h)}}
 
 /* ================= selling & renting ================= */
 const agentFee=p=>r500(p*feeRate());

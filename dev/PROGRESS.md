@@ -216,6 +216,7 @@ Sources: `dev/flip-tycoon/src` (head.html, engine.js, world.js, build.js, art.js
 - v4.1.1: area names in home mode are HTML pills (#c3lab, .c3l) positioned by projecting label points each frame (sharp); 3D sprites hidden in home mode; labels hidden when zoomed (dist<14) or outside visible band; pixel ratio cap 1.75.
 - v4.1.2: money moves only from an earlier, smaller city (a legacy passed on the ladder); Start over no longer counts as a source; Move money screen lists only valid sources (xferSrc in empire.js).
 - v4.1.3: renovation times longer (taskWk 2/3.5/5 weeks, sizeF exponent 1, clamp .6-3.2); first two levels start with 550-900 sq homes (genHouse); lucky finds and house stories recorded in h.finds and shown in the Hidden extras card (vSpecials, ui.js).
+- v4.1.4: approving a renovation flies the camera to the house; a red tarp covers it while work runs and until unveiled (c3tarp, c3flyTo, c3unveil in city3d.js); finished work is unveiled in the city (tarp lifts, new building) replacing the before/after sheet; h.rv pending flag, h.unveiled done flag.
 - 7 ranks (Legend at 25M). Bot (`tests/bot.py`): best run reaches rank 5 around week 220 and passes 4 rivals; Rick is the endgame.
 - Next: AI art (title screen, icon, rival portraits, staff portraits), APK project (copy car-android), later iOS.
 

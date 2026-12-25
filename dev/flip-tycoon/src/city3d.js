@@ -45,16 +45,16 @@ function c3boot(){if(C3.boot)return C3.boot;C3.boot=new Promise((res,rej)=>{try{
  c3ctl(cv);c3mats().then(()=>res()).catch(rej)}catch(e){rej(e)}});return C3.boot}
 /* ---------- build the city from game state ---------- */
 function c3items(){const it=[];const ns=unlockedNB().map(n=>n.id);
- S.owned.forEach(h=>it.push({t:'mine',id:h.id,nb:h.nb,seed:h.seed||h.id,st:h.state,m:C3SUB[(h.seed||7)%C3SUB.length]}));
+ S.owned.forEach(h=>{const sd=h.seed||7,pool=h.unveiled&&(h.sq||0)>=1700?C3COM:C3SUB,off=h.unveiled&&pool===C3SUB?5:0;it.push({t:'mine',id:h.id,nb:h.nb,seed:h.seed||h.id,st:h.state,rv:h.reveal&&!h.unveiled?1:0,m:pool[(sd+off)%pool.length]})});
  S.dev.forEach(d=>it.push({t:'dev',id:d.id,nb:d.nb,seed:d.seed,st:d.state,bt:d.t,pr:d.state==='build'?clamp(d.prog/d.wk,.08,1):1,m:C3DEV[d.t]||'com/building-l'}));
  (S.lmk||[]).forEach((x,i)=>{const L=gLM(x.k);if(L)it.push({t:'lmk',id:x.k,nb:L.nb,seed:x.k.length*131+i*17,m:'com/building-m'})});
  if(typeof SIG!=='undefined')SIG.forEach(g=>{const s=sgS(g.k);if(s)it.push({t:'sig',id:g.k,nb:g.nb,seed:g.k.length*77+5,st:s.st,pr:s.st==='done'?1:clamp(1-(s.end-Date.now())/((s.end-(s.start||s.end-3600e3))||1),.1,.95),m:'com/building-n'})});
  S.rv.forEach(x=>(x.pins||[]).forEach(p=>{if(!p.mine)it.push({t:'rv',id:x.id,nb:p.nb,seed:p.s,m:p.b?C3COM[p.s%C3COM.length]:C3SUB[p.s%C3SUB.length],col:(gRV(x.id)||{}).col})}));
  return it.filter(x=>C3NB[x.nb]&&ns.includes(x.nb))}
-function c3sigOf(it){const d=Object.keys(C3NB).map(k=>Math.round(c3dens(k)*40)).join(',');return d+'|'+unlockedNB().length+'|'+it.map(x=>x.t+x.id+(x.st||'')+(x.pr?Math.round(x.pr*12):'')).join(';')}
+function c3sigOf(it){const d=Object.keys(C3NB).map(k=>Math.round(c3dens(k)*40)).join(',');return d+'|'+unlockedNB().length+'|'+it.map(x=>x.t+x.id+(x.st||'')+(x.rv?'R':'')+(x.m||'')+(x.pr?Math.round(x.pr*12):'')).join(';')}
 function c3build(){const T=C3.T,it=c3items(),sig=c3sigOf(it);if(sig===C3.sig&&C3.root)return;C3.sig=sig;
  if(C3.root){C3.sc.remove(C3.root);C3.root.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.userData.own&&o.material)o.material.dispose()})}
- const root=C3.root=new T.Group();C3.sc.add(root);C3.pick=[];C3.lots={};
+ const root=C3.root=new T.Group();C3.sc.add(root);C3.pick=[];C3.lots={};C3.pos={};C3.tarps={};
  const inst={},add=(k,x,z,rot,sx,sy,ref)=>{(inst[k]=inst[k]||[]).push({x,z,rot,sx,sy,ref})};
  const ns=unlockedNB().map(n=>n.id);
  const road=(lx,ly)=>lx===3||lx===7||ly===3||ly===7;
@@ -76,6 +76,7 @@ function c3build(){const T=C3.T,it=c3items(),sig=c3sigOf(it);if(sig===C3.sig&&C3
    else{add(x.m,gx,gy,((x.seed||0)%4)*Math.PI/2,s,s*hs*pr,x);
     if(x.st==='build'||x.st==='reno'||(x.t==='sig'&&x.st!=='done')){add('road/construction-cone',gx-.42,gy+.42,0,3,3,x);add('road/construction-cone',gx+.42,gy+.42,0,3,3,x);add('road/construction-barrier',gx+.42,gy,0,3,3,x)}
     if(x.st==='build'||(x.t==='sig'&&x.st!=='done'))c3crane(root,gx,gy,g.userData.h*s*hs+.4)}
+   if(x.t==='mine'){C3.pos[x.id]=[gx,gy];if(x.st==='reno'||x.rv)c3tarp(root,x,gx,gy,g,s,s*hs*pr)}
    c3plate(root,gx,gy,x.t==='mine'||x.t==='dev'?0x2E7D4F:x.t==='lmk'||x.t==='sig'||x.t==='hq'?0xE0A800:(x.col||'#888'),x);
    if(x.t!=='rv')c3pin(root,gx,gy,(g.userData.h*s*hs*pr)+.35,x.t==='lmk'||x.t==='sig'||x.t==='hq'?0xF2B705:0x2E7D4F,x)});
   /* everything else grows with the district */
@@ -121,7 +122,22 @@ function c3ctl(cv){const P=new Map();let st=null,moved=0,t0=0,vx=0;cv.style.touc
  cv.addEventListener('wheel',e=>{e.preventDefault();C3.dist=clamp(C3.dist*(1+Math.sign(e.deltaY)*.1),7,52);c3req()},{passive:false});cv.addEventListener('contextmenu',e=>e.preventDefault())}
 function c3tap(e){const T=C3.T,rc=C3.cv.getBoundingClientRect(),v=new T.Vector2((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1),ray=new T.Raycaster();ray.setFromCamera(v,C3.cam);
  const hits=ray.intersectObjects(C3.pick,false);for(const h of hits){let ref=null;if(h.object.isInstancedMesh)ref=h.object.userData.refs[h.instanceId];else ref=h.object.userData.ref||(h.object.userData.nb?{t:'area',nb:h.object.userData.nb}:null);if(!ref)continue;return c3act(ref)}c3chip(null)}
-function c3act(x){try{sfx('tick')}catch(_){}if(x.t==='mine')return openSheet({k:'mine',id:x.id});if(x.t==='dev')return openSheet({k:'dev',id:x.id});if(x.t==='rv')return openSheet({k:'rival',id:x.id});if(x.t==='lmk')return openSheet({k:'lmk',lk:x.id});if(x.t==='sig')return openSheet({k:'sig',sk:x.id});if(x.t==='hq'){UI.tab='co';render();scrollTo(0,0);return}if(x.t==='area')c3chip(x.nb)}
+/* v4.1.4: red tarp over a house while it is renovated, and until it is unveiled */
+function c3tarp(root,x,gx,gy,g,s,vs){const T=C3.T,H=g.userData.h*vs,S2=Math.max(g.userData.w,g.userData.d)*s*1.12;
+ const m=new T.Mesh(new T.BoxGeometry(S2,H*1.04,S2),new T.MeshLambertMaterial({color:0xB8322A,transparent:true,opacity:1}));
+ m.position.set(gx,H*1.04/2,gy);m.userData={own:1,ref:x,tarp:x.id};root.add(m);C3.pick.push(m);C3.tarps[x.id]=m}
+/* smooth camera move to a house (ease in and out) */
+function c3flyTo(id,dist,dur){const p=C3.pos&&C3.pos[id];if(!p||!C3.cam)return;const T0=[C3.tgt[0],C3.tgt[2]],D0=C3.dist,t0=performance.now(),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(still){C3.tgt[0]=p[0];C3.tgt[2]=p[1];C3.dist=dist;c3req();return}
+ const step=t=>{const k=Math.min(1,(t-t0)/dur),e=k*k*(3-2*k);C3.tgt[0]=T0[0]+(p[0]-T0[0])*e;C3.tgt[2]=T0[1]+(p[1]-T0[1])*e;C3.dist=D0+(dist-D0)*e;c3req();if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+/* unveil: camera goes to the house, the cloth lifts off, then the new building stays */
+function c3unveil(id){const h=S.owned.find(x=>x.id===id);if(!h||!h.reveal)return;
+ const bv=h.before?value({...h,c:h.before.c,q:h.before.q},1):0,av=trueValue(h);if(UI.sheet)closeSheet();
+ const finish=()=>{h.reveal=0;h.unveiled=1;save();c3build();c3req();try{sfx('fanfare')}catch(_){}toast('✨ '+h.addr+' is unveiled'+(bv?'. Value went from '+money(bv)+' to '+money(av)+'.':'.'))};
+ const tarp=C3.tarps&&C3.tarps[id];if(!tarp||!C3.cam||!homeOn()||matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return}
+ c3flyTo(id,8,600);const t0=performance.now(),dur=1100,H=tarp.geometry.parameters.height,y0=tarp.position.y;tarp.material.transparent=true;
+ const step=t=>{const k=Math.min(1,(t-t0)/dur),e=k*k*(3-2*k);tarp.position.y=y0+e*H*1.3;tarp.rotation.z=e*.4;tarp.material.opacity=1-e*.9;c3req();if(k<1)requestAnimationFrame(step);else finish()};requestAnimationFrame(step)}
+function c3act(x){try{sfx('tick')}catch(_){}if(x.t==='mine'){const h=S.owned.find(q=>q.id===x.id);if(h&&h.reveal)return c3unveil(x.id);return openSheet({k:'mine',id:x.id})}if(x.t==='dev')return openSheet({k:'dev',id:x.id});if(x.t==='rv')return openSheet({k:'rival',id:x.id});if(x.t==='lmk')return openSheet({k:'lmk',lk:x.id});if(x.t==='sig')return openSheet({k:'sig',sk:x.id});if(x.t==='hq'){UI.tab='co';render();scrollTo(0,0);return}if(x.t==='area')c3chip(x.nb)}
 function c3chip(nb){const el=document.getElementById('c3chip');if(!el)return;if(!nb){el.hidden=true;return}const n=gNB(nb),open=unlockedNB().some(z=>z.id===nb);
  if(!open){el.innerHTML=`<b>🔒 ${esc(n.n)}</b><small>Unlocks at ${LV[Math.max(0,n.lv-1)].n}.</small>`;el.hidden=false;return}
  const d=c3dens(nb),[sn,sd]=c3stage(d),mine=S.owned.filter(h=>h.nb===nb).length+S.dev.filter(x=>x.nb===nb).length;
