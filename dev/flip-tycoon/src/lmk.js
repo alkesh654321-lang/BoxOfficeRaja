@@ -42,10 +42,10 @@ function lmkTick(){S.lmk=S.lmk||[];S.lmkHeld=S.lmkHeld||{};
  const c=LMK.filter(L=>!ownsL(L.k)&&!S.lmkHeld[L.k]&&RAR[L.r].lv<=S.lv+1);if(!c.length)return;
  const L=pick(c);S.lmkOn={k:L.k,price:r500(lmkPrice(L)*(.95+R()*.15)),wk:S.wk,until:S.wk+12};queue({k:'lmk',lk:L.k,ann:1})}
 function lmkBuy(useLoan){const o=S.lmkOn;if(!o)return;const L=gLM(o.k),cl=closing(o.price),loan=useLoan?Math.min(Math.round(o.price*.5),Math.max(0,o.price+cl-S.cash+5000)):0;
- if(S.cash+loan<o.price+cl)return toast('Not enough cash.');S.cash+=loan-o.price-cl;S.debt+=loan;S.lmk=S.lmk||[];S.lmk.push({k:o.k,paid:o.price,v:o.price,wk:S.wk,loan});S.lmkOn=null;
+ if(S.cash+loan<o.price+cl)return toast('Not enough cash.');S.cash+=loan-o.price-cl;led('lmk',loan-o.price-cl);S.debt+=loan;S.lmk=S.lmk||[];S.lmk.push({k:o.k,paid:o.price,v:o.price,wk:S.wk,loan});S.lmkOn=null;
  if(o.rv){const x=rvState(o.rv);if(x)x.w+=o.price*.3}addInf(L.nb,3);S.stat.lmk=(S.stat.lmk||0)+1;
  const ns=SETS.filter(s=>s.ks.includes(L.k)&&setDone(s));paper('New owner for the '+L.n.toLowerCase(),'The city\'s most talked-about deal of the week.',ns.length?ns[0].n+' complete! Every landmark in it now earns 20% more.':'It now earns you about '+money(lmkInc(S.lmk[S.lmk.length-1]))+' a week.',L.ic);sfx('fanfare');save()}
-function lmkSell(k,amt){const i=S.lmk.findIndex(x=>x.k===k);if(i<0)return;const x=S.lmk[i],fee=r500(amt*.02);S.cash+=amt-fee-(x.loan||0);S.debt=Math.max(0,S.debt-(x.loan||0));const pr=amt-fee-x.paid+(x.earned||0);S.profit+=pr;S.lmk.splice(i,1);
+function lmkSell(k,amt){const i=S.lmk.findIndex(x=>x.k===k);if(i<0)return;const x=S.lmk[i],fee=r500(amt*.02);S.cash+=amt-fee-(x.loan||0);led('lmk',amt-fee-(x.loan||0));S.debt=Math.max(0,S.debt-(x.loan||0));const pr=amt-fee-x.paid+(x.earned||0);S.profit+=pr;S.lmk.splice(i,1);
  news('🏷️ You sold the '+gLM(k).n.toLowerCase()+' to a collector for '+money(amt)+'.');sfx('cash');save()}
 
 /* ---------- views ---------- */

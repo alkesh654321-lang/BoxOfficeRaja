@@ -17,6 +17,7 @@ function awayCatchUp(){if(!S||!S.ts)return;const sec=(Date.now()-S.ts)/1000;if(s
   const cap=rentCap(),rw=Math.min(W,cap),rh=S.owned.filter(h=>h.state==='rent'),rd=S.dev.filter(d=>d.state==='rent'),rl=S.lmk||[];let got=0;
   rh.forEach(h=>{const a=h.rent*rw;got+=a;h.earned=(h.earned||0)+a});rd.forEach(d=>{const a=devInc(d)*rw;got+=a;d.earned=(d.earned||0)+a});rl.forEach(x=>{const a=lmkInc(x)*rw;got+=a;x.earned=(x.earned||0)+a});SIG.forEach(g=>{if(sgDone(g.k)){const a=sgInc(g)*rw;got+=a;sgS(g.k).earned=(sgS(g.k).earned||0)+a}});
   if(got>0){got=Math.round(got);S.cash+=got;const n=rh.length+rd.length+rl.length;R0.unshift({ic:'💰',t:'Rent collected: '+money(got,false),s:wkT(rw)+' of rent from '+n+' propert'+(n>1?'ies':'y')+(W>cap?'. That\'s the most you can collect while away'+(st('mgr')<3?'. A better property manager raises the limit.':'.'):'.'),ok:1})}
+ const wkCost=Math.round(S.debt*eRate()/52)+salaries(),cost=Math.round(wkCost*W);if(cost>0){S.cash-=cost;R0.push({ic:'🧾',t:'Interest and wages: −'+money(cost,false),s:'Paid for '+wkT(W)+' while you were away.',ok:0})}
  }catch(e){console.error(e);reportErr(e)}S.offline=0;S.ts=Date.now();sgCheck();save();
  if(R0.length){queue({k:'away',mins:Math.round(sec/60),items:R0});const i=QUEUE.findIndex(q=>q.k==='away');if(i>0)QUEUE.unshift(QUEUE.splice(i,1)[0])}}
 const rentCap=()=>[26,39,52,78][st('mgr')];

@@ -39,7 +39,6 @@ function bFit(h,k){const p=BP[k],sty=gST(h.sty),likes=[],dis=[];let ws=0,cs=0;Ob
  if(p.nbs&&!p.nbs.includes(h.nb))f-=8;if(h.story&&p.story&&p.story[h.story]){f+=p.story[h.story];(p.story[h.story]>0?likes:dis).push(p.story[h.story]>0?'the story behind it':'the ghost stories')}
  if(h.staged)f+=4;if(h.pool||h.q.garden===2)f+=p.lux?6:2;
  return {f:Math.round(clamp(f,0,100)),likes:likes.slice(0,2),dis:dis.slice(0,2)}}
-function bestFit(h){let b=null;topBuyers(h.nb).forEach(t=>{const r=bFit(h,t.k);if(!b||r.f>b.f)b={...r,k:t.k}});return b}
 
 /* a viewing: one real person walks through the house */
 function bName(k){return k==='fam'?'The '+pick(LAST)+' family':k==='ret'?pick(['Walter','Joan','Harold','Peggy','Frank','Marge'])+' and '+pick(['Ruth','Ed','Lou','Bea','Gus','Dot','Al','June'])+' '+pick(LAST):k==='celeb'?pick(CELEB):pick(FIRST)+' '+pick(LAST)}
@@ -81,9 +80,6 @@ function mkScore(h,c,q){const sty=c||h.c,ql=q||h.q;let s=COMP.reduce((a,x)=>a+x.
  if(!c&&h.dsgD)s+=S.trend[h.nb]===h.dsgD?6:3;if(!c)s-=(h.iss||[]).filter(i=>!i.fixed).length*6;return Math.round(clamp(s,0,100))}
 const STARS=[[90,5,'Architectural masterpiece'],[78,4,'Premium transformation'],[64,3,'Beautiful renovation'],[48,2,'Good makeover'],[0,1,'Basic refresh']];
 const starOf=sc=>STARS.find(x=>sc>=x[0]);
-function vScore(h){const b=mkScore(h,h.before.c,h.before.q),a=mkScore(h),st=starOf(a),bf=bestFit(h);
- if(!h.mks){h.mks=a;h.mkb=b;if(st[1]===5){S.stat.master=(S.stat.master||0)+1;addInf(h.nb,2)}}
- return `<div class="card center mks"><div class="row" style="justify-content:center;gap:18px"><div><small class="sub">Before</small><div class="sc neg">${b}</div></div><div style="font-size:22px">➜</div><div><small class="sub">After</small><div class="sc pos" data-to="${a}">${a}</div></div></div><div class="stars">${'★'.repeat(st[1])}<span>${'★'.repeat(5-st[1])}</span></div><b>${st[2]}${st[1]===5?'!':''}</b>${bf?`<p class="sub">${BP[bf.k].ic} ${BP[bf.k].n} buyers will ${bf.f>=80?'love':bf.f>=60?'like':'think twice about'} it (${bf.f}% fit).</p>`:''}</div>`}
 
 /* ---------- area revival milestones ---------- */
 const REV=[[5,'Revival','Buyers flock back. Offers come faster here.'],[12,'The place to be','Everyone wants in. Prices rise and an exclusive house appears.']];

@@ -24,7 +24,7 @@ header{position:sticky;top:0;z-index:30;background:var(--ink);color:#fff;padding
 .stat{background:#27302D;border-radius:10px;padding:6px 9px}
 .stat small{display:block;color:#9FAAA5;font-size:11.5px}.stat b{font:700 16px/1.2 var(--dsp)}
 .stat b.neg{color:#FF8A7E}
-main{flex:1;padding:12px 12px 96px;display:flex;flex-direction:column;gap:12px}
+main{flex:1;padding:12px 12px calc(124px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
 nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;z-index:6;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 nav button{background:none;border:0;padding:6px 1px;border-radius:10px;font:600 11.5px/1.2 var(--bd);color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
 nav button i{font-style:normal;font-size:21px;line-height:1}

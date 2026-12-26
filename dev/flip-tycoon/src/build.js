@@ -29,18 +29,18 @@ const bWeeks=t=>Math.max(2,Math.round(gBT(t).wk*(1-S.speed*.15)*(typeof idM==='f
 function devInc(d,t,ql){const T=gBT(t||d.t);let v=bValue(d,t,ql)*T.yld/52*rentMul();if(T.sea&&!t)v*=1+.45*Math.sin(2*Math.PI*(S.wk%52)/52);return Math.round(v)}
 function startBuild(d,t,ql){const T=gBT(t);if(S.lv<T.lv){toast('Reach '+LV[T.lv].n+' first.');return}if(crewsBusy()>=S.crews){toast('All your crews are busy. Hire another crew in Company.');return}
  const cost=bCost(d,t,ql),dep=r500(cost*.2);if(S.cash<dep){toast('You need '+money(dep,false)+' for the deposit.');return}
- S.cash-=dep;Object.assign(d,{t,ql,cost,paid:dep,state:'build',wk:bWeeks(t),prog:0,pause:0});d.spent+=dep;delete d.off;S.stat.builds++;cprog('build');
+ S.cash-=dep;led('build',-dep);Object.assign(d,{t,ql,cost,paid:dep,state:'build',wk:bWeeks(t),prog:0,pause:0});d.spent+=dep;delete d.off;S.stat.builds++;cprog('build');
  news('🏗️ Work started on your '+T.n.toLowerCase()+' at '+d.addr+'.');sfx('tick');save()}
 function buildTick(d){if(d.state!=='build')return;const left=Math.max(1,d.wk-d.prog),bill=Math.round((d.cost-d.paid)/left),lend=Math.round(bill*constrLTV()),own=bill-lend;
  if(S.cash<own){if(!d.pause)news('⏸️ Work paused at '+d.addr+'. You need '+money(own)+' for this week\'s bill.');d.pause=1;return}
- d.pause=0;S.cash-=own;S.debt+=lend;d.loan+=lend;d.paid+=bill;d.spent+=bill;d.prog++;
+ d.pause=0;S.cash-=own;led('build',-own);S.debt+=lend;d.loan+=lend;d.paid+=bill;d.spent+=bill;d.prog++;
  if(d.prog>=d.wk){d.state='done';d.ab=archB();S.stat.built++;if(d.t==='tower')S.stat.tower=1;devOffer(d);addInf(d.nb,3);queue({k:'built',id:d.id});news('🎉 Your '+gBT(d.t).n.toLowerCase()+' at '+d.addr+' is finished!')}}
 
 function devTick(d){if(d.state==='build'){buildTick(d);return}
  if(d.state==='rent'){const inc=devInc(d);S.cash+=inc;d.earned=(d.earned||0)+inc;cprog('rentinc',inc)}
- else{const c=Math.round(devValue(d)*.0002*holdMul());S.cash-=c;d.held+=c}
+ else{const c=Math.round(devValue(d)*.0002*holdMul());S.cash-=c;led('holding',-c);d.held+=c}
  if(!d.off||S.wk-d.off.wk>=2||R()<.3)devOffer(d)}
-function sellDev(d){const o=d.off,fee=r500(o.amt*.02);S.cash+=o.amt-fee-d.loan;S.debt=Math.max(0,S.debt-d.loan);
+function sellDev(d){const o=d.off,fee=r500(o.amt*.02);S.cash+=o.amt-fee-d.loan;led('sales',o.amt-fee-d.loan);S.debt=Math.max(0,S.debt-d.loan);
  const profit=o.amt-fee-d.land-d.spent-d.held+(d.earned||0),nm=d.t&&d.state!=='plot'?gBT(d.t).n:'Land';S.profit+=profit;S.flips++;S.stat.sold++;if(profit>S.best)S.best=profit;S.streak=profit>=0?S.streak+1:0;cprog('streak',S.streak);
  S.dev=S.dev.filter(x=>x!==d);S.log.unshift({addr:d.addr+' ('+nm.toLowerCase()+')',nb:d.nb,paid:d.land,spent:d.spent,sold:o.amt,fee,profit,wk:S.wk,dev:1});S.log=S.log.slice(0,40);
  news((profit>=0?'🎉 ':'😬 ')+o.who+' bought your '+nm.toLowerCase()+' at '+d.addr+' for '+money(o.amt)+'.');sfx(profit>=0?'cash':'thud');if(d.state!=='plot')addInf(d.nb,1);

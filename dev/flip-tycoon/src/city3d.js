@@ -35,7 +35,7 @@ function c3boot(){if(C3.boot)return C3.boot;C3.boot=new Promise((res,rej)=>{try{
  const T=C3.T=window.THREE;if(!T)throw new Error('3D engine missing');
  const cv=C3.cv=document.createElement('canvas');cv.className='c3cv';cv.setAttribute('role','img');cv.setAttribute('aria-label','3D view of the city with your properties');
  const r=C3.r=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:true});r.setPixelRatio(Math.min(2,window.devicePixelRatio||1));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.outputColorSpace=T.SRGBColorSpace;
- cv.addEventListener('webglcontextlost',e=>{e.preventDefault();C3.lost=1});
+ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();C3.lost=1});cv.addEventListener('webglcontextrestored',()=>{C3.lost=0;C3.sig=null;try{c3build();c3req()}catch(_){}});
  const sc=C3.sc=new T.Scene();sc.fog=new T.Fog(0xa9cdea,38,80);
  C3.cam=new T.PerspectiveCamera(34,1,.1,300);
  C3.hemi=new T.HemisphereLight(0xffffff,0x6a7a50,1.3);sc.add(C3.hemi);
@@ -52,8 +52,8 @@ function c3items(){const it=[];const ns=unlockedNB().map(n=>n.id);
  S.rv.forEach(x=>(x.pins||[]).forEach(p=>{if(!p.mine)it.push({t:'rv',id:x.id,nb:p.nb,seed:p.s,m:p.b?C3COM[p.s%C3COM.length]:C3SUB[p.s%C3SUB.length],col:(gRV(x.id)||{}).col})}));
  return it.filter(x=>C3NB[x.nb]&&ns.includes(x.nb))}
 function c3sigOf(it){const d=Object.keys(C3NB).map(k=>Math.round(c3dens(k)*40)).join(',');return d+'|'+unlockedNB().length+'|'+it.map(x=>x.t+x.id+(x.st||'')+(x.rv?'R':'')+(x.m||'')+(x.pr?Math.round(x.pr*12):'')).join(';')}
-function c3build(){const T=C3.T,it=c3items(),sig=c3sigOf(it);if(sig===C3.sig&&C3.root)return;C3.sig=sig;
- if(C3.root){C3.sc.remove(C3.root);C3.root.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.userData.own&&o.material)o.material.dispose()})}
+function c3build(){const T=C3.T;if(!T)return;const it=c3items(),sig=c3sigOf(it);if(sig===C3.sig&&C3.root)return;C3.sig=sig;
+ if(C3.root){C3.sc.remove(C3.root);C3.root.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.userData.own){if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()}})}
  const root=C3.root=new T.Group();C3.sc.add(root);C3.pick=[];C3.lots={};C3.pos={};C3.tarps={};
  const inst={},add=(k,x,z,rot,sx,sy,ref)=>{(inst[k]=inst[k]||[]).push({x,z,rot,sx,sy,ref})};
  const ns=unlockedNB().map(n=>n.id);
@@ -133,7 +133,7 @@ function c3flyTo(id,dist,dur){const p=C3.pos&&C3.pos[id];if(!p||!C3.cam)return;c
 /* unveil: camera goes to the house, the cloth lifts off, then the new building stays */
 function c3unveil(id){const h=S.owned.find(x=>x.id===id);if(!h||!h.reveal)return;
  const bv=h.before?value({...h,c:h.before.c,q:h.before.q},1):0,av=trueValue(h);if(UI.sheet)closeSheet();
- const finish=()=>{h.reveal=0;h.unveiled=1;save();c3build();c3req();try{sfx('fanfare')}catch(_){}toast('✨ '+h.addr+' is unveiled'+(bv?'. Value went from '+money(bv)+' to '+money(av)+'.':'.'))};
+ const finish=()=>{h.reveal=0;h.unveiled=1;let sc='';if(h.before&&!h.mks){const a=mkScore(h),b=mkScore(h,h.before.c,h.before.q),st=starOf(a);h.mks=a;h.mkb=b;sc=' Score '+a+': '+st[2]+'.';if(st[1]===5){S.stat.master=(S.stat.master||0)+1;addInf(h.nb,2)}}save();c3build();c3req();try{sfx('fanfare')}catch(_){}toast('✨ '+h.addr+' is unveiled.'+sc+(bv?' Value went from '+money(bv)+' to '+money(av)+'.':''))};
  const tarp=C3.tarps&&C3.tarps[id];if(!tarp||!C3.cam||!homeOn()||matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return}
  c3flyTo(id,8,600);const t0=performance.now(),dur=1100,H=tarp.geometry.parameters.height,y0=tarp.position.y;tarp.material.transparent=true;
  const step=t=>{const k=Math.min(1,(t-t0)/dur),e=k*k*(3-2*k);tarp.position.y=y0+e*H*1.3;tarp.rotation.z=e*.4;tarp.material.opacity=1-e*.9;c3req();if(k<1)requestAnimationFrame(step);else finish()};requestAnimationFrame(step)}

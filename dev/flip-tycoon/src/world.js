@@ -138,7 +138,7 @@ const feeRate=()=>.05-[0,.01,.015,.02][st('agent')];
 const costMul=()=>(1-.05*st('fore'))*(S.cm&&S.wk<S.cm.until?S.cm.m:1);
 const archB=()=>[0,.02,.04,.07][st('arch')];
 const rentMul=()=>(1+[0,.08,.16,.25][st('mgr')])*(typeof ecoRent==='function'?ecoRent():1)*(typeof idM==='function'?idM('rent'):1);
-const eRate=()=>Math.max(.01,S.rate-[0,.005,.01,.015][st('acct')]);
+const eRate=()=>Math.max(.01,S.rate-[0,.005,.01,.015][st('acct')]+riskPrem());
 const holdMul=()=>st('acct')>=3?.7:1;
 const inspCost=h=>st('insp')>=2?0:r500((250+h.sq*.25*gNB(h.nb).lab)*(st('insp')?.5:1));
 

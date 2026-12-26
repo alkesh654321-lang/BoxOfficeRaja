@@ -27,7 +27,7 @@ function startLegacy(){META.pts+=lpts();META.runs++;saveMeta();const cur=S.cur,a
 /* ---------- starting scenarios ---------- */
 const SCEN=[{k:'classic',ic:'🔑',n:'Classic',d:'$60k and a dream.'},{k:'inherit',ic:'🏚️',n:'The inheritance',d:'Your great-aunt left you a wreck in Rust Row and $25k.'},
  {k:'loan',ic:'🏦',n:'Fast start',d:'$140k in cash, but you owe the bank $90k at 8.5%.'},{k:'shark',ic:'🦈',n:'Shark town',d:'Hard. $40k, and your rivals start 50% richer and hungrier.'}];
-function setScen(k){const keep={cur:S.cur,city:S.city,asst:S.asst,day:S.day,cast:S.cast,ids:S.rv.map(x=>x.id)};S=fresh(keep.cur);Object.assign(S,{city:keep.city,asst:keep.asst,day:keep.day,cast:keep.cast});S.rv=keep.ids.map(id=>({id,w:gRV(id).w0,buys:0,pins:[]}));syncWorld();refill();conTick();S.scen=k;
+function setScen(k){const keep={cur:S.cur,city:S.city,asst:S.asst,day:S.day,cast:S.cast,ids:S.rv.map(x=>x.id),tier:S.tier};S=fresh(keep.cur);Object.assign(S,{city:keep.city,asst:keep.asst,day:keep.day,cast:keep.cast,tier:keep.tier||0});S.rv=keep.ids.map(id=>({id,w:gRV(id).w0,buys:0,pins:[]}));syncWorld();refill();conTick();S.scen=k;
  if(k==='inherit'){S.cash-=35000;const h=genHouse('rust',{wreck:1});Object.assign(h,{paid:0,spent:0,bought:1,before:{c:{...h.c},q:{...h.q}},state:'own',tasks:[],seller:'Great-aunt Mabel',why:'Left to you in her will.'});S.owned.push(h)}
  if(k==='loan'){S.cash+=80000;S.debt=90000;S.rate=.085}
  if(k==='shark'){S.cash-=20000;S.rv.forEach(x=>x.w*=1.5);S.hard=1}
@@ -67,9 +67,9 @@ function duelTick(){const d=S.duel;if(!d)return;if(!rvState(d.rv)||S.acq.some(a=
  let res=null;if(d.k!=='profit'){if(d.c>=d.n)res='win';else if(d.rc>=d.n)res='lose'}if(!res&&S.wk>=d.until)res=d.k==='profit'?(d.c>d.rc?'win':'lose'):'lose';if(res)duelEnd(res)}
 function duelEnd(res){const d=S.duel,x=rvState(d.rv),r=gRV(d.rv);S.duel=null;
  if(res==='win'){S.cash+=d.bet;x.w=Math.max(r.w0*.5,x.w-d.bet);S.stat.duels=(S.stat.duels||0)+1;heatAdd(d.rv,3);news('⚔️ You won your duel against '+r.n+'. +'+money(d.bet)+'.');
-  tell('duelres',0,{av:r.e,col:r.col,who:r.n,role:'Duel lost',t:`You won! ${r.n} pays you ${money(d.bet)}. ${pickNR('dw'+d.rv,DUELWIN)}`,ops:[['Pay up','ok']],force:1,win:1})}
+  tell('duelres',0,{av:r.e,col:r.col,who:r.n,role:'Duel won',t:`You won! ${r.n} pays you ${money(d.bet)}. ${pickNR('dw'+d.rv,DUELWIN)}`,ops:[['Pay up','ok']],force:1,win:1})}
  else{S.cash-=d.bet;x.w+=d.bet;heatAdd(d.rv,1);news('⚔️ You lost your duel against '+r.n+'. −'+money(d.bet)+'.');
-  tell('duelres',0,{av:r.e,col:r.col,who:r.n,role:'Duel won',t:`${r.n} won the duel and takes ${money(d.bet)}. ${pickNR('dl'+d.rv,DUELLOSE.concat(r.say))}`,ops:[['Next time','ok']],force:1})}}
+  tell('duelres',0,{av:r.e,col:r.col,who:r.n,role:'Duel lost',t:`${r.n} won the duel and takes ${money(d.bet)}. ${pickNR('dl'+d.rv,DUELLOSE.concat(r.say))}`,ops:[['Next time','ok']],force:1})}}
 function vDuel(){const d=S.duel;if(!d)return '';duelProg();const r=gRV(d.rv),left=d.until-S.wk,tot=d.k==='profit'?Math.max(1,d.c,d.rc):d.n;
  return `<div class="card duel" style="--c:${r.col}"><div class="row"><span class="sav sm" style="background:${r.col}">${r.e}</span><div style="flex:1"><b>⚔️ Duel with ${esc(r.n)}</b><small class="sub">${wkT(left)} left ${rtc(left)} · winner takes ${money(d.bet)}</small></div></div><p class="sub">${esc(duelText(d))}</p>
  <div class="dv"><small>You</small><div class="bar"><i style="width:${Math.min(100,Math.max(0,d.c)/tot*100)}%;background:var(--lawn)"></i></div><b>${d.k==='profit'?money(d.c):d.c}</b></div>${d.k!=='area'?`<div class="dv"><small>${esc(sh1(r))}</small><div class="bar"><i style="width:${Math.min(100,d.rc/tot*100)}%;background:${r.col}"></i></div><b>${d.k==='profit'?money(d.rc):d.rc}</b></div>`:''}</div>`}

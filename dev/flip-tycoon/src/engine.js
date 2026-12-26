@@ -1,6 +1,6 @@
 /* ================= CURB APPEAL: data ================= */
 'use strict';
-const GAME_VER='4.1.4',SAVE='flip1';
+const GAME_VER='4.1.7',SAVE='flip1';
 const CUR={USD:{s:'$',r:1,m:0},EUR:{s:'€',r:.92,m:1},GBP:{s:'£',r:.79,m:1},AUD:{s:'A$',r:1.52,m:1}};
 const NB=[
  {id:'rust',n:'Rust Row',d:'Old worker cottages by the rail yard. Cheap, slow buyers.',ppsf:72,lab:.63,lux:.3,dem:.8,lv:1},
@@ -65,7 +65,7 @@ let uid=Date.now()%1e6;const nid=()=>++uid;
 /* ================= state ================= */
 let S=null;const UI={tab:'market',sheet:null,nb:'all'};
 function fresh(cur){return aiInit({v:2,ver:GAME_VER,cur:cur||'USD',wk:1,cash:60000,debt:0,mkt:Object.fromEntries(NB.map(n=>[n.id,1])),rate:.065,
- market:[],owned:[],crews:1,speed:0,rep:0,flips:0,profit:0,best:0,lv:0,log:[],stat:{bought:0,sold:0,rented:0,inspect:0,auctions:0},ach:{},news:[],mute:0,seen:0,started:0,rv:rivalsInit(),dev:[],plots:[],staff:{},con:[],inf:{},passed:[],streak:0,acq:[],trend:{},amb:{},city:genCity(),
+ market:[],owned:[],crews:1,speed:0,rep:0,flips:0,profit:0,best:0,lv:0,log:[],ach:{},news:[],mute:0,seen:0,started:0,rv:rivalsInit(),dev:[],plots:[],staff:{},con:[],inf:{},passed:[],streak:0,acq:[],trend:{},amb:{},city:genCity(),
  stat:{bought:0,sold:0,rented:0,inspect:0,auctions:0,finds:0,builds:0,built:0,con:0,steal:0,beat:0,renos:0}})}
 function save(){try{localStorage.setItem(SAVE,JSON.stringify(S));save.warned=0}catch(e){if(!save.warned){save.warned=1;try{toast('⚠️ Your game could not be saved: phone storage is full. Copy a backup code in Company.')}catch(_){}}}}
 function load(){try{const s=JSON.parse(localStorage.getItem(SAVE));if(s&&(s.v===1||s.v===2))return mig(s)}catch(e){}return null}
@@ -96,7 +96,7 @@ function refill(){S.market=S.market.filter(h=>S.wk-h.list<9||h.auc);
 function inspect(h){const cost=inspCost(h);if(S.cash<cost)return toast('You need '+money(cost,false)+' for the inspection.');S.cash-=cost;h.insp=1;h.iss.forEach(i=>i.known=1);S.stat.inspect++;cprog('insp');sfx('tick');save();render();renderSheet();
  toast(h.iss.length?'🔍 The inspector found '+h.iss.length+' hidden problem'+(h.iss.length>1?'s':'')+'.':'🔍 Clean report. No hidden problems.')}
 const closing=p=>r500(p*.02);
-function maxLoan(p){return Math.round(p*(S.lv>=2?.75:.6))}
+function maxLoan(p){return Math.round(p*ltv())}
 /* haggling: seller's floor depends on motivation and how long it has been listed */
 function sellerFloor(h){const age=S.wk-h.list;return h.ask*(.97-.13*h.mot-.015*age)*(h.offended?1.04:1)*(h.prom?.93:1)*(h.pers==='stubborn'?1.03:1)*(1-.02*legLv('trust'))}
 function offer(h,amt,useLoan){const fl=sellerFloor(h);
@@ -104,9 +104,9 @@ function offer(h,amt,useLoan){const fl=sellerFloor(h);
  if(amt>=fl){buy(h,amt,useLoan);return 'yes'}
  h.tries=(h.tries||0)+1;if(h.tries>=3){h.gone=1;S.market=S.market.filter(x=>x!==h);return 'walk'}
  h.counter=r500(Math.max(fl,(amt+h.ask)/2));return 'counter'}
-function buy(h,price,useLoan){const cl=closing(price),loan=useLoan?Math.min(maxLoan(price),Math.max(0,price+cl-S.cash+5000)):0;
+function buy(h,price,useLoan){const cl=closing(price),loan=useLoan&&creditOK()?Math.min(maxLoan(price),Math.max(0,price+cl-S.cash)):0;
  if(S.cash+loan<price+cl)return toast('Not enough cash.');
- S.cash+=loan-price-cl;S.debt+=loan;h.loan=loan;h.paid=price;h.spent=cl;h.bought=S.wk;h.before={c:{...h.c},q:{...h.q}};h.state='own';h.tasks=[];delete h.counter;delete h.tries;
+ S.cash+=loan-price-cl;led('buys',loan-price-cl);S.debt+=loan;h.loan=loan;h.paid=price;h.spent=cl;h.bought=S.wk;h.before={c:{...h.c},q:{...h.q}};h.state='own';h.tasks=[];delete h.counter;delete h.tries;
  S.market=S.market.filter(x=>x!==h);S.owned.push(h);S.stat.bought++;cprog('buy',h.nb);if(h.rv){S.stat.steal++;cprog('steal');news(gRV(h.rv).e+' You beat '+gRV(h.rv).n+' to '+h.addr+'.')}delete h.rv;news('🔑 You bought '+h.addr+' for '+money(price)+'.');sfx('cash');save()}
 
 /* ================= renovation ================= */
@@ -118,7 +118,7 @@ const crewsBusy=()=>S.owned.filter(h=>h.state==='reno').length+S.dev.filter(d=>d
 function planOK(h,k,lvl){if(lvl===0&&h.c[k]>=75)return 0;if(lvl>0&&h.q[k]>=lvl&&h.c[k]>=90)return 0;if(lvl===2&&NOLUX.includes(k))return 0;return 1}
 function startReno(h){if(!h.plan||!Object.keys(h.plan).length)return toast('Pick some work first.');if(crewsBusy()>=S.crews)return toast('All your crews are busy. Hire another crew in Company.');
  const cost=planCost(h);if(S.cash<cost)return toast('You need '+money(cost,false)+'.');
- S.cash-=cost;h.spent+=cost;h.tasks=Object.entries(h.plan).map(([k,l])=>({k,l,wk:taskWk(l)*sizeF(h)*(1-S.speed*.2)}));h.plan={};h.state='reno';h.left=Math.max(1,Math.ceil(h.tasks.reduce((a,t)=>a+t.wk,0)));h.total=h.left;sfx('tick');save()}
+ S.cash-=cost;led('reno',-cost);h.spent+=cost;h.tasks=Object.entries(h.plan).map(([k,l])=>({k,l,wk:taskWk(l)*sizeF(h)*(1-S.speed*.2)}));h.plan={};h.state='reno';h.left=Math.max(1,Math.ceil(h.tasks.reduce((a,t)=>a+t.wk,0)));h.total=h.left;sfx('tick');save()}
 const planCost=h=>Object.entries(h.plan||{}).reduce((a,[k,l])=>a+taskCost(h,k,l),0);
 function finishTask(h,t){if(t.l===0)h.c[t.k]=Math.max(h.c[t.k],ri(74,80));else{h.c[t.k]=t.l===2?100:ri(92,97);h.q[t.k]=Math.max(h.q[t.k],t.l);if(t.l===2)cprog('lux')}
  const is=h.iss.find(i=>i.c===t.k&&!i.fixed);if(is){is.fixed=1;if(!is.known){is.known=1;const base=gNB(h.nb).ppsf*h.sq,extra=r500(is.cost*base*.5);S.cash-=extra;h.spent+=extra;h.left+=is.wk;h.total+=is.wk;queue({k:'surprise',id:h.id,n:is.n,c:extra,wk:is.wk})}}}
@@ -134,7 +134,7 @@ function offersTick(h){if(h.state!=='sale')return;const v=trueValue(h),n=gNB(h.n
  h.offers=(h.offers||[]).filter(o=>S.wk-o.wk<5);
  buyersVisit(h,p,v,ib);
  if(S.wk>5&&R()<.06){const c=S.rv.filter(x=>!S.acq.some(a=>a.id===x.id)&&rvFits(gRV(x.id),h.nb)&&x.w>h.price*1.5);if(c.length){const x=pick(c),r=gRV(x.id);h.offers.push({id:nid(),who:r.e+' '+r.n,rv:r.id,amt:r500(Math.min(h.price*1.06,v*(.97+R()*.08))),wk:S.wk})}}}
-function sell(h,o){const fee=o.nofee?0:agentFee(o.amt),gross=o.amt-fee;S.cash+=gross;if(h.loan){S.debt-=h.loan;S.cash-=h.loan}
+function sell(h,o){const fee=o.nofee?0:agentFee(o.amt),gross=o.amt-fee;S.cash+=gross;led('sales',gross-(h.loan||0));if(h.loan){S.debt-=h.loan;S.cash-=h.loan}
  const profit=o.amt-fee-h.paid-h.spent-(h.held||0);S.profit+=profit;S.flips++;S.stat.sold++;if(profit>S.best)S.best=profit;S.rep+=profit>0?2:-1;
  S.streak=profit>=0?S.streak+1:0;cprog('streak',S.streak);addInf(h.nb,1);if(o.rv){const x=rvState(o.rv);x.buys++;rvPin(x,h.nb)}
  S.owned=S.owned.filter(x=>x!==h);S.log.unshift({addr:h.addr,nb:h.nb,paid:h.paid,spent:h.spent+(h.held||0),sold:o.amt,fee,profit,wk:S.wk,sty:h.sty});S.log=S.log.slice(0,40);
@@ -142,8 +142,8 @@ function sell(h,o){const fee=o.nofee?0:agentFee(o.amt),gross=o.amt-fee;S.cash+=g
  queue({k:'sold',addr:h.addr,amt:o.amt,profit,who:o.who,h:JSON.parse(JSON.stringify(h))});cprog('sell',profit);if(profit>0)rvTaunt();save()}
 const rentFor=h=>Math.round(trueValue(h)*.0052/4.33*(.8+cond(h)*.3)*rentMul());
 function rentOut(h){h.state='rent';h.rent=rentFor(h);h.rented=S.wk;S.stat.rented++;addInf(h.nb,1);news('🏡 Tenants moved into '+h.addr+'. Rent '+money(h.rent)+' a week.');sfx('tick');save()}
-function rentTick(h){if(h.state!=='rent')return;S.cash+=h.rent;h.earned=(h.earned||0)+h.rent;cprog('rentinc',h.rent);
- if(R()<.03){const k=pick(['plumb','elec','roof','paint']),d=ri(5,15);h.c[k]=Math.max(10,h.c[k]-d);const c=r500((taskCost(h,k,0)*.4+200)*(st('mgr')>=2?.5:1));S.cash-=c;h.earned-=c;news('🔧 Repair at '+h.addr+' ('+gC(k).n.toLowerCase()+'): '+money(c)+'.')}
+function rentTick(h){if(h.state!=='rent')return;S.cash+=h.rent;led('rent',h.rent);h.earned=(h.earned||0)+h.rent;cprog('rentinc',h.rent);
+ if(R()<.03){const k=pick(['plumb','elec','roof','paint']),d=ri(5,15);h.c[k]=Math.max(10,h.c[k]-d);const c=r500((taskCost(h,k,0)*.4+200)*(st('mgr')>=2?.5:1));S.cash-=c;led('repairs',-c);h.earned-=c;news('🔧 Repair at '+h.addr+' ('+gC(k).n.toLowerCase()+'): '+money(c)+'.')}
  h.c.paint=Math.max(20,h.c.paint-.15);h.c.garden=Math.max(20,h.c.garden-.15)}
 function unlist(h){h.state='own';h.offers=[];save()}
 
@@ -154,8 +154,8 @@ function nextWeek(){S.wk++;
  // market drift: gentle cycles plus noise
  NB.forEach(n=>{const cyc=Math.sin((S.wk+n.lv*9)/26)*.004;S.mkt[n.id]=clamp(S.mkt[n.id]*(1+cyc+(R()-.5)*.012+.0008),.7,1.6)});
  if(R()<.04)S.rate=clamp(S.rate+(R()<(S.rate>.065?.68:.32)?-.005:.005),.035,.1);
- const int=Math.round(S.debt*eRate()/52);S.cash-=int+salaries();
- S.owned.forEach(h=>{if(h.state!=='rent'){const c=holding(h);S.cash-=c;h.held=(h.held||0)+c+(h.loan?Math.round(h.loan*eRate()/52):0)}renoTick(h);offersTick(h);rentTick(h);rumourTick(h);protestTick(h)});
+ const int=Math.round(S.debt*eRate()/52),wg=salaries();S.cash-=int+wg;led('interest',-int);led('wages',-wg);bankWeek();
+ S.owned.forEach(h=>{if(h.state!=='rent'){const c=holding(h);S.cash-=c;led('holding',-c);h.held=(h.held||0)+c+(h.loan?Math.round(h.loan*eRate()/52):0)}renoTick(h);offersTick(h);rentTick(h);rumourTick(h);protestTick(h)});
  S.dev.forEach(devTick);rivalsTick();plotsTick();
  S.market.forEach(h=>{if(h.auc&&S.wk-h.list>=4){h.gone=1}});S.market=S.market.filter(h=>!h.gone);
  S.cash+=acqIncome();refill();event();levelCheck();conTick();passCheck();trendTick();tipoffTick();dealsTick();ambCheck();aiTick();v23Tick();lmkTick();lgTick();sgTick();msCheck();
@@ -163,10 +163,10 @@ function nextWeek(){S.wk++;
  save();}
 function news(t){S.news.unshift({t,wk:S.wk});S.news=S.news.slice(0,30)}
 function levelCheck(){const w=netWorth();while(S.lv<LV.length-1&&w>=LV[S.lv+1].w&&S.flips>=LV[S.lv+1].f){S.lv++;queue({k:'level',lv:S.lv});sfx('fanfare')}}
-const ltv=()=>S.lv>=2?.75:.6;
-function creditLeft(){return Math.max(0,Math.round((S.owned.reduce((a,h)=>a+trueValue(h),0)+S.dev.reduce((a,d)=>a+devValue(d),0))*ltv()-S.debt))}
-function borrow(a){a=r500(Math.min(a,creditLeft()));if(a<=0)return toast('The bank won\'t lend more right now.');S.debt+=a;S.cash+=a;const h=S.owned.find(x=>x.state!=='rent')||S.owned[0]||S.dev[0];if(h)h.loan=(h.loan||0)+a;news('🏦 You borrowed '+money(a)+' against your houses.');save();return a}
-function loanPay(a){a=Math.min(a,S.debt,S.cash);if(a<=0)return;S.debt-=a;S.cash-=a;S.owned.concat(S.dev).forEach(h=>{if(h.loan){const p=Math.min(h.loan,a);h.loan-=p;a-=p}});save()}
+const ltv=()=>clamp(.35+(creditScore()-40)*.0045+(S.lv>=2?.05:0),0,.65);
+function creditLeft(){if(!creditOK())return 0;return Math.max(0,Math.round((S.owned.reduce((a,h)=>a+trueValue(h),0)+S.dev.reduce((a,d)=>a+devValue(d),0))*ltv()-S.debt))}
+function borrow(a){if(!creditOK())return toast('The bank wants a sale on record and a credit score of at least 40 first.');a=r500(Math.min(a,creditLeft()));if(a<=0)return toast('The bank won\'t lend more right now.');S.debt+=a;S.cash+=a;const h=S.owned.find(x=>x.state!=='rent')||S.owned[0]||S.dev[0];if(h)h.loan=(h.loan||0)+a;news('🏦 You borrowed '+money(a)+' against your houses.');save();return a}
+function loanPay(a){a=Math.min(a,S.debt,S.cash);if(a<=0)return;S.debt-=a;S.cash-=a;led('loans',-a);S.owned.concat(S.dev).forEach(h=>{if(h.loan){const p=Math.min(h.loan,a);h.loan-=p;a-=p}});save()}
 function hireCrew(){const c=CREWC[S.crews];if(!c||S.cash<c)return toast('Not enough cash.');S.cash-=c;S.crews++;news('👷 A new renovation crew joins you. You now have '+S.crews+'.');sfx('fanfare');save()}
 const speedCost=()=>[30000,120000,400000][S.speed];
 function upSpeed(){const c=speedCost();if(!c||S.cash<c)return toast('Not enough cash.');S.cash-=c;S.speed++;news('⚡ Your crews got power tools. Work is faster.');save()}
