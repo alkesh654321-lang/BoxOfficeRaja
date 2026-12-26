@@ -7,11 +7,24 @@ const CS_OK=40;
 function creditScore(){return S.cs==null?30:S.cs}
 function creditOK(){return creditScore()>=CS_OK&&(S.stat.sold+S.stat.rented+S.stat.builds)>=1}
 function riskPrem(){const c=creditScore();return c>=70?0:c>=55?.01:c>=40?.02:.035}
+/* What the bank does while the company is overdrawn.
+   Week 1: warning. Week 2: wages are cut to zero. Every 4 weeks: one property is sold at auction.
+   Bankruptcy: cash below the overdraft limit (4 weeks of costs, at least $20k), or 6 overdrawn weeks with nothing left to sell. */
+function bankAssets(){return S.owned.length+S.dev.length}
+function weeklyCosts(){return salaries()+Math.round(S.debt*eRate()/52)}
 function bankWeek(){
+ if(S.bk)return;
  if(S.cash<0){S.neg=(S.neg||0)+1;S.cs=Math.max(0,creditScore()-8)}
  else{S.neg=0;if(S.debt>0)S.cs=Math.min(100,creditScore()+1)}
  if(S.neg===1)news('🏦 The bank has noticed you are overdrawn. Get back into credit within 4 weeks, or it will sell one of your properties.');
- if(S.neg>0&&S.neg%4===0)bankSeize();
+ if(S.neg===2&&Object.keys(S.staff||{}).some(k=>S.staff[k]>0)){Object.keys(S.staff).forEach(k=>S.staff[k]=0);news('👔 The bank has stopped your staff wages until you are back in credit. Hire again once you are.')}
+ if(S.neg>0&&S.neg%4===0&&bankAssets())bankSeize();
+ const limit=-Math.max(20000,4*weeklyCosts());
+ if((S.cash<limit&&!bankAssets())||(S.neg>=6&&!bankAssets()))bankrupt();
+}
+function bankrupt(){
+ S.bk=1;S.cs=0;news('🏦 Your company is bankrupt. The bank has closed the account. You can start again and keep your legacy points.');
+ queue({k:'broke'});
 }
 function bankSeize(){
  const C=S.owned.map(h=>({o:h,v:trueValue(h),l:h.loan||0,k:'h'})).concat(S.dev.map(d=>({o:d,v:devValue(d),l:d.loan||0,k:'d'})));
