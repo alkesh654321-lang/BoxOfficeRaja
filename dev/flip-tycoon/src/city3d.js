@@ -132,7 +132,7 @@ function c3flyTo(id,dist,dur){const p=C3.pos&&C3.pos[id];if(!p||!C3.cam)return;c
  const step=t=>{const k=Math.min(1,(t-t0)/dur),e=k*k*(3-2*k);C3.tgt[0]=T0[0]+(p[0]-T0[0])*e;C3.tgt[2]=T0[1]+(p[1]-T0[1])*e;C3.dist=D0+(dist-D0)*e;c3req();if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 /* unveil: camera goes to the house, the cloth lifts off, then the new building stays */
 function c3unveil(id,w0){const h=S.owned.find(x=>x.id===id);if(!h||!h.reveal)return;w0=w0||performance.now();
- if(UI.tab!=='city'){UI.sheet=null;UI.tab='city';render()}
+ if(UI.tab!=='city'){UI.sheet=null;renderSheet();UI.tab='city';render()}
  if(C3.T&&!(C3.tarps&&C3.tarps[id])&&performance.now()-w0<4000){setTimeout(()=>c3unveil(id,w0),120);return}
  const bv=h.before?value({...h,c:h.before.c,q:h.before.q},1):0,av=trueValue(h);if(UI.sheet)closeSheet();
  const finish=()=>{h.reveal=0;h.unveiled=1;let sc='';if(h.before&&!h.mks){const a=mkScore(h),b=mkScore(h,h.before.c,h.before.q),st=starOf(a);h.mks=a;h.mkb=b;sc=' Score '+a+': '+st[2]+'.';if(st[1]===5){S.stat.master=(S.stat.master||0)+1;addInf(h.nb,2)}}save();c3build();c3req();try{sfx('fanfare')}catch(_){}toast('✨ '+h.addr+' is unveiled.'+sc+(bv?' Value went from '+money(bv)+' to '+money(av)+'.':''))};
