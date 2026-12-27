@@ -15,7 +15,7 @@ function weeklyCosts(){return salaries()+Math.round(S.debt*eRate()/52)}
 function bankWeek(){
  if(S.bk)return;
  if(S.cash<0){S.neg=(S.neg||0)+1;S.cs=Math.max(0,creditScore()-8)}
- else{S.neg=0;if(S.debt>0)S.cs=Math.min(100,creditScore()+1)}
+ else{S.neg=0;if(S.debt>0||S.cash>=5000)S.cs=Math.min(100,creditScore()+1)}
  if(S.neg===1)news('🏦 The bank has noticed you are overdrawn. Get back into credit within 4 weeks, or it will sell one of your properties.');
  if(S.neg===2&&Object.keys(S.staff||{}).some(k=>S.staff[k]>0)){Object.keys(S.staff).forEach(k=>S.staff[k]=0);news('👔 The bank has stopped your staff wages until you are back in credit. Hire again once you are.')}
  if(S.neg>0&&S.neg%4===0&&bankAssets())bankSeize();

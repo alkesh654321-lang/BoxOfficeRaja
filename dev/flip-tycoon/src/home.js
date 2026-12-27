@@ -2,7 +2,7 @@
    With 3D on, the city fills the screen behind the game. The City tab shows it almost full-screen,
    with city details further down. Other tabs open as a panel over the city, with the city still visible above.
    Map mode (or no 3D) keeps the classic layout. */
-function homeOn(){return typeof c3want==='function'&&c3want()}
+function homeOn(){return UI.tab==='city'&&typeof c3want==='function'&&c3want()}
 function homeBg(){let b=document.getElementById('c3bg');if(!b){b=document.createElement('div');b.id='c3bg';b.setAttribute('aria-hidden','false');document.body.insertBefore(b,document.body.firstChild)}return b}
 const _c3cardH=c3card;c3card=function(){return homeOn()?'':_c3cardH()};
 const _vCityHm=vCity;vCity=function(){const h=_vCityHm();if(!homeOn())return h;
@@ -18,7 +18,7 @@ const _c3drawHm=c3draw;c3draw=function(){if(!homeOn()||!C3.cam)return _c3drawHm(
  const off=(t+b)/2-H/2;C3.cam.setViewOffset(W,H,0,-off,W,H);return _c3drawHm()};
 addEventListener('scroll',()=>{if(homeOn()&&C3.r)c3req()},{passive:true});
 /* start on the city */
-document.addEventListener('DOMContentLoaded',()=>{if(homeOn()){UI.tab='city';render()}});
+document.addEventListener('DOMContentLoaded',()=>{if(typeof c3want==='function'&&c3want()){UI.tab='city';render()}});
 /* v4.1.1 sharp area names: real text laid over the city instead of pictures inside it */
 C3.labs=[];
 const _c3buildHm=c3build;c3build=function(){const s0=C3.sig;C3.labsNext=[];_c3buildHm();if(C3.sig!==s0||!C3.labs.length){if(C3.labsNext.length)C3.labs=C3.labsNext;homeLabMake()}};
