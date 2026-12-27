@@ -5,7 +5,7 @@
    that you stay overdrawn. Money flows are written to S.led by month. */
 const CS_OK=40;
 function creditScore(){return S.cs==null?30:S.cs}
-function creditOK(){return creditScore()>=CS_OK&&(S.stat.sold+S.stat.rented+S.stat.builds)>=1}
+function creditOK(){return creditScore()>=CS_OK&&(S.stat.bought+S.stat.sold+S.stat.rented+S.stat.builds)>=1}
 function riskPrem(){const c=creditScore();return c>=70?0:c>=55?.01:c>=40?.02:.035}
 /* What the bank does while the company is overdrawn.
    Week 1: warning. Week 2: wages are cut to zero. Every 4 weeks: one property is sold at auction.

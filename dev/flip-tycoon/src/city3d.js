@@ -131,11 +131,12 @@ function c3flyTo(id,dist,dur){const p=C3.pos&&C3.pos[id];if(!p||!C3.cam)return;c
  if(still){C3.tgt[0]=p[0];C3.tgt[2]=p[1];C3.dist=dist;c3req();return}
  const step=t=>{const k=Math.min(1,(t-t0)/dur),e=k*k*(3-2*k);C3.tgt[0]=T0[0]+(p[0]-T0[0])*e;C3.tgt[2]=T0[1]+(p[1]-T0[1])*e;C3.dist=D0+(dist-D0)*e;c3req();if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 /* unveil: camera goes to the house, the cloth lifts off, then the new building stays */
-function c3unveil(id){const h=S.owned.find(x=>x.id===id);if(!h||!h.reveal)return;
- if(UI.tab!=='city'){UI.sheet=null;UI.tab='city';render();setTimeout(()=>c3unveil(id),250);return}
+function c3unveil(id,w0){const h=S.owned.find(x=>x.id===id);if(!h||!h.reveal)return;w0=w0||performance.now();
+ if(UI.tab!=='city'){UI.sheet=null;UI.tab='city';render()}
+ if(C3.T&&!(C3.tarps&&C3.tarps[id])&&performance.now()-w0<4000){setTimeout(()=>c3unveil(id,w0),120);return}
  const bv=h.before?value({...h,c:h.before.c,q:h.before.q},1):0,av=trueValue(h);if(UI.sheet)closeSheet();
  const finish=()=>{h.reveal=0;h.unveiled=1;let sc='';if(h.before&&!h.mks){const a=mkScore(h),b=mkScore(h,h.before.c,h.before.q),st=starOf(a);h.mks=a;h.mkb=b;sc=' Score '+a+': '+st[2]+'.';if(st[1]===5){S.stat.master=(S.stat.master||0)+1;addInf(h.nb,2)}}save();c3build();c3req();try{sfx('fanfare')}catch(_){}toast('✨ '+h.addr+' is unveiled.'+sc+(bv?' Value went from '+money(bv)+' to '+money(av)+'.':''))};
- const tarp=C3.tarps&&C3.tarps[id];if(!tarp||!C3.cam||!homeOn()||matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return}
+ const tarp=C3.tarps&&C3.tarps[id];if(!tarp||!C3.cam||!homeOn()){finish();return}
  c3flyTo(id,40,900);const t0=performance.now(),dur=1100,H=tarp.geometry.parameters.height,y0=tarp.position.y;tarp.material.transparent=true;
  const step=t=>{const k=Math.min(1,(t-t0)/dur),e=k*k*(3-2*k);tarp.position.y=y0+e*H*1.3;tarp.rotation.z=e*.4;tarp.material.opacity=1-e*.9;c3req();if(k<1)requestAnimationFrame(step);else finish()};requestAnimationFrame(step)}
 function c3act(x){try{sfx('tick')}catch(_){}if(x.t==='mine'){const h=S.owned.find(q=>q.id===x.id);if(h&&h.reveal)return c3unveil(x.id);return openSheet({k:'mine',id:x.id})}if(x.t==='dev')return openSheet({k:'dev',id:x.id});if(x.t==='rv')return openSheet({k:'rival',id:x.id});if(x.t==='lmk')return openSheet({k:'lmk',lk:x.id});if(x.t==='sig')return openSheet({k:'sig',sk:x.id});if(x.t==='hq'){UI.tab='co';render();scrollTo(0,0);return}if(x.t==='area')c3chip(x.nb)}
