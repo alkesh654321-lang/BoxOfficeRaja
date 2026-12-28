@@ -31,7 +31,7 @@ function startBuild(d,t,ql){const T=gBT(t);if(S.lv<T.lv){toast('Reach '+LV[T.lv]
  const cost=bCost(d,t,ql),dep=r500(cost*.2);if(S.cash<dep){toast('You need '+money(dep,false)+' for the deposit.');return}
  S.cash-=dep;led('build',-dep);Object.assign(d,{t,ql,cost,paid:dep,state:'build',wk:bWeeks(t),prog:0,pause:0});d.spent+=dep;delete d.off;S.stat.builds++;cprog('build');
  news('🏗️ Work started on your '+T.n.toLowerCase()+' at '+d.addr+'.');sfx('tick');save()}
-function buildTick(d){if(d.state!=='build')return;const left=Math.max(1,d.wk-d.prog),bill=Math.round((d.cost-d.paid)/left),lend=Math.round(bill*constrLTV()),own=bill-lend;
+function buildTick(d){if(d.state!=='build')return;const left=Math.max(1,d.wk-d.prog),bill=Math.round((d.cost-d.paid)/left),lend=S.cash>=bill?0:Math.round(bill*constrLTV()),own=bill-lend;
  if(S.cash<own){if(!d.pause)news('⏸️ Work paused at '+d.addr+'. You need '+money(own)+' for this week\'s bill.');d.pause=1;return}
  d.pause=0;S.cash-=own;led('build',-own);S.debt+=lend;d.loan+=lend;d.paid+=bill;d.spent+=bill;d.prog++;
  if(d.prog>=d.wk){d.state='done';d.ab=archB();S.stat.built++;if(d.t==='tower')S.stat.tower=1;devOffer(d);addInf(d.nb,3);queue({k:'built',id:d.id});news('🎉 Your '+gBT(d.t).n.toLowerCase()+' at '+d.addr+' is finished!')}}
