@@ -25,10 +25,10 @@ function c3geo(k){if(C3.geo[k])return C3.geo[k];const T=C3.T,m=C3A.m[k];if(!m)re
  const P=new Float32Array(N*3),Nn=new Float32Array(N*3),U=new Float32Array(N*2);
  for(let i=0;i<N;i++){for(let a=0;a<3;a++){P[i*3+a]=m.mn[a]+(q[i*3+a]+32768)/65535*m.sz[a];Nn[i*3+a]=n[i*3+a]/127}U[i*2]=m.umn[0]+u[i*2]/65535*m.usz[0];U[i*2+1]=m.umn[1]+u[i*2+1]/65535*m.usz[1]}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(Nn,3));g.setAttribute('uv',new T.BufferAttribute(U,2));g.setIndex(new T.BufferAttribute(ix,1));
- g.computeBoundingSphere();g.userData={w:m.sz[0],h:m.sz[1],d:m.sz[2],kit:m.k};return C3.geo[k]=g}
+ if(m.c){const cc=c3b64(m.c,Uint8Array),CO=new Float32Array(N*3);for(let i=0;i<N*3;i++)CO[i]=cc[i]/255;g.setAttribute('color',new T.BufferAttribute(CO,3))}g.computeBoundingSphere();g.userData={w:m.sz[0],h:m.sz[1],d:m.sz[2],kit:m.k};return C3.geo[k]=g}
 function c3winMap(img){const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d');x.drawImage(img,0,0);const d=x.getImageData(0,0,c.width,c.height),p=d.data;
  for(let i=0;i<p.length;i+=4){const r=p[i],g=p[i+1],b=p[i+2],w=(b-r>=40&&g-r>=18&&b>g+10)?1:(b-r>=28&&r<100&&g-r<12&&b>100)?.8:0;p[i]=255*w;p[i+1]=196*w;p[i+2]=120*w;p[i+3]=255}x.putImageData(d,0,0);const t=new C3.T.CanvasTexture(c);t.colorSpace=C3.T.SRGBColorSpace;t.flipY=false;return t}
-function c3mats(){const T=C3.T;return Promise.all(Object.entries(C3A.tex).map(([k,src])=>new Promise(res=>{const img=new Image();img.onload=()=>{const t=new T.Texture(img);t.colorSpace=T.SRGBColorSpace;t.flipY=false;t.magFilter=T.NearestFilter;t.needsUpdate=true;
+function c3mats(){const T=C3.T;C3.mat.lmk=new T.MeshLambertMaterial({vertexColors:true});return Promise.all(Object.entries(C3A.tex).map(([k,src])=>new Promise(res=>{const img=new Image();img.onload=()=>{const t=new T.Texture(img);t.colorSpace=T.SRGBColorSpace;t.flipY=false;t.magFilter=T.NearestFilter;t.needsUpdate=true;
  const m=new T.MeshLambertMaterial({map:t});if(k!=='road'){m.emissiveMap=c3winMap(img);m.emissive=new T.Color(0xffffff);m.emissiveIntensity=0;C3.win.push(m)}C3.mat[k]=m;res()};img.onerror=()=>res();img.src=src})))}
 /* ---------- engine boot ---------- */
 function c3boot(){if(C3.boot)return C3.boot;C3.boot=new Promise((res,rej)=>{try{if(!window.THREE){const s=document.createElement('script');s.textContent=document.getElementById('three-src').textContent;document.head.appendChild(s)}
@@ -47,7 +47,7 @@ function c3boot(){if(C3.boot)return C3.boot;C3.boot=new Promise((res,rej)=>{try{
 function c3items(){const it=[];const ns=unlockedNB().map(n=>n.id);
  S.owned.forEach(h=>{const sd=h.seed||7,pool=h.unveiled&&(h.sq||0)>=1700?C3COM:C3SUB,off=h.unveiled&&pool===C3SUB?5:0;it.push({t:'mine',id:h.id,nb:h.nb,seed:h.seed||h.id,st:h.state,rv:h.reveal&&!h.unveiled?1:0,m:pool[(sd+off)%pool.length]})});
  S.dev.forEach(d=>it.push({t:'dev',id:d.id,nb:d.nb,seed:d.seed,st:d.state,bt:d.t,pr:d.state==='build'?clamp(d.prog/d.wk,.08,1):1,m:C3DEV[d.t]||'com/building-l'}));
- (S.lmk||[]).forEach((x,i)=>{const L=gLM(x.k);if(L)it.push({t:'lmk',id:x.k,nb:L.nb,seed:x.k.length*131+i*17,m:'com/building-m'})});
+ (S.lmk||[]).forEach((x,i)=>{const L=gLM(x.k);if(L)it.push({t:'lmk',id:x.k,nb:L.nb,seed:x.k.length*131+i*17,m:'lmk/'+x.k})});
  if(typeof SIG!=='undefined')SIG.forEach(g=>{const s=sgS(g.k);if(s)it.push({t:'sig',id:g.k,nb:g.nb,seed:g.k.length*77+5,st:s.st,pr:s.st==='done'?1:clamp(1-(s.end-Date.now())/((s.end-(s.start||s.end-3600e3))||1),.1,.95),m:'com/building-n'})});
  S.rv.forEach(x=>(x.pins||[]).forEach(p=>{if(!p.mine)it.push({t:'rv',id:x.id,nb:p.nb,seed:p.s,m:p.b?C3COM[p.s%C3COM.length]:C3SUB[p.s%C3SUB.length],col:(gRV(x.id)||{}).col})}));
  return it.filter(x=>C3NB[x.nb]&&ns.includes(x.nb))}
